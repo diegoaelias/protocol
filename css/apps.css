@@ -2343,19 +2343,15 @@ body.daylight-finale .desktop-icons {
 .auth-logo-wrap {
   display: flex;
   justify-content: center;
-  margin: -10px auto 6px;
-  overflow: hidden;
+  margin: 4px auto 18px;
 }
 
 .auth-hero-logo {
   width: 100%;
-  max-width: 450px;
+  max-width: 430px;
   height: auto;
   display: block;
-  mix-blend-mode: lighten;
-  filter: contrast(1.28) brightness(1.08) drop-shadow(0 0 18px rgba(34, 197, 94, 0.42));
-  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 60%, transparent 98%);
-  mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 60%, transparent 98%);
+  filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.45));
 }
 
 .auth-hero-title {
