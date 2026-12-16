@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VanceOS v4.2 — Terminal Corporativo [SETOR 04]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/os.css" />
+  <link rel="stylesheet" href="css/apps.css" />
+</head>
+<body class="crt-enabled">
+  <!-- Subtle CRT Scanlines & Vignette Overlay -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div id="glitch-overlay" class="glitch-overlay hidden" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       PRÓLOGO: Tela de Boot / Login Corporativo + Invasão Amanda
+       ========================================================= -->
+  <section id="boot-screen" class="boot-screen" aria-label="Tela de Acesso Vance BioTech">
+    <div id="corp-login-panel" class="corp-login-panel">
+      <div class="corp-header">
+        <div class="corp-logo-mark">❖</div>
+        <div>
+          <h1 class="corp-title">VANCE BIOTECH</h1>
+          <p class="corp-subtitle">VanceOS v4.2 // Acesso Remoto — Setor Subterrâneo 04</p>
+        </div>
+      </div>
+
+      <div class="corp-status-grid">
+        <div class="corp-stat">
+          <span class="stat-label">STATUS DO SETOR</span>
+          <span class="stat-value warn">QUARENTENA NÍVEL 5</span>
+        </div>
+        <div class="corp-stat">
+          <span class="stat-label">OCUPAÇÃO ATUAL</span>
+          <span class="stat-value">0 (VAZIO)</span>
+        </div>
+        <div class="corp-stat">
+          <span class="stat-label">OXIGÊNIO (O₂)</span>
+          <span class="stat-value danger">34% [BAIXO]</span>
+        </div>
+        <div class="corp-stat">
+          <span class="stat-label">COMPORTAS / PORTAS</span>
+          <span class="stat-value danger">SELADAS</span>
+        </div>
+      </div>
+
+      <div class="corp-notice">
+        <p><strong>AVISO CORPORATIVO OFICIAL:</strong> O Setor Subterrâneo 04 encontra-se formalmente evacuado e selado para manutenção criogênica. Todos os sinais biológicos internos foram encerrados conforme diretiva administrativa.</p>
+        <div class="corp-loader-row">
+          <span class="spinner-dot"></span>
+          <span id="boot-status-text">Verificando integridade dos sensores biométricos...</span>
+        </div>
+      </div>
+
+      <div class="corp-footer-camo">
+        <span class="camo-secret-text">REGISTRO OCULTO // ORDEM DE BLOQUEIO ASSINADA POR: DR. JULIAN VANCE — CHAVE: VANCE</span>
+      </div>
+    </div>
+
+    <!-- Invasão de Amanda (aparece após glitch de 3s) -->
+    <div id="amanda-invasion-modal" class="amanda-invasion hidden" role="dialog" aria-label="Transmissão Clandestina de Amanda">
+      <div class="invasion-header">
+        <span class="invasion-dot"></span>
+        <span class="invasion-title">OVERRIDE // CANAL CLANDESTINO — DRA. AMANDA SALLES</span>
+        <span class="invasion-badge">CONEXÃO INSTÁVEL</span>
+      </div>
+      <div id="invasion-log" class="invasion-log"></div>
+      <div id="invasion-controls" class="invasion-controls hidden">
+        <form id="invasion-form" class="invasion-form" autocomplete="off">
+          <label for="invasion-input" class="invasion-prompt">SINAL &gt;</label>
+          <input
+            id="invasion-input"
+            type="text"
+            placeholder="Digite CONECTAR..."
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-amanda-primary">[ INICIAR RESGATE ]</button>
+        </form>
+        <p class="invasion-hint">Digite <strong>CONECTAR</strong> e pressione Enter, ou clique em <strong>[ INICIAR RESGATE ]</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VANCEOS v4.2: Área de Trabalho Simulada
+       ========================================================= -->
+  <main id="vance-desktop" class="vance-desktop hidden" aria-label="Área de Trabalho VanceOS">
+    <!-- Subtle Wallpaper Branding -->
+    <div class="desktop-watermark" aria-hidden="true">
+      <div class="watermark-emblem">❖</div>
+      <div class="watermark-text">VANCEOS v4.2</div>
+      <div class="watermark-sub">SETOR SUBTERRÂNEO 04 // TERMINAL DE CONTENÇÃO</div>
+    </div>
+
+    <!-- Desktop Icons -->
+    <div id="desktop-icons" class="desktop-icons" role="list">
+      <button class="desktop-icon" data-open-app="aviso-s04" role="listitem">
+        <span class="icon-glyph icon-alert">⚠</span>
+        <span class="icon-label">Aviso S-04</span>
+      </button>
+      <button class="desktop-icon" data-open-app="boot-err-log" role="listitem">
+        <span class="icon-glyph icon-log">🗒</span>
+        <span class="icon-label">boot_err.log</span>
+      </button>
+      <button class="desktop-icon" data-open-app="vmail" role="listitem">
+        <span class="icon-glyph icon-mail">✉</span>
+        <span class="icon-label">V-Mail</span>
+      </button>
+      <button class="desktop-icon" data-open-app="vchat" role="listitem">
+        <span class="icon-glyph icon-chat">💬</span>
+        <span class="icon-label">V-Chat</span>
+      </button>
+      <button class="desktop-icon" data-open-app="vdocs" role="listitem">
+        <span class="icon-glyph icon-docs">📄</span>
+        <span class="icon-label">V-Docs</span>
+      </button>
+      <button class="desktop-icon" data-open-app="labsys" role="listitem">
+        <span class="icon-glyph icon-lab">🧬</span>
+        <span class="icon-label">LabSys</span>
+      </button>
+      <button class="desktop-icon" data-open-app="explorador" role="listitem">
+        <span class="icon-glyph icon-files">📁</span>
+        <span class="icon-label">Explorador</span>
+      </button>
+    </div>
+
+    <!-- Window Layer -->
+    <div id="windows-layer" class="windows-layer"></div>
+
+    <!-- Terminal Clandestino de Amanda (Fixo no canto inferior direito) -->
+    <aside id="amanda-terminal" class="amanda-terminal hidden" aria-label="Terminal Clandestino de Amanda">
+      <div class="amanda-term-header">
+        <div class="amanda-term-title-group">
+          <span class="amanda-pulse-dot"></span>
+          <span class="amanda-term-title">PROTOCOLO AMANDA // S-04</span>
+        </div>
+        <div class="amanda-term-actions">
+          <span id="amanda-level-badge" class="amanda-level-badge">FASE 01/50</span>
+          <button id="amanda-hint-btn" class="amanda-mini-btn" type="button" title="Checar onde procurar nos arquivos do VanceOS">PISTA</button>
+          <button id="amanda-minimize-btn" class="amanda-mini-btn" type="button" title="Recolher / Expandir terminal">_</button>
+        </div>
+      </div>
+
+      <div id="amanda-term-body" class="amanda-term-body">
+        <!-- Painel de Status dos 3 Estágios do Protocolo Amanda -->
+        <div id="protocol-status-panel" class="protocol-status-panel" aria-label="Status do Protocolo Amanda">
+          <div class="proto-row">
+            <span class="proto-label">[1] BACKUP DE ARQUIVOS</span>
+            <span id="proto-stage-1" class="proto-val active">0%</span>
+          </div>
+          <div class="proto-row">
+            <span class="proto-label">[2] RESET DE FÁBRICA</span>
+            <span id="proto-stage-2" class="proto-val locked">BLOQUEADO</span>
+          </div>
+          <div class="proto-row">
+            <span class="proto-label">[3] OXIGÊNIO &amp; PORTAS</span>
+            <span id="proto-stage-3" class="proto-val critical">CRÍTICO</span>
+          </div>
+        </div>
+
+        <div id="amanda-messages" class="amanda-messages" role="log" aria-live="polite"></div>
+
+        <form id="amanda-form" class="amanda-input-bar" autocomplete="off">
+          <label for="amanda-key-input" class="amanda-prompt-label">CHAVE &gt;</label>
+          <input
+            id="amanda-key-input"
+            type="text"
+            placeholder="Insira a chave..."
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button type="submit" class="amanda-send-btn">ENVIAR</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Painel Embutido F12 / Diagnóstico -->
+    <section id="diagnostics-drawer" class="diagnostics-drawer hidden" aria-label="Painel de Diagnóstico F12">
+      <div class="diag-header">
+        <div class="diag-tabs" role="tablist">
+          <button class="diag-tab active" data-diag-tab="inspector" role="tab">Inspetor DOM / CSS</button>
+          <button class="diag-tab" data-diag-tab="storage" role="tab">LocalStorage</button>
+          <button class="diag-tab" data-diag-tab="console" role="tab">Console &amp; Utilitários</button>
+        </div>
+        <div class="diag-meta">
+          <span id="diag-doc-title-pill" class="diag-pill" title="document.title atual"></span>
+          <button id="diag-refresh-btn" class="diag-action-btn" type="button" title="Atualizar árvore DOM">↻ Atualizar</button>
+          <button id="diag-close-btn" class="diag-action-btn danger" type="button" title="Fechar Diagnóstico">✕</button>
+        </div>
+      </div>
+      <div class="diag-body">
+        <!-- Tab 1: Inspector -->
+        <div id="diag-pane-inspector" class="diag-pane active">
+          <div class="diag-split">
+            <div class="diag-tree-col">
+              <div class="diag-col-head">
+                <span>Árvore DOM (Janela Ativa)</span>
+                <select id="diag-scope-select" aria-label="Escopo do Inspetor"></select>
+              </div>
+              <div id="diag-dom-tree" class="diag-dom-tree"></div>
+            </div>
+            <div class="diag-props-col">
+              <div class="diag-col-head">
+                <span>Atributos &amp; Estilos CSS (Editável)</span>
+              </div>
+              <div id="diag-node-inspector" class="diag-node-inspector">
+                <p class="diag-empty">Selecione um elemento ou comentário na árvore à esquerda para inspecionar atributos, texto e editar estilos CSS em tempo real.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: LocalStorage -->
+        <div id="diag-pane-storage" class="diag-pane">
+          <div class="diag-storage-bar">
+            <input id="diag-ls-key" type="text" placeholder="Chave (ex: clearance_level)" />
+            <input id="diag-ls-val" type="text" placeholder="Valor" />
+            <button id="diag-ls-add" class="diag-action-btn" type="button">+ Salvar Chave</button>
+          </div>
+          <div id="diag-storage-list" class="diag-storage-list"></div>
+        </div>
+
+        <!-- Tab 3: Console -->
+        <div id="diag-pane-console" class="diag-pane">
+          <div id="diag-console-output" class="diag-console-output"></div>
+          <form id="diag-console-form" class="diag-console-form" autocomplete="off">
+            <span class="console-gt">&gt;</span>
+            <input id="diag-console-input" type="text" placeholder="Digite um comando (ex: document.title, decode <cole texto>, help)..." spellcheck="false" />
+            <button type="submit" class="diag-action-btn">Executar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Iniciar [❖] VANCE -->
+    <div id="start-menu" class="start-menu hidden" role="menu">
+      <div class="start-menu-header">
+        <div class="start-brand">❖ VANCE<span>OS</span> <small>v4.2</small></div>
+        <div class="start-user">OPERADOR: CONVIDADO_REMOTO // S-04</div>
+      </div>
+      <div class="start-menu-list">
+        <button class="start-item" data-open-app="aviso-s04"><span>⚠</span> Aviso Oficial S-04</button>
+        <button class="start-item" data-open-app="vmail"><span>✉</span> V-Mail Corporativo</button>
+        <button class="start-item" data-open-app="vchat"><span>💬</span> V-Chat Interno</button>
+        <button class="start-item" data-open-app="vdocs"><span>📄</span> V-Docs Leitor</button>
+        <button class="start-item" data-open-app="labsys"><span>🧬</span> LabSys Telemetria</button>
+        <button class="start-item" data-open-app="explorador"><span>📁</span> Explorador de Arquivos</button>
+        <div class="start-divider"></div>
+        <button class="start-item" id="start-toggle-diag"><span>🛠</span> Painel F12 / Diagnóstico</button>
+        <button class="start-item" id="start-toggle-theme"><span>◐</span> Alternar Tema (Escuro / Claro)</button>
+        <button class="start-item" id="start-toggle-crt"><span>▤</span> Alternar Efeito CRT</button>
+        <div class="start-divider"></div>
+        <button class="start-item danger" id="start-reset-game"><span>↺</span> Reiniciar Protocolo (Zerar Save)</button>
+      </div>
+    </div>
+
+    <!-- Desktop Context Menu (Botão Direito) -->
+    <div id="context-menu" class="context-menu hidden" role="menu">
+      <button class="ctx-item" data-ctx="refresh">↻ Atualizar Área de Trabalho</button>
+      <button class="ctx-item" data-ctx="open-diag">🛠 Abrir Diagnóstico (F12)</button>
+      <button class="ctx-item" data-ctx="open-amanda">▸ Focar Terminal de Amanda</button>
+      <div class="ctx-divider"></div>
+      <button class="ctx-item" data-ctx="toggle-theme">◐ Alternar Tema Escuro / Claro</button>
+      <button class="ctx-item" data-ctx="tile-windows">⊞ Reorganizar Janelas</button>
+    </div>
+
+    <!-- Barra de Tarefas Inferior -->
+    <footer id="taskbar" class="taskbar" role="navigation" aria-label="Barra de Tarefas VanceOS">
+      <div class="taskbar-left">
+        <button id="start-btn" class="start-btn" type="button" aria-expanded="false">
+          <span class="start-glyph">❖</span>
+          <span>VANCE</span>
+        </button>
+        <div id="taskbar-windows" class="taskbar-windows"></div>
+      </div>
+
+      <div class="taskbar-right">
+        <button id="diag-toggle-btn" class="taskbar-diag-btn" type="button" title="Abrir Inspetor DOM/CSS, LocalStorage e Console embutido">
+          [ ? F12 / DIAGNÓSTICO ]
+        </button>
+
+        <div class="tray-divider"></div>
+
+        <!-- Telemetria da Bandeja -->
+        <div class="system-tray">
+          <span id="tray-o2" class="tray-chip danger" title="Nível de Oxigênio no Setor 04">O2: 34% [BAIXO]</span>
+          <span id="tray-doors" class="tray-chip danger" title="Estado das Portas Blindadas do Setor 04">PORTAS: SELADAS</span>
+          <button id="tray-net-btn" class="tray-chip net-on" type="button" title="Alternar Rede Interna do Setor 04">
+            REDE: ATIVA
+          </button>
+          <button id="tray-audio-btn" class="tray-chip" type="button" title="Ativar / Silenciar Áudio Procedural">
+            🔊
+          </button>
+          <button id="tray-theme-btn" class="tray-chip" type="button" title="Alternar Tema Escuro / Claro">
+            ◐
+          </button>
+          <span id="tray-clock" class="tray-clock" title="Relógio Sincronizado do Subsolo">03:33</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="js/engine.js"></script>
+</body>
+</html>
+

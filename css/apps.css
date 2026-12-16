@@ -1,0 +1,1474 @@
+/* ==========================================================================
+   PROTOCOLO AMANDA — Applications & AmandaTerminal Stylesheet
+   Apps: V-Mail, V-Chat, V-Docs, LabSys, Explorador, Aviso S-04, AmandaTerminal
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   AMANDA TERMINAL (Janela flutuante fixa no canto inferior direito 380x440)
+   -------------------------------------------------------------------------- */
+.amanda-terminal {
+  position: fixed;
+  right: 14px;
+  bottom: 54px;
+  width: 380px;
+  height: 440px;
+  background: rgba(4, 11, 6, 0.96);
+  border: 2px solid #22c55e;
+  border-radius: 6px;
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.22), 0 18px 46px rgba(0, 0, 0, 0.85);
+  z-index: 3800;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #dcfce7;
+  font-family: var(--font-mono);
+  transition: height 0.25s ease, box-shadow 0.25s ease;
+}
+
+.amanda-terminal.minimized {
+  height: 40px;
+}
+
+.amanda-terminal.minimized .amanda-term-body {
+  display: none;
+}
+
+.amanda-terminal.flash-success {
+  box-shadow: 0 0 42px rgba(34, 197, 94, 0.8), 0 18px 46px rgba(0, 0, 0, 0.85);
+}
+
+.amanda-terminal.flash-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.65);
+}
+
+.amanda-term-header {
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0 10px 0 12px;
+  background: rgba(34, 197, 94, 0.14);
+  border-bottom: 1px solid rgba(34, 197, 94, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.amanda-term-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.amanda-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+  flex-shrink: 0;
+  animation: pulseDot 1.3s ease-in-out infinite;
+}
+
+.amanda-term-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4ade80;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amanda-term-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.amanda-level-badge {
+  font-size: 10px;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.amanda-mini-btn {
+  height: 22px;
+  padding: 0 7px;
+  background: rgba(2, 10, 5, 0.85);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #4ade80;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.amanda-mini-btn:hover {
+  background: #22c55e;
+  color: #031107;
+}
+
+.amanda-term-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Painel de Status dos 3 Estágios do Protocolo Amanda */
+.protocol-status-panel {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  background: rgba(2, 10, 5, 0.92);
+  border-bottom: 1px solid rgba(34, 197, 94, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.proto-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.proto-label {
+  color: #86efac;
+  opacity: 0.85;
+  letter-spacing: 0.03em;
+}
+
+.proto-val {
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+}
+
+.proto-val.active {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.proto-val.done {
+  color: #031107;
+  background: #22c55e;
+  border: 1px solid #4ade80;
+}
+
+.proto-val.locked {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.proto-val.critical {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.log-viewer-box {
+  background: #06090d;
+  border: 1px solid var(--os-border-strong);
+  border-radius: 5px;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.log-warn { color: #fbbf24; font-weight: 700; }
+.log-info { color: #38bdf8; }
+.log-err { color: #f87171; }
+.log-ok { color: #4ade80; }
+
+.script-terminal-box {
+  background: #040a06;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 5px;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #bbf7d0;
+}
+
+.amanda-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.amanda-msg {
+  padding: 8px 10px;
+  border-radius: 4px;
+  border-left: 2px solid #22c55e;
+  background: rgba(34, 197, 94, 0.06);
+  animation: fadeSlideIn 0.2s ease forwards;
+}
+
+.amanda-msg-sender {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+  color: #4ade80;
+}
+
+.amanda-msg.user {
+  border-left-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+}
+.amanda-msg.user .amanda-msg-sender { color: #38bdf8; }
+
+.amanda-msg.system {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+  color: #fef3c7;
+}
+.amanda-msg.system .amanda-msg-sender { color: #fbbf24; }
+
+.amanda-msg.hint {
+  border-left-color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  color: #f3e8ff;
+}
+.amanda-msg.hint .amanda-msg-sender { color: #c084fc; }
+
+.amanda-msg.error {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  color: #fecaca;
+}
+.amanda-msg.error .amanda-msg-sender { color: #f87171; }
+
+.amanda-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  background: #030a05;
+  border-top: 1px solid rgba(34, 197, 94, 0.45);
+}
+
+.amanda-prompt-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #22c55e;
+  white-space: nowrap;
+}
+
+.amanda-input-bar input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(34, 197, 94, 0.07);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  outline: none;
+}
+
+.amanda-input-bar input:focus {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+.amanda-send-btn {
+  background: #22c55e;
+  color: #031107;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.amanda-send-btn:hover {
+  background: #4ade80;
+}
+
+@media (max-width: 640px) {
+  .amanda-terminal {
+    width: calc(100vw - 16px);
+    right: 8px;
+    bottom: 50px;
+    height: 300px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SHARED APP LAYOUT HELPERS
+   -------------------------------------------------------------------------- */
+.app-split {
+  display: grid;
+  grid-template-columns: 195px 1fr;
+  height: 100%;
+  min-height: 100%;
+}
+
+.app-sidebar {
+  background: var(--os-surface);
+  border-right: 1px solid var(--os-border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.app-sidebar-title {
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--os-text-muted);
+  border-bottom: 1px solid var(--os-border);
+  text-transform: uppercase;
+}
+
+.app-nav-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+  background: transparent;
+  color: var(--os-text);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.app-nav-item:hover {
+  background: var(--os-surface-2);
+}
+
+.app-nav-item.active {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--os-accent);
+  font-weight: 600;
+  border-left: 3px solid var(--os-accent);
+}
+
+.app-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--os-surface-3);
+  color: var(--os-text-muted);
+}
+
+.app-badge.alert {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--os-window-bg);
+}
+
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--os-surface);
+  border-bottom: 1px solid var(--os-border);
+  flex-wrap: wrap;
+}
+
+.app-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--os-border-strong);
+  background: var(--os-surface-2);
+  color: var(--os-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-btn:hover {
+  border-color: var(--os-accent);
+  color: var(--os-accent);
+}
+
+.app-btn.primary {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--os-accent);
+  color: var(--os-accent);
+}
+
+.app-btn.phosphor {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+/* --------------------------------------------------------------------------
+   AVISO OFICIAL S-04 (Fase 01 - Tela de Login / Rodapé Camuflado)
+   -------------------------------------------------------------------------- */
+.aviso-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.aviso-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aviso-banner {
+  padding: 12px 14px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #f87171;
+}
+
+.aviso-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.aviso-card {
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+  border-radius: 4px;
+  padding: 10px;
+  font-family: var(--font-mono);
+}
+
+.aviso-card small {
+  display: block;
+  font-size: 9.5px;
+  color: var(--os-text-muted);
+  margin-bottom: 4px;
+}
+
+.aviso-card strong {
+  font-size: 13px;
+}
+
+.aviso-footer-camo {
+  background: var(--os-camo-bg);
+  border-top: 1px solid #12151a;
+  padding: 12px 16px;
+  text-align: center;
+  user-select: text;
+}
+
+.aviso-footer-camo p {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--os-camo-fg);
+  letter-spacing: 0.05em;
+  cursor: text;
+}
+
+/* --------------------------------------------------------------------------
+   V-MAIL (Fases 03, 06, 08)
+   -------------------------------------------------------------------------- */
+.vmail-layout {
+  display: grid;
+  grid-template-columns: 165px 215px 1fr;
+  height: 100%;
+}
+
+.vmail-list {
+  border-right: 1px solid var(--os-border);
+  overflow-y: auto;
+  background: var(--os-surface);
+}
+
+.vmail-item {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--os-border);
+  cursor: pointer;
+}
+
+.vmail-item:hover {
+  background: var(--os-surface-2);
+}
+
+.vmail-item.active {
+  background: rgba(56, 189, 248, 0.14);
+  border-left: 3px solid var(--os-accent);
+}
+
+.vmail-item-sender {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--os-text);
+}
+
+.vmail-item-subj {
+  font-size: 11.5px;
+  color: var(--os-text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vmail-item-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--os-text-dim);
+  margin-top: 4px;
+}
+
+.vmail-reader {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vmail-meta {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--os-border);
+}
+
+.vmail-subject {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.vmail-headers {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--os-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vmail-body {
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.vmail-zero-width-box {
+  min-height: 120px;
+  padding: 14px;
+  background: var(--os-surface);
+  border: 1px dashed var(--os-border-strong);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  user-select: text;
+  position: relative;
+}
+
+.vmail-attachment-box {
+  margin-top: 10px;
+  padding: 14px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border-strong);
+  border-radius: 5px;
+}
+
+.vmail-attachment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.vmail-unlock-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.vmail-unlock-form input {
+  width: 140px;
+  background: var(--os-window-bg);
+  border: 1px solid var(--os-border-strong);
+  color: var(--os-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.vmail-unlocked-content {
+  margin-top: 10px;
+  padding: 12px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #4ade80;
+}
+
+[data-theme="light"] .vmail-unlocked-content {
+  color: #166534;
+}
+
+/* --------------------------------------------------------------------------
+   V-CHAT (Fases 02, 07, 09)
+   -------------------------------------------------------------------------- */
+.vchat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+}
+
+.chat-msg.amanda {
+  border-left: 3px solid #22c55e;
+}
+
+.chat-msg.security {
+  border-left: 3px solid #f59e0b;
+}
+
+.chat-msg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.chat-author {
+  font-weight: 700;
+  color: var(--os-accent);
+}
+
+.chat-time {
+  color: var(--os-text-dim);
+  font-size: 10px;
+}
+
+.chat-text {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* Fase 02: Morse LED Widget */
+.morse-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #070b0f;
+  border: 1px solid #233040;
+  border-radius: 5px;
+  margin-top: 6px;
+  color: #e6edf3;
+}
+
+.morse-led {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1a241d;
+  border: 1px solid #2e4234;
+  transition: background 0.04s linear, box-shadow 0.04s linear;
+  flex-shrink: 0;
+}
+
+.morse-led.lit {
+  background: #22c55e;
+  box-shadow: 0 0 16px #22c55e, 0 0 6px #bbf7d0;
+}
+
+.morse-trace {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #4ade80;
+  min-height: 18px;
+}
+
+/* Fase 07: Security Keypad Photo with Cursor-Flashlight */
+.keypad-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: 290px;
+  background: #020203;
+  border: 1px solid #242b35;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: none;
+  margin-top: 8px;
+  user-select: none;
+}
+
+.keypad-photo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.keypad-caption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--os-text-muted);
+  margin-top: 5px;
+}
+
+/* Fase 09: Voice Note + Real-Time Spectrogram */
+.voice-note-card {
+  margin-top: 8px;
+  padding: 12px;
+  background: #060a0e;
+  border: 1px solid #233447;
+  border-radius: 6px;
+  color: #e6edf3;
+}
+
+.voice-note-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.spectrogram-canvas {
+  width: 100%;
+  height: 170px;
+  display: block;
+  background: #020406;
+  border: 1px solid #1d2a38;
+  border-radius: 4px;
+}
+
+.spectrogram-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #7d8590;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   V-DOCS (Fases 04, 05, 10)
+   -------------------------------------------------------------------------- */
+.vdoc-paper {
+  padding: 20px 24px;
+  overflow-y: auto;
+  height: 100%;
+  line-height: 1.7;
+}
+
+.vdoc-doc-header {
+  border-bottom: 2px solid var(--os-border-strong);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.vdoc-doc-title {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vdoc-doc-stamp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 7px;
+  border: 1px solid var(--os-danger);
+  color: var(--os-danger);
+  border-radius: 3px;
+}
+
+/* Fase 04: Redacted black bar using CSS color: transparent */
+.redacted-term {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+/* Fase 05: Digital Badge with broken <img> */
+.badge-card {
+  max-width: 440px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border-strong);
+  border-radius: 8px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.badge-photo-slot {
+  width: 120px;
+  height: 145px;
+  background: #0b0e13;
+  border: 1px dashed #3b4859;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.badge-broken-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  color: transparent;
+  font-size: 0;
+}
+
+.badge-broken-caption {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #f87171;
+  margin-top: 6px;
+}
+
+.badge-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.badge-fields span {
+  color: var(--os-text-muted);
+  font-size: 10px;
+  display: block;
+}
+
+/* Fase 10: Audit Log Table */
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  margin-top: 10px;
+}
+
+.audit-table th,
+.audit-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--os-border);
+}
+
+.audit-table th {
+  background: var(--os-surface);
+  color: var(--os-text-muted);
+  font-size: 10.5px;
+}
+
+/* --------------------------------------------------------------------------
+   LABSYS TELEMETRY APP
+   -------------------------------------------------------------------------- */
+.labsys-grid {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.lab-card {
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+  border-radius: 6px;
+  padding: 14px;
+  font-family: var(--font-mono);
+}
+
+.lab-card-title {
+  font-size: 10.5px;
+  color: var(--os-text-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.06em;
+}
+
+.lab-big-val {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.lab-big-val.danger { color: #ef4444; }
+.lab-big-val.ok { color: #22c55e; }
+.lab-big-val.warn { color: #f59e0b; }
+
+.lab-bar-track {
+  height: 8px;
+  background: var(--os-surface-3);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.lab-bar-fill {
+  height: 100%;
+  background: #ef4444;
+  transition: width 0.35s ease;
+}
+
+.lab-log-box {
+  grid-column: 1 / -1;
+  background: #06090c;
+  border: 1px solid var(--os-border);
+  border-radius: 6px;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #86efac;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   EXPLORADOR DE ARQUIVOS
+   -------------------------------------------------------------------------- */
+.explorer-grid {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.file-tile {
+  padding: 12px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--os-border);
+  background: var(--os-surface);
+  color: var(--os-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.file-tile:hover {
+  border-color: var(--os-accent);
+  background: var(--os-surface-2);
+}
+
+.file-tile-icon {
+  font-size: 24px;
+}
+
+.file-tile-name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  word-break: break-word;
+}
+
+.file-tile-meta {
+  font-size: 9.5px;
+  color: var(--os-text-dim);
+}
+
+/* ==========================================================================
+   ATO II — "Os Arquivos do Projeto Sinapse" (Fases 11–20)
+   ========================================================================== */
+
+/* Fase 11: Prontuário S-07 (Contradições -> AMNESIA) */
+.contradiction-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border-strong);
+  border-radius: 5px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+}
+
+.letter-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.letter-slot {
+  width: 28px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px dashed var(--os-border-strong);
+  background: var(--os-window-bg);
+  color: var(--os-text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.letter-slot.lit {
+  border-style: solid;
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+
+[data-theme="light"] .letter-slot.lit {
+  color: #15803d;
+}
+
+.prontuario-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--os-border);
+  border-radius: 5px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  background: var(--os-surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.prontuario-row:hover {
+  border-color: var(--os-accent);
+  background: var(--os-surface-2);
+}
+
+.prontuario-row.found {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.prontuario-col-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--os-text-dim);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.prontuario-initial {
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.prontuario-row.found .prontuario-initial {
+  color: #22c55e;
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+/* Fase 12: Base64 Interceptado */
+.base64-block {
+  padding: 12px 14px;
+  background: #070b10;
+  border: 1px solid #263547;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #38bdf8;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  user-select: text;
+}
+
+/* Fase 13 & Fase 15: Canvas + Sliders Panel */
+.imaging-workbench {
+  display: grid;
+  grid-template-columns: 1fr 205px;
+  gap: 14px;
+  align-items: start;
+}
+
+.imaging-canvas-frame {
+  background: #020305;
+  border: 1px solid var(--os-border-strong);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.imaging-canvas {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  display: block;
+  border-radius: 3px;
+}
+
+.slider-panel {
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-mono);
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--os-accent);
+  cursor: pointer;
+}
+
+.slider-group.red input[type="range"] { accent-color: #ef4444; }
+.slider-group.green input[type="range"] { accent-color: #22c55e; }
+.slider-group.blue input[type="range"] { accent-color: #38bdf8; }
+
+/* Fase 14: Mensagens Removidas com data-msg */
+.chat-msg.removed-msg {
+  border-left: 3px solid #ef4444;
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.removed-placeholder {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-style: italic;
+  color: #f87171;
+  user-select: text;
+}
+
+/* Fase 16: Fórmula Química com line-height: 0.2 */
+.crushed-formula-box {
+  padding: 24px 16px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border-strong);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--os-text);
+  margin: 12px 0;
+  user-select: text;
+}
+
+.formula-paste-area {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px;
+  background: var(--os-surface);
+  border: 1px dashed var(--os-border-strong);
+  border-radius: 4px;
+  color: var(--os-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  resize: vertical;
+  margin-top: 8px;
+}
+
+/* Fase 17: Mensagem Espelhada horizontalmente (transform: scaleX(-1)) */
+.mirrored-message-box {
+  display: inline-block;
+  padding: 10px 14px;
+  margin-top: 6px;
+  background: #070c12;
+  border: 1px solid #263649;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #4ade80;
+  transform: scaleX(-1);
+  user-select: text;
+}
+
+/* Fase 18: Planilha Financeira AEGIS com filtro de horário */
+.finance-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.finance-row-clandestine {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.finance-codename-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 700;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid #22c55e;
+  color: #4ade80;
+}
+
+[data-theme="light"] .finance-codename-badge {
+  color: #15803d;
+}
+
+/* Fase 19: Gravador de Fita Invertida */
+.tape-deck-card {
+  margin-top: 10px;
+  padding: 14px;
+  background: #070b10;
+  border: 1px solid #263548;
+  border-radius: 6px;
+  color: #e6edf3;
+  font-family: var(--font-mono);
+}
+
+.tape-deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+}
+
+.tape-direction-pill {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.tape-direction-pill.rev {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+}
+
+.tape-direction-pill.fwd {
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid #22c55e;
+  color: #4ade80;
+}
+
+.tape-waveform-canvas {
+  width: 100%;
+  height: 76px;
+  display: block;
+  background: #03060a;
+  border: 1px solid #1e2c3d;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.tape-transcript-box {
+  padding: 8px 10px;
+  background: #0b1118;
+  border: 1px solid #1f2d3d;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #93c5fd;
+  min-height: 36px;
+}
+
+/* Fase 20: Ordem de Silêncio (@media print) */
+.print-blocker-screen {
+  padding: 28px 22px;
+  border: 2px dashed #ef4444;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.08);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.print-blocker-icon {
+  font-size: 38px;
+  color: #ef4444;
+  margin-bottom: 10px;
+}
+
+.print-blocker-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f87171;
+  margin-bottom: 8px;
+}
+
+.print-only-secret {
+  display: none;
+  padding: 28px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-mono);
+  line-height: 1.7;
+}
+
+.print-preview-modal {
+  margin-top: 14px;
+  padding: 16px;
+  border: 2px solid #22c55e;
+  background: #ffffff;
+  color: #050505;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Folha @media print real: oculta todo o VanceOS e revela o documento secreto da Fase 20 */
+@media print {
+  body, html {
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .crt-overlay,
+  .glitch-overlay,
+  .boot-screen,
+  .desktop-watermark,
+  .desktop-icons,
+  .taskbar,
+  .start-menu,
+  .context-menu,
+  .diagnostics-drawer,
+  .amanda-terminal,
+  .win-titlebar,
+  .win-resize-handle,
+  .app-sidebar,
+  .app-toolbar,
+  .vdoc-doc-header,
+  .print-blocker-screen {
+    display: none !important;
+  }
+
+  .vance-desktop,
+  .windows-layer,
+  .os-window,
+  .win-content,
+  .app-split,
+  .app-main,
+  .vdoc-paper {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .os-window:not([data-win-id="vdocs"]) {
+    display: none !important;
+  }
+
+  .print-only-secret {
+    display: block !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .imaging-workbench {
+    grid-template-columns: 1fr;
+  }
+  .prontuario-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+

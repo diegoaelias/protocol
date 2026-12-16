@@ -1,0 +1,187 @@
+/**
+ * PROTOCOLO AMANDA — Terminal Clandestino de Amanda (js/terminal.js)
+ * Janela flutuante fixa no canto inferior direito (380x440), borda verde-fósforo #22C55E,
+ * Painel de Status dos 3 Estágios do Protocolo Amanda, histórico reativo aos arquivos abertos
+ * (sem nunca dar dicas técnicas de navegador) e input CHAVE >.
+ */
+
+import { audio } from './audio.js';
+import { hasZeroWidth, decodeZeroWidth } from './os/diagnostics.js';
+
+export function normalizeKey(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+export class AmandaTerminal {
+  constructor(callbacks = {}) {
+    this.callbacks = callbacks;
+    this.el = document.getElementById('amanda-terminal');
+    this.messagesEl = document.getElementById('amanda-messages');
+    this.formEl = document.getElementById('amanda-form');
+    this.inputEl = document.getElementById('amanda-key-input');
+    this.levelBadgeEl = document.getElementById('amanda-level-badge');
+    this.hintBtn = document.getElementById('amanda-hint-btn');
+    this.minimizeBtn = document.getElementById('amanda-minimize-btn');
+
+    // Painel dos 3 estágios do Protocolo Amanda
+    this.stage1El = document.getElementById('proto-stage-1');
+    this.stage2El = document.getElementById('proto-stage-2');
+    this.stage3El = document.getElementById('proto-stage-3');
+
+    this.shownReactions = new Set();
+    this._bindEvents();
+  }
+
+  show() {
+    this.el?.classList.remove('hidden');
+    this.el?.classList.remove('minimized');
+    setTimeout(() => this.inputEl?.focus(), 120);
+  }
+
+  focus() {
+    this.el?.classList.remove('minimized');
+    this.inputEl?.focus();
+  }
+
+  setLevelBadge(levelNum, total = 50) {
+    if (!this.levelBadgeEl) return;
+    const padded = String(levelNum).padStart(2, '0');
+    this.levelBadgeEl.textContent = `FASE ${padded}/${total}`;
+  }
+
+  /**
+   * Atualiza o Painel de Status dos 3 estágios do Protocolo Amanda:
+   * [1] BACKUP DE ARQUIVOS (0% -> 100%)
+   * [2] RESET DE FÁBRICA (BLOQUEADO -> EXECUTADO)
+   * [3] OXIGÊNIO & PORTAS (CRÍTICO -> NORMALIZADO)
+   */
+  updateProtocolStatus({ backupPct = 0, factoryReset = 'BLOQUEADO', oxygenDoors = 'CRÍTICO' } = {}) {
+    if (this.stage1El) {
+      const pct = Math.max(0, Math.min(100, Math.round(backupPct)));
+      this.stage1El.textContent = `${pct}%`;
+      this.stage1El.className = `proto-val ${pct >= 100 ? 'done' : 'active'}`;
+    }
+
+    if (this.stage2El) {
+      this.stage2El.textContent = factoryReset;
+      this.stage2El.className = `proto-val ${
+        factoryReset === 'EXECUTADO' ? 'done' : factoryReset === 'EM CURSO' ? 'active' : 'locked'
+      }`;
+    }
+
+    if (this.stage3El) {
+      this.stage3El.textContent = oxygenDoors;
+      this.stage3El.className = `proto-val ${
+        oxygenDoors === 'NORMALIZADO' ? 'done' : oxygenDoors === 'PARCIAL' ? 'locked' : 'critical'
+      }`;
+    }
+  }
+
+  clearReactions() {
+    this.shownReactions.clear();
+  }
+
+  /**
+   * Adiciona mensagem ao histórico do terminal
+   * type: 'amanda' | 'user' | 'system' | 'hint' | 'error'
+   */
+  addMessage(text, type = 'amanda', senderLabel = null) {
+    if (!this.messagesEl) return;
+
+    const labels = {
+      amanda: 'DRA. AMANDA SALLES',
+      user: 'OPERADOR (VOCÊ)',
+      system: 'PROTOCOLO_AMANDA.SH',
+      hint: 'MEMÓRIA // AMANDA',
+      error: 'SISTEMA DE CONTENÇÃO',
+    };
+
+    const msg = document.createElement('div');
+    msg.className = `amanda-msg ${type}`;
+    msg.innerHTML = `
+      <div class="amanda-msg-sender">${senderLabel || labels[type] || 'AMANDA'}</div>
+      <div class="amanda-msg-body"></div>
+    `;
+    msg.querySelector('.amanda-msg-body').textContent = text;
+    this.messagesEl.appendChild(msg);
+    this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
+
+    if (type === 'amanda') {
+      audio.playNotificationPing();
+    }
+  }
+
+  /**
+   * Dispara diálogo reativo uma única vez por arquivo/evento dentro da fase atual
+   */
+  reactOnce(reactionId, text) {
+    if (this.shownReactions.has(reactionId)) return;
+    this.shownReactions.add(reactionId);
+    this.addMessage(text, 'amanda');
+  }
+
+  flash(kind = 'success') {
+    if (!this.el) return;
+    const cls = kind === 'error' ? 'flash-error' : 'flash-success';
+    this.el.classList.add(cls);
+    setTimeout(() => this.el.classList.remove(cls), 550);
+  }
+
+  _bindEvents() {
+    this.minimizeBtn?.addEventListener('click', () => {
+      audio.playKeyClick(100);
+      this.el.classList.toggle('minimized');
+      this.minimizeBtn.textContent = this.el.classList.contains('minimized') ? '▴' : '_';
+    });
+
+    this.hintBtn?.addEventListener('click', () => {
+      audio.playKeyClick(160);
+      this.el.classList.remove('minimized');
+      this.callbacks.onRequestHint?.();
+    });
+
+    this.inputEl?.addEventListener('keydown', (e) => {
+      if (e.key.length === 1 || e.key === 'Backspace') {
+        audio.playKeyClick(Math.random() * 140 - 70);
+      }
+    });
+
+    // Fase 06: Decodificação automática no buffer do terminal quando o jogador cola caracteres Zero-Width
+    this.inputEl?.addEventListener('paste', (e) => {
+      const pasted = e.clipboardData?.getData('text') || '';
+      if (hasZeroWidth(pasted)) {
+        e.preventDefault();
+        const decoded = decodeZeroWidth(pasted);
+        if (decoded) {
+          this.inputEl.value = decoded;
+          this.addMessage(
+            `[PARSER DE ENTRADA] Sequência oculta extraída da área de transferência: "${decoded}"`,
+            'system'
+          );
+          audio.playSuccessChime();
+        }
+      }
+    });
+
+    this.formEl?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = this.inputEl.value;
+      if (!raw.trim() && !hasZeroWidth(raw)) return;
+
+      let candidate = raw;
+      if (hasZeroWidth(raw)) {
+        const dec = decodeZeroWidth(raw);
+        if (dec) candidate = dec;
+      }
+
+      this.inputEl.value = '';
+      this.addMessage(candidate.trim(), 'user');
+      this.callbacks.onSubmitKey?.(candidate);
+    });
+  }
+}

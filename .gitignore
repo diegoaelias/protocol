@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+*.log
+!boot_err.log
+!sys_audit.log
+!dev_notes.log
+node_modules/
