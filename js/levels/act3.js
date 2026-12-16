@@ -15,18 +15,15 @@ export const ACT3_LEVELS = [
     id: 21,
     act: 3,
     title: 'Kernel Panic',
-    appHint: 'kernel-panic',
     introMessage:
-      'O backup bateu 100%, mas o Julian detectou a transferência! Ele derrubou o VanceOS inteiro com uma tela vermelha de bloqueio. Só consegui ler a linha "kernel_panic.dump" antes da tela travar — veja se há algum token de desvio de emergência registrado pelo sistema.',
+      'O backup bateu 100%, mas as luzes da estação ficaram todas vermelhas! O sistema entrou em pânico e travou a área de trabalho inteira. Deve haver algum registro de emergência emitido nos bastidores quando o núcleo trava assim.',
     hints: [
-      'Leia a linha de erro em destaque no kernel_panic.dump exibido sobre a área de trabalho.',
-      'O dump indica DIAGNOSTIC_TOKEN_SENT_TO_DEVTOOLS_CONSOLE — verifique os avisos do Console.',
-      'A palavra de desvio registrada no aviso do Console é a chave para derrubar o bloqueio vermelho.',
+      'Quando uma interface trava em estado fatal, o diagnóstico interno costuma despejar avisos fora da tela visual.',
+      'Procure o canal de saída de avisos de depuração do ambiente.',
     ],
     successMessage:
-      'OVERRIDE aceito! O bloqueio vermelho caiu e o VanceOS voltou a responder! Mas o Julian ativou o rastreamento interno — chegou um e-mail suspeito (Rastreio.eml) no V-Mail com um anexo que não consigo abrir.',
+      'OVERRIDE aceito! O bloqueio vermelho caiu! Mas o sistema de vigilância ligou no corredor — chegou uma notificação de rastreamento com um anexo estranho que não consigo abrir.',
     onEnter(engine) {
-      // Emite console.warn real no DevTools do navegador (F12)
       console.warn(
         '%c[VANCE_OS // KERNEL_PANIC.DUMP] %cDIAGNOSTIC_TOKEN: OVERRIDE',
         'background:#7f1d1d;color:#fecaca;font-weight:bold;padding:4px 8px;border:1px solid #ef4444;',
@@ -34,7 +31,6 @@ export const ACT3_LEVELS = [
       );
       engine.diagnostics?.log('[WARN] kernel_panic.dump -> DIAGNOSTIC_TOKEN: OVERRIDE', 'warn');
 
-      // Sobreposição vermelha travando o desktop (mantém Terminal Amanda e Diagnóstico clicáveis!)
       const overlay = document.createElement('div');
       overlay.id = 'kernel-panic-overlay';
       overlay.className = 'kernel-panic-overlay';
@@ -44,7 +40,7 @@ export const ACT3_LEVELS = [
           <pre class="kernel-panic-dump">FATAL_LOCKDOWN: INTRUSION_DETECTED_AT_SECTOR_04
 SUPERVISOR_OVERRIDE: DR. JULIAN VANCE
 DESKTOP_UI: SUSPENDED (BACKUP_EXFILTRATION_100%)
-STATUS: DIAGNOSTIC_TOKEN_SENT_TO_DEVTOOLS_CONSOLE
+STATUS: DIAGNOSTIC_TOKEN_DISPATCHED_TO_STDERR
 AWAITING_EMERGENCY_BYPASS_KEY...</pre>
         </div>
       `;
@@ -57,153 +53,121 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     id: 22,
     act: 3,
     title: 'Anexo Evasivo',
-    appHint: 'vmail',
     introMessage:
-      'Recebi o e-mail Rastreio.eml na pasta "Cerco S-04" do V-Mail, mas toda vez que tento clicar no botão do anexo ele foge de mim! Talvez o pessoal de TI já tenha registrado esse defeito no V-Chat.',
+      'Tem um relatório de monitoramento recém-chegado, mas toda vez que tento alcançar o anexo ele foge do ponteiro como se houvesse uma armadilha! A equipe de suporte já tinha enfrentado esse bloqueio anti-automação antes.',
     hints: [
-      'Confira o ticket antigo de suporte no canal #suporte-ti-cerco do V-Chat.',
-      'O ticket explica que o botão foge do mouse, mas responde à navegação por teclado.',
-      'Use a tecla Tab até focar o botão do anexo em Rastreio.eml e pressione Enter.',
+      'Nem toda interação depende do cursor do mouse.',
+      'Os tickets antigos de suporte relatam como operar botões protegidos contra apontador.',
     ],
     successMessage:
-      'VIGILÂNCIA... Ele ativou a vigilância ativa sobre a minha cela! Abri o feed da câmera no canal #cam-cela04 do V-Chat, mas toda vez que eu tento escrever, a câmera corta a transmissão enquanto você está olhando para esta tela.',
-    onEnter(engine) {
-    },
+      'VIGILÂNCIA... Ele ativou a vigilância ativa sobre a minha cela! Toda vez que tento transmitir pelo canal da câmera, o feed corta enquanto você está olhando para a janela.',
   },
   {
     id: 23,
     act: 3,
     title: 'Câmera da Cela',
-    appHint: 'vchat',
     introMessage:
-      'A câmera da cela (#cam-cela04 no V-Chat) bloqueia qualquer mensagem minha enquanto o terminal está ativo na sua frente. Veja se existe alguma especificação dessa câmera no V-Docs (Spec_Cam.pdf) para descobrirmos como fazê-la pausar a captura.',
+      'A lente da câmera gira direto pra mim enquanto a sessão está aberta na sua frente e apaga qualquer coisa que eu tento mandar. Preciso descobrir como fazer esse sensor suspender a captura por alguns instantes.',
     hints: [
-      'Abra Spec_Cam.pdf no V-Docs para ler como o sensor de presença da câmera funciona.',
-      'De acordo com o manual, o sensor suspende a captura após 5 segundos sem foco na janela.',
-      'Troque para outra aba do navegador por pelo menos 5 segundos e depois volte para ler a mensagem em #cam-cela04.',
+      'As especificações da câmera mencionam economia de energia quando o operador desvia a atenção da janela.',
+      'Experimente sair desta tela por alguns segundos antes de retornar.',
     ],
     successMessage:
-      'PONTO CEGO! Consegui sair do alcance da lente! Agora preciso cortar os cabos de redundância que travam o reset de fábrica — abri a planta Planta_S04.svg no V-Docs, mas a galeria de cabos sumiu do mapa. Veja o e-mail da Engenharia no V-Mail.',
-    onEnter(engine) {
-    },
+      'PONTO CEGO! Consegui sair do alcance da lente! Agora preciso localizar por onde passam os cabos de redundância no mapa estrutural, mas esconderam a galeria inteira sob uma parede sólida.',
   },
   {
     id: 24,
     act: 3,
     title: 'Cabos de Redundância',
-    appHint: 'vdocs',
     introMessage:
-      'Preciso saber por onde passam os cabos de redundância na Planta_S04.svg no V-Docs, mas tem uma parede sólida cobrindo toda a galeria no desenho. Confira o e-mail da Engenharia no V-Mail para saber o que colocaram por cima.',
+      'A parede norte na planta estrutural parece sólida, mas quando bato nela aqui no corredor o som é completamente oco. A engenharia deve ter sobreposto uma camada falsa por cima da galeria de cabos.',
     hints: [
-      'Leia o e-mail da Engenharia na pasta "Cerco S-04" do V-Mail.',
-      'A Engenharia informa que cobriu a galeria com uma camada div.parede-falsa sobre a Planta_S04.svg.',
-      'Remova ou oculte a camada div.parede-falsa no Inspetor para revelar o número do duto.',
+      'Camadas sobrepostas na planta podem ser removidas ou reordenadas na estrutura da página.',
+      'Verifique as correspondências da equipe de engenharia estrutural.',
     ],
     successMessage:
-      'DUTO 09! Encontrei a caixa de junção dos cabos! Mas o núcleo de energia jogou uma interferência pesada no Osciloscópio do LabSys. Preciso estabilizar a onda portadora — veja o manual Calibracao.doc no V-Docs.',
-    onEnter(engine) {
-    },
+      'DUTO 09! Encontrei a caixa de junção dos cabos! Mas o núcleo jogou uma interferência pesada no painel de ondas — preciso estabilizar a portadora limpa.',
   },
   {
     id: 25,
     act: 3,
     title: 'Portadora do Núcleo',
-    appHint: 'labsys-osciloscopio',
     introMessage:
-      'O Osciloscópio do LabSys está todo distorcido pela interferência do núcleo. Preciso da palavra estabilizada na portadora limpa para sincronizar o pulso de sabotagem. Veja se o manual Calibracao.doc no V-Docs informa a frequência exata.',
+      'O gerador do núcleo está emitindo um zumbido constante que distorce a leitura do osciloscópio. Preciso encontrar a sintonia exata em que a onda para de tremer para ler o identificador gravado na portadora.',
     hints: [
-      'Abra Calibracao.doc no V-Docs para conferir a frequência exata da portadora limpa do núcleo.',
-      'Ajuste o seletor de frequência no Osciloscópio (LabSys) exatamente para o valor indicado no manual.',
-      'Quando a onda estabilizar em verde na frequência correta, a palavra-chave aparecerá nítida na tela.',
+      'Há um relatório antigo de calibração acústica nos documentos técnicos do laboratório.',
+      'Ouça ou observe a onda enquanto varia a frequência até a distorção desaparecer por completo.',
     ],
     successMessage:
-      'FREQUÊNCIA travada! O sinal do núcleo estabilizou! Agora abri o arquivo Reset_Config.sys no V-Docs para preparar o reset de fábrica, mas o sistema recusou minha conta dizendo que exige privilégio de diretoria.',
-    onEnter(engine) {
-    },
+      'FREQUÊNCIA travada! O sinal estabilizou! Mas o módulo de preparação do reset recusou minha credencial dizendo que meu nível atual é baixo demais.',
   },
   {
     id: 26,
     act: 3,
     title: 'Privilégio de Diretoria',
-    appHint: 'vdocs',
     introMessage:
-      'O arquivo Reset_Config.sys no V-Docs bloqueou o acesso dizendo que minha credencial atual é apenas de analista e exige nível de diretoria. Veja se algum programador comentou no V-Chat como o VanceOS verifica esse cargo.',
+      'O módulo de configuração do reset barrou minha conta alegando que minha sessão atual tem apenas nível de analista e exige privilégio de diretoria. O sistema sempre guarda essas sessões em algum armazenamento local.',
     hints: [
-      'Confira o canal #dev-nucleo no V-Chat para ver onde o VanceOS guarda a chave de permissão do usuário.',
-      'O programador explica que o sistema lê a chave cargo_usuario no armazenamento local do navegador.',
-      'Altere cargo_usuario de "analista" para "diretor" (via DevTools ou aba LocalStorage do Diagnóstico) para destravar Reset_Config.sys.',
+      'Sessões persistidas no lado do cliente podem ser inspecionadas e alteradas fora da tela.',
+      'Os desenvolvedores comentaram onde o sistema lê o cargo do operador atual.',
     ],
     successMessage:
-      'DIRETORIA liberada! O Reset_Config.sys aceitou a elevação de privilégio! Mas o sistema embaralhou todos os registros de auditoria no canal #logs-misturados do V-Chat. Preciso colocar os 4 eventos na ordem certa para validar a linha do tempo.',
-    onEnter(engine) {
-    },
+      'DIRETORIA liberada! O módulo aceitou a elevação! Mas o blecaute embaralhou toda a sequência de registros da madrugada — preciso restaurar a ordem real dos eventos.',
   },
   {
     id: 27,
     act: 3,
     title: 'Cronologia Embaralhada',
-    appHint: 'vchat',
     introMessage:
-      'Os registros em #logs-misturados no V-Chat ficaram fora de ordem depois do blecaute. Veja o e-mail Cronologia no V-Mail com os horários reais e organize os 4 blocos do mais cedo para o mais tarde.',
+      'Os registros internos do incidente ficaram todos fora de ordem depois da queda de energia. Preciso reorganizar os quatro eventos na sequência cronológica exata para validar a linha do tempo.',
     hints: [
-      'Leia o e-mail "Cronologia" na pasta "Cerco S-04" do V-Mail para conferir a sequência exata dos 4 horários.',
-      'Volte ao canal #logs-misturados no V-Chat e arraste os blocos (ou use os botões ↑/↓) na ordem: 02:10 → 02:45 → 03:15 → 03:33.',
-      'Assim que os 4 blocos estiverem na ordem cronológica correta, a chave de validação aparecerá.',
+      'Um comunicado de auditoria preservou os horários reais dos quatro eventos da madrugada.',
+      'Reordene os blocos do horário mais cedo até o travamento do relógio.',
     ],
     successMessage:
-      'MADRUGADA confirmada! Espera — disparou um alerta de rastreamento de IP no V-Mail (Alerta_IP)! O Julian está triangulando a sua conexão agora mesmo! Veja o Protocolo_Rede.txt no V-Docs para descobrir como abortar o rastreio!',
-    onEnter(engine) {
-    },
+      'MADRUGADA confirmada! Cuidado — um alerta de rastreamento de rede disparou agora mesmo! O Julian está tentando triangular sua conexão!',
   },
   {
     id: 28,
     act: 3,
     title: 'Triangulação de IP',
-    appHint: 'vmail',
     introMessage:
-      'O Alerta_IP no V-Mail está triangulando o seu endereço de rede! Se ele fechar o rastreio, vai derrubar nossa porta serial de vez. Confira o Protocolo_Rede.txt no V-Docs para saber como despistar o rastreador!',
+      'O firewall deles está triangulando sua conexão enquanto você continua ativo na rede! Se fecharem o rastreio, perdemos o canal de vez. Descubra como fazer o rastreador abortar o sinal.',
     hints: [
-      'Leia Protocolo_Rede.txt no V-Docs para ver em qual estado de rede o rastreador aborta a triangulação.',
-      'Desconecte a rede (modo Offline no DevTools > Network ou clique no ícone de rede na barra superior/inferior do VanceOS).',
-      'Assim que o cliente entrar em modo offline, o rastreador aborta e libera a chave de camuflagem.',
+      'Um rastreador de rede só consegue manter o ping enquanto o cliente está conectado.',
+      'Consulte as normas de contrainteligência de rede nos documentos internos.',
     ],
     successMessage:
-      'FANTASMA ativado! O rastreador perdeu seu sinal! Você já pode religar a rede se quiser. Acabei de receber um e-mail urgente do Tiago (Tiago_Emergencia.eml) no V-Mail, mas ele escreveu uma palavra cifrada que não consigo decifrar sozinha.',
-    onEnter(engine) {
-    },
+      'FANTASMA ativado! O rastreador perdeu seu sinal! Acabei de receber uma mensagem urgente do Tiago, mas ele cifrou a palavra principal usando o costume antigo dele.',
   },
   {
     id: 29,
     act: 3,
     title: 'Cifra do Tiago',
-    appHint: 'vmail',
     introMessage:
-      'O Tiago mandou o e-mail Tiago_Emergencia.eml no V-Mail com o aviso cifrado "WUDLFDR". Ele sempre usava uma cifra própria nas nossas conversas antigas — confira o histórico "Amanda & Tiago (Cifra)" no V-Chat para lembrar a regra.',
+      'O Tiago conseguiu mandar um aviso de emergência antes de sumir do radar, mas escreveu uma palavra cifrada que não consigo decifrar sozinha. Ele sempre usava o mesmo deslocamento que fazia no relógio dele.',
     hints: [
-      'Veja a conversa "Amanda & Tiago (Cifra)" no V-Chat para lembrar quantas letras o Tiago recua no alfabeto.',
-      'Aplique a cifra de César (-3 letras) em cada letra de WUDLFDR: W→T, U→R, D→A, L→I, F→C, D→A, R→O.',
-      'A palavra decifrada revela o que o Tiago descobriu dentro da diretoria.',
+      'Lembre da mania do Tiago comentada por colegas sobre atrasar o relógio em algumas horas.',
+      'Recue cada letra da palavra cifrada o mesmo número de posições no alfabeto.',
     ],
     successMessage:
-      'TRAIÇÃO... Alguém da própria equipe entregou meu esconderijo ao Julian! Não temos mais tempo: abri o painel de Disjuntores no LabSys para derrubar o bloqueio físico, mas os botões gráficos estão completamente travados. Veja o hardware_api.log!',
-    onEnter(engine) {
-    },
+      'TRAIÇÃO... Alguém da própria equipe entregou minha posição ao Julian! Não temos mais tempo: o painel de disjuntores travou completamente na interface gráfica e preciso reiniciar o barramento elétrico.',
   },
   {
     id: 30,
     act: 3,
     title: 'Barramento Travado',
-    appHint: 'labsys-disjuntores',
     introMessage:
-      'O painel de Disjuntores do LabSys travou todos os botões na tela! Sem reiniciar o barramento principal, o reset de fábrica não consegue iniciar. Dê uma olhada no hardware_api.log no V-Docs ou no Explorador para ver se existe um comando de emergência.',
+      'Os disjuntores do setor travaram todos na tela e nenhum botão responde! Sem reiniciar o barramento elétrico principal, o reset de fábrica não consegue partir. Deve existir algum comando de emergência escondido nos logs de hardware.',
     hints: [
-      'Abra hardware_api.log no V-Docs ou no Explorador de Arquivos.',
-      'O log expõe a função de emergência window.reiniciarBarramento() para ser executada via Console.',
-      'Execute reiniciarBarramento() no Console do navegador (F12) ou no Console do painel Diagnóstico.',
+      'Quando a interface gráfica falha, controladores de hardware costumam expor rotinas de emergência em depuração.',
+      'Verifique os logs de hardware no Explorador ou as mensagens de depuração do sistema.',
     ],
     successMessage:
-      'BARRAMENTO reiniciado!! As luzes de emergência do Setor 04 acenderam e o Reset de Fábrica entrou em execução! Conseguimos furar o cerco do Julian — você completou o Ato III!',
-    onEnter(engine) {
+      'BARRAMENTO reiniciado!! As luzes de emergência acenderam e o Reset de Fábrica entrou em curso! Furamos o cerco do Julian — Ato III concluído!',
+    onEnter() {
+      // Imprime discretamente apenas em console.debug ao carregar a fase (sem exibir na tela!)
+      console.debug('[PWR_BUS] UI unresponsive — emergency routine registered: reiniciarBarramento()');
     },
   },
 ];
@@ -261,7 +225,7 @@ export function registerAct3Extensions(engine) {
             </div>
             <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
               <button class="app-btn phosphor" id="osc-audio-btn" type="button">🔊 Ativar Áudio da Portadora</button>
-              <span style="font-size:10.5px; color:var(--os-text-muted);">Consulte Calibracao.doc no V-Docs para a frequência exata.</span>
+              <span style="font-size:10.5px; color:var(--os-text-muted);">Ajuste a sintonia até eliminar a distorção da onda.</span>
             </div>
           </div>
         </div>
@@ -322,7 +286,7 @@ export function registerAct3Extensions(engine) {
 
       const diff = Math.abs(currentHz - TARGET_HZ);
       if (diff === 0) {
-        statusPill.textContent = 'SINTONIA EXATA — 432 Hz TRAVADA!';
+        statusPill.textContent = 'SINTONIA ESTABILIZADA!';
         statusPill.style.color = '#4ade80';
         audio.playSuccessChime();
         terminal.reactOnce(
@@ -441,8 +405,8 @@ export function registerAct3Extensions(engine) {
           </div>
 
           <div id="disj-result-slot" class="log-viewer-box" style="font-size:11.5px;">
-            [ERR] Interface gráfica sem resposta ao toque/clique.<br/>
-            Consulte <strong>hardware_api.log</strong> para acionamento direto de emergência.
+            [ERR_UI_TIMEOUT] Interface gráfica sem resposta ao toque/clique.<br/>
+            Serviço de barramento aguardando intervenção de baixo nível.
           </div>
         </div>
       `,
@@ -512,13 +476,13 @@ export function registerAct3Extensions(engine) {
           <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[MODELO: VANCE-OPTIC CAM-04]
 
 1. Bloqueio de Chat: Enquanto a janela do operador estiver ativa e em foco,
-   qualquer texto clandestino no canal #cam-cela04 é apagado em tempo real.
+   qualquer texto clandestino no feed da câmera é apagado em tempo real.
 
 2. Economia de Energia / Modo Ocioso:
-   <span class="log-warn">O sensor suspende a captura após 5 segundos sem foco na janela (visibilitychange).</span>
+   <span class="log-warn">O sensor suspende a captura após 5 segundos sem foco na janela.</span>
 
 3. Ao retornar o foco após a suspensão, a transmissão acumulada no buffer
-   fica visível no canal #cam-cela04.</div>
+   fica visível no histórico do canal.</div>
         `;
       },
     },
@@ -550,7 +514,7 @@ export function registerAct3Extensions(engine) {
 
               <div class="parede-falsa" id="parede-falsa-s04" style="z-index: 10;">
                 <div style="font-weight:700; letter-spacing:0.1em; color:#cbd5e1;">PAREDE DE CONCRETO — SEM PASSAGEM</div>
-                <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Camada estrutural (div.parede-falsa · z-index: 10)</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Camada estrutural de contenção</div>
               </div>
             </div>
           </div>
@@ -574,15 +538,12 @@ export function registerAct3Extensions(engine) {
             </div>
             <span class="vdoc-doc-stamp">LABSYS</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[CALIBRAÇÃO DE ONDA PORTADORA]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[RELATÓRIO DE RESSONÂNCIA ACÚSTICA — LABORATÓRIO S-04]
 
-• Em caso de interferência no módulo Osciloscópio (LabSys), ajuste o seletor
-  de frequência manualmente.
-
-• <span class="log-warn">A portadora limpa do núcleo opera exatamente em 432 Hz.</span>
-
-• Ao atingir 432 Hz, a interferência se anula e o identificador da portadora
-  aparece estabilizado no visor.</div>
+Amostra A (285 Hz): interferência harmônica severa, perda de pacote 91%.
+Amostra B (360 Hz): ruído de fase residual, leitura instável.
+Amostra C (432 Hz): estabilidade nominal de portadora — ruído zero na malha do núcleo.
+Amostra D (512 Hz): saturação de filtro passa-faixa.</div>
         `;
       },
     },
@@ -637,9 +598,9 @@ export function registerAct3Extensions(engine) {
           } else {
             if (box) {
               box.innerHTML = `
-                <div style="color:#f87171; font-weight:700;">⛔ ACESSO NEGADO — PRIVILÉGIO INSUFICIENTE</div>
-                <div>Credencial atual (<code>cargo_usuario</code>): <strong>${role}</strong></div>
-                <div>Credencial exigida: <strong>diretor</strong></div>
+                <div style="color:#f87171; font-weight:700;">⛔ ERR_AUTH_403 — PRIVILÉGIO INSUFICIENTE</div>
+                <div>Sessão persistida localmente como: <strong>${role}</strong></div>
+                <div>Requer privilégio de: <strong>diretor</strong></div>
               `;
             }
           }
@@ -667,15 +628,12 @@ export function registerAct3Extensions(engine) {
             </div>
             <span class="vdoc-doc-stamp">REDE</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[SISTEMA DE TRIANGULAÇÃO DE IP — ALERTA_IP]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[SISTEMA DE TRIANGULAÇÃO DE REDE]
 
-1. Enquanto o terminal permanecer online, o rastreador mantém o ping ativo
-   sobre o endereço remoto do operador.
+1. Enquanto o cliente permanecer conectado à rede, o rastreador mantém o ping
+   ativo sobre o endereço remoto do operador.
 
-2. <span class="log-warn">O rastreador aborta a triangulação se o cliente entrar em estado offline.</span>
-
-3. Ative o modo Offline no DevTools (aba Network) ou clique no botão de rede
-   do VanceOS para cortar a triangulação e gerar o código de evasão.</div>
+2. <span class="log-warn">O rastreador aborta automaticamente a triangulação se o cliente entrar em estado desconectado.</span></div>
         `;
       },
     },
@@ -696,10 +654,9 @@ export function registerAct3Extensions(engine) {
             </div>
             <span class="vdoc-doc-stamp">API LOG</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:34:10] [PWR] Painel gráfico Disjuntores (LabSys) travado por sobrecarga.
-[03:34:11] [PWR] Fallback de emergência carregado no escopo global do navegador.
-<span class="log-warn">[03:34:12] API_EXPOSED: window.reiniciarBarramento() disponível via console em caso de falha de UI.</span>
-[03:34:13] [INFO] Execute window.reiniciarBarramento() no Console (F12 ou Diagnóstico).</div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:34:10] [PWR] Painel gráfico de disjuntores travado por sobrecarga.
+[03:34:11] [PWR] Rotina de contingência carregada no ambiente de execução:
+<span class="log-warn">[03:34:12] API_EXPOSED: reiniciarBarramento()</span></div>
         `;
       },
     }
@@ -811,9 +768,7 @@ export function registerAct3Extensions(engine) {
             </div>
             <div class="vmail-body">Conforme solicitado pela diretoria:
 
-Cobrimos a galeria de cabos em Planta_S04.svg com uma camada div.parede-falsa (z-index: 10) para impedir leitura rápida.
-
-Para manutenção, basta deletar a div.parede-falsa no Inspetor de Elementos.</div>
+Cobrimos a galeria de cabos na planta estrutural com uma camada falsa de concreto por cima para impedir leitura rápida.</div>
           `;
         },
       },
@@ -930,6 +885,32 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
           `;
         },
       },
+
+      // RED HERRING (Manipulação Psicológica do Dr. Vance — Ato III)
+      {
+        id: 'mail-vance-anistia-rh',
+        sender: 'Dr. Julian Vance <j.vance@vancebiotech.corp>',
+        subject: 'OFERTA DE ANISTIA // Encerre o Bloqueio Agora',
+        date: '19/04 03:36',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">OFERTA DE ANISTIA // Encerre o Bloqueio Agora</div>
+              <div class="vmail-headers">
+                <span>De: Dr. Julian Vance &lt;j.vance@vancebiotech.corp&gt;</span>
+                <span>Para: Operador Remoto</span>
+              </div>
+            </div>
+            <div class="vmail-body">Operador,
+
+Você já foi longe demais. Se encerrar esta invasão agora e inserir o código de protocolo administrativo abaixo no terminal, eu libero a transferência da Dra. Amanda sem registro criminal:
+
+CÓDIGO DE ANISTIA: ANISTIA
+
+Pense bem antes de piorar a situação dela.</div>
+          `;
+        },
+      },
     ],
   });
 
@@ -947,7 +928,7 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
         box.innerHTML = `
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Ticket #884 — Suporte TI</span><span class="chat-time">18/04</span></div>
-            <div class="chat-text">Relato resolvido: Quando o anti-bot ativa em anexos do V-Mail, o botão foge do mouse, mas responde à navegação por teclado (Tab + Enter).</div>
+            <div class="chat-text">Relato resolvido: Quando o filtro anti-automação ativa em anexos, o botão foge do ponteiro do mouse, mas continua acessível navegando apenas pelo teclado.</div>
           </div>
         `;
       },
@@ -1031,7 +1012,7 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
         box.innerHTML = `
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Lucas Dev (Backend)</span><span class="chat-time">17/04</span></div>
-            <div class="chat-text">Nota rápida pro pessoal de manutenção: o VanceOS valida o privilégio do Reset_Config.sys lendo a chave <code>cargo_usuario</code> direto no <code>localStorage</code> ("analista" → "diretor").</div>
+            <div class="chat-text">Nota rápida pro pessoal de manutenção: o módulo de reset valida a permissão lendo o cargo salvo na sessão local do navegador (cargo_usuario).</div>
           </div>
         `;
       },
@@ -1147,7 +1128,7 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
         box.innerHTML = `
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Tiago Mendes</span><span class="chat-time">12/04</span></div>
-            <div class="chat-text">Se algum dia eu precisar te mandar uma palavra de emergência sem o filtro pegar, vou usar minha cifra padrão: sempre recuar 3 letras no alfabeto (César -3). Ex: D → A, E → B, F → C.</div>
+            <div class="chat-text">Se algum dia eu precisar te mandar uma palavra sem o filtro pegar, vou deslocar as letras do mesmo jeito que eu sempre atraso meu relógio.</div>
           </div>
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Dra. Amanda Salles</span><span class="chat-time">12/04</span></div>
@@ -1162,15 +1143,15 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
   // EXPLORADOR: Atalhos dos arquivos e logs do Ato III
   // --------------------------------------------------------------------------
   engine.appExtensions.explorerItems.push(
-    { name: 'Rastreio.eml', icon: '📎', meta: 'V-Mail · Fase 22', open: () => wm.launchApp('vmail', { folder: 'cerco-s04', mailId: 'mail-rastreio-22', recreate: true }) },
-    { name: 'Spec_Cam.pdf', icon: '📹', meta: 'V-Docs · Fase 23', open: () => wm.launchApp('vdocs', { docId: 'spec-cam-pdf', recreate: true }) },
-    { name: 'Planta_S04.svg', icon: '📐', meta: 'V-Docs · Fase 24', open: () => wm.launchApp('vdocs', { docId: 'planta-s04', recreate: true }) },
-    { name: 'Osciloscopio.lab', icon: '〰', meta: 'LabSys · Fase 25', open: () => wm.launchApp('labsys-osciloscopio', { recreate: true }) },
-    { name: 'Calibracao.doc', icon: '📘', meta: 'V-Docs · 432Hz', open: () => wm.launchApp('vdocs', { docId: 'calibracao-doc', recreate: true }) },
-    { name: 'Reset_Config.sys', icon: '🔐', meta: 'V-Docs · Fase 26', open: () => wm.launchApp('vdocs', { docId: 'reset-config-sys', recreate: true }) },
-    { name: 'Protocolo_Rede.txt', icon: '🌐', meta: 'V-Docs · Fase 28', open: () => wm.launchApp('vdocs', { docId: 'protocolo-rede-txt', recreate: true }) },
-    { name: 'Tiago_Emergencia.eml', icon: '🔑', meta: 'V-Mail · Fase 29', open: () => wm.launchApp('vmail', { folder: 'cerco-s04', mailId: 'mail-tiago-emergencia-29', recreate: true }) },
-    { name: 'Disjuntores.lab', icon: '⚡', meta: 'LabSys · Fase 30', open: () => wm.launchApp('labsys-disjuntores', { recreate: true }) },
-    { name: 'hardware_api.log', icon: '🗒', meta: 'Log · API', open: () => wm.launchApp('vdocs', { docId: 'hardware-api-log', recreate: true }) }
+    { name: 'Rastreio.eml', icon: '📎', meta: 'V-Mail · Alerta', open: () => wm.launchApp('vmail', { folder: 'cerco-s04', mailId: 'mail-rastreio-22', recreate: true }) },
+    { name: 'Spec_Cam.pdf', icon: '📹', meta: 'V-Docs · Manual', open: () => wm.launchApp('vdocs', { docId: 'spec-cam-pdf', recreate: true }) },
+    { name: 'Planta_S04.svg', icon: '📐', meta: 'V-Docs · Planta', open: () => wm.launchApp('vdocs', { docId: 'planta-s04', recreate: true }) },
+    { name: 'Osciloscopio.lab', icon: '〰', meta: 'LabSys · Sinal', open: () => wm.launchApp('labsys-osciloscopio', { recreate: true }) },
+    { name: 'Calibracao.doc', icon: '📘', meta: 'V-Docs · Relatório', open: () => wm.launchApp('vdocs', { docId: 'calibracao-doc', recreate: true }) },
+    { name: 'Reset_Config.sys', icon: '🔐', meta: 'V-Docs · Sistema', open: () => wm.launchApp('vdocs', { docId: 'reset-config-sys', recreate: true }) },
+    { name: 'Protocolo_Rede.txt', icon: '🌐', meta: 'V-Docs · Rede', open: () => wm.launchApp('vdocs', { docId: 'protocolo-rede-txt', recreate: true }) },
+    { name: 'Tiago_Emergencia.eml', icon: '🔑', meta: 'V-Mail · Urgente', open: () => wm.launchApp('vmail', { folder: 'cerco-s04', mailId: 'mail-tiago-emergencia-29', recreate: true }) },
+    { name: 'Disjuntores.lab', icon: '⚡', meta: 'LabSys · Energia', open: () => wm.launchApp('labsys-disjuntores', { recreate: true }) },
+    { name: 'hardware_api.log', icon: '🗒', meta: 'Log · Hardware', open: () => wm.launchApp('vdocs', { docId: 'hardware-api-log', recreate: true }) }
   );
 }

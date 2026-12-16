@@ -557,10 +557,25 @@ class ProtocoloAmandaEngine {
     } else {
       audio.playErrorBuzz();
       this.terminal.flash('error');
-      this.terminal.addMessage(
-        `Chave "${rawInput.trim()}" rejeitada pelo servidor na Fase ${String(level.id).padStart(2, '0')}. Consulte os documentos, logs e chats do VanceOS ou clique em [PISTA].`,
-        'error'
-      );
+
+      const VANCE_RED_HERRINGS = ['ANISTIA', 'ABORTAR', 'SELAR', 'FECHAR', 'DESCONECTAR'];
+      if (VANCE_RED_HERRINGS.includes(normalized)) {
+        audio.playGlitchStatic(180);
+        this.terminal.addMessage(
+          `ASSINATURA REJEITADA ("${rawInput.trim()}"). Alerta: chave incompatível com o protocolo de resgate.`,
+          'error'
+        );
+        this.terminal.addMessage(
+          'NÃO! Essa chave é falsa — o sistema rejeitou a assinatura porque essa mensagem foi plantada pelo Dr. Julian Vance para te manipular! Não confie em alertas de "anistia", "abortar" ou "selar" o setor. Continue buscando a pista real!',
+          'amanda'
+        );
+        this.diagnostics.log(`Armadilha psicológica detectada (chave plantada por Vance): ${normalized}`, 'warn');
+      } else {
+        this.terminal.addMessage(
+          `Chave "${rawInput.trim()}" rejeitada pelo servidor na Fase ${String(level.id).padStart(2, '0')}. Consulte os documentos, logs e chats do VanceOS ou aguarde [PISTA].`,
+          'error'
+        );
+      }
     }
   }
 

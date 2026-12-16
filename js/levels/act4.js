@@ -16,171 +16,131 @@ export const ACT4_LEVELS = [
     id: 31,
     act: 4,
     title: 'Prontuário de Amanda',
-    appHint: 'vdocs',
     introMessage:
-      'Enquanto o barramento reiniciava, achei um arquivo que não deveria existir... um prontuário com o MEU nome. Ele diz que fui submetida a um teste sem saber. Preciso confirmar o dia e mês exatos (4 dígitos) em que isso aconteceu — veja meu Diario_Amanda.doc no V-Docs e o e-mail da Clinica_S04 no V-Mail.',
+      'Enquanto o barramento reiniciava, vi um registro clínico com o MEU próprio nome... Ele indica que eu fui submetida a uma sedação noturna sem saber. Preciso confirmar o dia e mês exatos (4 dígitos) em que isso aconteceu cruzando minhas anotações pessoais com os registros da clínica.',
     hints: [
-      'Abra Diario_Amanda.doc no V-Docs e observe o dia em que Amanda relata um apagão de memória.',
-      'Cruze essa lacuna com o e-mail "Clinica_S04" na pasta "Reset S-04" do V-Mail.',
-      'Junte o dia e o mês (DDMM) em 4 dígitos para confirmar a data do procedimento oculto.',
+      'Há uma lacuna de memória relatada em março nas anotações pessoais da Amanda.',
+      'Cruze essa lacuna com os avisos antigos enviados pela ala clínica.',
     ],
     successMessage:
-      '12/03... Eu achei que tinha sido só uma queda de pressão naquele dia. Eles me sedaram dentro do próprio laboratório! Preciso saber o primeiro nome de quem assinou minha internação — abri a gravação CCTV_Corredor no LabSys, mas a imagem está escura demais.',
-    onEnter(engine) {
-    },
+      '12/03... Eu achei que tinha sido só uma queda de pressão naquela madrugada. Eles me sedaram dentro do próprio laboratório! Preciso confirmar o primeiro nome de quem assinou minha internação.',
   },
   {
     id: 32,
     act: 4,
     title: 'Câmera do Corredor',
-    appHint: 'labsys-cctv',
     introMessage:
-      'A gravação CCTV_Corredor no LabSys mostra quem assinou minha ficha de internação naquela noite, mas o vídeo está quase todo preto e distante. Veja se os guardas no canal #seguranca-turnoA do V-Chat comentaram sobre essa câmera.',
+      'A gravação daquela madrugada mostra alguém assinando minha prancheta no corredor, mas a lâmpada estava queimada e a imagem está escura e distante demais para ler o crachá.',
     hints: [
-      'Leia o comentário dos guardas no canal #seguranca-turnoA do V-Chat.',
-      'No módulo CCTV_Corredor (LabSys), aumente os controles de Brilho e Zoom sobre o crachá.',
-      'Leia o primeiro nome impresso no crachá de quem assinou a prancheta.',
+      'Os guardas do turno da manhã já comentaram sobre a lâmpada queimada desse corredor.',
+      'Tente compensar a escuridão e aproximar a imagem no visualizador do laboratório.',
     ],
     successMessage:
-      'JULIAN... Ele olhou nos meus olhos no dia seguinte como se nada tivesse acontecido. Encontrei um arquivo estranho na lixeira do V-Mail (Lixeira.hex) cheio de pares de números e letras. Preciso decifrar qual era o alvo real do experimento.',
-    onEnter(engine) {
-    },
+      'JULIAN... Ele olhou nos meus olhos no dia seguinte como se nada tivesse acontecido. Encontrei um fragmento despejado na lixeira do servidor cheio de pares de números e letras — preciso decifrar qual era o alvo real do experimento.',
   },
   {
     id: 33,
     act: 4,
     title: 'Bytes na Lixeira',
-    appHint: 'vmail',
     introMessage:
-      'Abri o arquivo Lixeira.hex no V-Mail, mas só aparecem os códigos "4D 45 4D 4F 52 49 41". Veja se existe uma tabela de conversão no V-Docs (Tabela_Hex.txt) para traduzirmos o alvo do experimento.',
+      'Recuperaram um fragmento da lixeira do servidor com sete pares de códigos hexadecimais. Preciso da palavra traduzida para registrar o verdadeiro alvo neural do experimento.',
     hints: [
-      'Abra Tabela_Hex.txt no V-Docs para consultar a equivalência de cada par hexadecimal.',
-      'Converta par por par: 4D (M), 45 (E), 4D (M), 4F (O), 52 (R), 49 (I), 41 (A).',
-      'A palavra de 7 letras formada pelos bytes é a chave.',
+      'Cada par hexadecimal corresponde a uma letra maiúscula na tabela ASCII padrão.',
+      'Há uma tabela de referência arquivada entre os documentos técnicos.',
     ],
     successMessage:
-      'MEMÓRIA... Era isso desde o primeiro dia: apagar e reescrever memórias sob encomenda da AEGIS. Espera — o teclado do painel externo travou e só sobrou um discador numérico no V-Chat (#discador-emergencia) com os dígitos 7-3-7-4-2-8-3!',
-    onEnter(engine) {
-    },
+      'MEMÓRIA... Era isso desde o primeiro dia: apagar e reescrever memórias sob encomenda. Espera — o teclado do painel externo travou e só sobrou uma sequência numérica no discador de emergência!',
   },
   {
     id: 34,
     act: 4,
     title: 'Discador de Emergência',
-    appHint: 'vchat',
     introMessage:
-      'No canal #discador-emergencia do V-Chat só aparece a sequência numérica "7-3-7-4-2-8-3". Sei que o pessoal da telefonia antiga usava um padrão de letras por tecla — veja o Manual_T9.pdf no V-Docs para traduzir essa palavra!',
+      'O teclado alfabético do painel externo travou e só restou uma sequência de sete dígitos no discador de emergência. Os técnicos antigos usavam o padrão de letras de telefone para enviar palavras por lá.',
     hints: [
-      'Consulte Manual_T9.pdf no V-Docs para ver as letras associadas a cada número no teclado telefônico.',
-      'Mapeie os dígitos 7 (PQRS) - 3 (DEF) - 7 (PQRS) - 4 (GHI) - 2 (ABC) - 8 (TUV) - 3 (DEF).',
-      'A palavra de 7 letras formada no padrão T9 significa salvar alguém de perigo.',
+      'Cada número de 2 a 9 em um teclado telefônico representa um grupo de três ou quatro letras.',
+      'Consulte a documentação de telecomunicações de emergência nos arquivos.',
     ],
     successMessage:
-      'RESGATE! Canal de transmissão de emergência aberto! Agora preciso energizar a antena externa na Placa_Logica do LabSys para conseguir mandar o dossiê para a superfície. Veja o Esquema_Portas.pdf no V-Docs.',
-    onEnter(engine) {
-    },
+      'RESGATE! Canal de emergência aberto! Agora preciso energizar a antena externa na placa lógica do laboratório para transmitir o dossiê para a superfície.',
   },
   {
     id: 35,
     act: 4,
     title: 'Placa Lógica da Antena',
-    appHint: 'labsys-placa-logica',
     introMessage:
-      'Abri a Placa_Logica no LabSys para energizar a antena externa, mas os 3 LEDs de saída estão apagados. Consulte o Esquema_Portas.pdf no V-Docs para descobrir qual combinação de chaves acende os 3 LEDs verdes ao mesmo tempo.',
+      'A antena externa está sem energia porque os três indicadores da placa lógica estão apagados. Preciso descobrir qual combinação de chaves acende as três saídas verdes ao mesmo tempo.',
     hints: [
-      'Abra Esquema_Portas.pdf no V-Docs para ver como cada porta (AND, OR e XOR) acende seu LED.',
-      'Experimente alternar as chaves A, B, C e D na Placa_Logica (LabSys) até que as 3 saídas fiquem em nível lógico 1 (verde).',
-      'Quando os 3 LEDs verdes acenderem juntos, a chave de ativação aparecerá no visor da placa.',
+      'Cada saída da placa responde a uma regra clássica de lógica digital (E, OU e OU-Exclusivo).',
+      'Consulte o esquema técnico da eletrônica nos documentos do laboratório e calcule os estados.',
     ],
     successMessage:
-      'TRANSMISSOR energizado!! A antena da superfície respondeu ao pulso! Mas ela precisa das coordenadas do setor de saída na superfície. Abri a Foto_Saida.jpg no V-Mail — veja se o exif_reader.log registrou onde fica o setor.',
-    onEnter(engine) {
-    },
+      'TRANSMISSOR energizado!! A antena da superfície respondeu ao pulso! Mas ela precisa do setor exato de saída na superfície — há uma foto de drone da escotilha, mas sem nenhuma placa pintada nela.',
   },
   {
     id: 36,
     act: 4,
     title: 'Setor de Saída',
-    appHint: 'vmail',
     introMessage:
-      'O transmissor está pedindo o setor de saída na superfície para apontar o feixe da antena. Na imagem Foto_Saida.jpg no V-Mail não aparece nenhuma placa visível, mas o sistema costuma ler metadados de câmera no exif_reader.log.',
+      'A antena precisa da identificação do setor de saída na superfície para alinhar o feixe. A fotografia externa da escotilha não mostra nenhum letreiro visível, mas câmeras de drone sempre embutem metadados na captura.',
     hints: [
-      'Abra exif_reader.log no V-Docs ou no Explorador para saber onde o setor de saída fica gravado.',
-      'Inspecione a imagem Foto_Saida.jpg no V-Mail (via DevTools ou Inspetor DOM) procurando o atributo data-setor.',
-      'O valor gravado nos metadados indica a direção cardeal e o número do setor.',
+      'Verifique os registros do leitor de metadados de imagem nos logs do sistema.',
+      'Inspecione os atributos ocultos do elemento da foto da escotilha.',
     ],
     successMessage:
-      'NORTE 04 travado na antena! Sinal externo em 98%! Agora chegou o e-mail Kernel_Key.eml no V-Mail com a chave cifrada "GYTDSOY" para assinar o pacote do kernel. Veja o Cifra_Vigenere.txt no V-Docs para decifrar!',
-    onEnter(engine) {
-    },
+      'NORTE 04 travado na antena! Sinal externo em 98%! Agora chegou uma assinatura cifrada para o pacote do kernel — o remetente deixou apenas uma pista sobre qual nome usar como chave.',
   },
   {
     id: 37,
     act: 4,
     title: 'Chave do Kernel',
-    appHint: 'vmail',
     introMessage:
-      'O e-mail Kernel_Key.eml no V-Mail trouxe o código "GYTDSOY" com uma nota dizendo que a chave é o primeiro nome da cobaia S-07 (Lucas). Veja o Cifra_Vigenere.txt no V-Docs para descobrirmos a palavra original.',
+      'O pacote do kernel exige uma assinatura decifrada a partir de sete letras embaralhadas. A nota diz apenas que a chave da cifra é o primeiro nome da cobaia S-07.',
     hints: [
-      'Abra Cifra_Vigenere.txt no V-Docs para conferir a regra de decifração com a chave LUCAS.',
-      'Subtraia a posição de cada letra da chave L-U-C-A-S-L-U de G-Y-T-D-S-O-Y (módulo 26).',
-      'A palavra resultante tem 7 letras e começa com V.',
+      'Trata-se de uma cifra polialfabética clássica onde cada letra da chave desloca uma posição.',
+      'Há um manual de decifração guardado entre os documentos técnicos.',
     ],
     successMessage:
-      'VERDADE! Chave do kernel aceita! Mas a janela de confirmação Layout_Bug abriu toda embaralhada na tela e não consigo ler o código de validação. Veja se o css_debug.log explica por que o layout quebrou.',
-    onEnter(engine) {
-    },
+      'VERDADE! Chave do kernel aceita! Mas o validador do túnel abriu todo embaralhado na tela e não consigo ler a palavra formada pelas letras espalhadas.',
   },
   {
     id: 38,
     act: 4,
     title: 'Falha de Layout',
-    appHint: 'layout-bug',
     introMessage:
-      'A janela Layout_Bug abriu com todas as letras jogadas de qualquer jeito na tela! Veja se o css_debug.log no V-Docs ou no Explorador explica como estabilizar a exibição desse painel.',
+      'A janela de validação do túnel abriu com todas as letras soltas e tortas pela tela inteira! Parece um defeito de exibição que só funciona em telas bem estreitas.',
     hints: [
-      'Abra css_debug.log no V-Docs ou no Explorador de Arquivos.',
-      'O log indica que o layout só fica legível quando a largura da janela do navegador é menor que 480px.',
-      'Estreite a janela do navegador para menos de 480px (ou use o modo celular Ctrl+Shift+M no F12) para alinhar as letras em Layout_Bug.',
+      'O depurador visual do sistema registrou em qual largura de tela o layout volta a se alinhar.',
+      'Experimente reduzir bastante a largura da janela do navegador.',
     ],
     successMessage:
-      'BRECHA confirmada! O túnel de saída está aberto! Agora abra o Empacotador_Backup.exe no V-Docs — ele pede os 3 pilares que descobrimos durante toda a investigação para disparar o dossiê completo para fora da estação!',
-    onEnter(engine) {
-    },
+      'BRECHA confirmada! O túnel de saída abriu! Agora preciso empacotar e disparar o dossiê completo para fora da estação cruzando os três pilares centrais que descobrimos.',
   },
   {
     id: 39,
     act: 4,
     title: 'Empacotador do Dossiê',
-    appHint: 'vdocs',
     introMessage:
-      'Chegou a hora de enviar todas as provas para a superfície! O Empacotador_Backup.exe no V-Docs exige preencher os 3 pilares centrais da nossa investigação: o nome do Projeto, o primeiro nome da Cobaia S-07 e a sigla da Financiadora.',
+      'Chegou a hora de enviar todas as provas para a superfície! O empacotador exige confirmar os três pilares da nossa investigação: o codinome do projeto, o primeiro nome da cobaia principal e a sigla da financiadora.',
     hints: [
-      'No Empacotador_Backup.exe (V-Docs), preencha os 3 campos com as descobertas dos Atos I e II.',
-      'Projeto: SINAPSE | Cobaia: LUCAS | Financiadora: AEGIS.',
-      'Clique em "Disparar Transmissão Externa" para receber o código de confirmação do envio.',
+      'Revise as três grandes descobertas dos primeiros atos: Projeto, Cobaia S-07 e Financiadora.',
+      'Preencha os três campos no empacotador de backup para disparar a transmissão.',
     ],
     successMessage:
-      'DOSSIÊ TRANSMITIDO PARA A SUPERFÍCIE!! As provas saíram do alcance do Julian para sempre! Agora falta apenas o golpe final: abra o factory_reset.html no Explorador e execute o reset de fábrica do VanceOS para revogar o controle dele!',
-    onEnter(engine) {
-    },
+      'DOSSIÊ TRANSMITIDO PARA A SUPERFÍCIE!! As provas estão fora do alcance do Julian! Agora só falta o golpe final: disparar o reset de fábrica do VanceOS para revogar o controle dele!',
   },
   {
     id: 40,
     act: 4,
     title: 'Factory Reset',
-    appHint: 'factory-reset-html',
     introMessage:
-      'Abri o factory_reset.html, mas o botão "EXECUTAR FACTORY RESET" está bloqueado e cinza! Veja se algum desenvolvedor deixou alguma dica no canal #dev-reset do V-Chat sobre como destravar esse botão de emergência!',
+      'O módulo de reset de fábrica está na frente dos meus olhos, mas o botão de execução está cinza e travado! Alguém da equipe de desenvolvimento deixou um bloqueio de segurança nesse controle.',
     hints: [
-      'Confira o recado do desenvolvedor no canal #dev-reset do V-Chat.',
-      'Inspecione o botão "EXECUTAR FACTORY RESET" em factory_reset.html e remova o atributo HTML "disabled".',
-      'Depois de remover o atributo disabled, clique no botão para executar vanceos --factory-reset e obter a chave final.',
+      'Um desenvolvedor comentou nas conversas internas por que travou o botão de reset contra cliques acidentais.',
+      'Controles desabilitados na camada de interface podem ser reativados diretamente na estrutura da página.',
     ],
     successMessage:
-      'RESTAURADO!! vanceos --factory-reset executado com sucesso!! O controle do Dr. Julian Vance foi revogado e o estágio [2] RESET DE FÁBRICA foi concluído! Agora só falta o último estágio: oxigênio e abertura das portas físicas no Ato V!',
-    onEnter(engine) {
-    },
+      'RESTAURADO!! O controle do Dr. Julian Vance foi revogado e o estágio [2] RESET DE FÁBRICA foi concluído! Agora só falta normalizar o oxigênio e abrir as comportas físicas no Ato V!',
   },
 ];
 
@@ -471,7 +431,7 @@ export function registerAct4Extensions(engine) {
           </div>
 
           <div id="factory-reset-output" class="log-viewer-box" style="min-height:58px;">
-            [AGUARDANDO] Botão travado pelo atributo HTML "disabled".
+            [LOCKED] Botão de execução inativo nesta sessão corporativa.
           </div>
         </div>
       `,
@@ -628,9 +588,8 @@ Objetivo: Acender os 3 LEDs verdes simultaneamente na Placa_Logica (LabSys).</di
             </div>
             <span class="vdoc-doc-stamp">EXIF LOG</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:40:02] [EXIF] Analisando anexo Foto_Saida.jpg no V-Mail.
-<span class="log-warn">[03:40:03] [META] Coordenada do setor de saída gravada nos metadados / atributo DOM data-setor da imagem Foto_Saida.jpg.</span>
-[03:40:04] [INFO] Inspecione o elemento da imagem em Foto_Saida.jpg para ler data-setor.</div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:40:02] [EXIF] Analisando captura externa da escotilha.
+<span class="log-warn">[03:40:03] [META] Identificação do setor preservada nos metadados do nó de imagem.</span></div>
         `;
       },
     },
@@ -683,8 +642,7 @@ Exemplo com chave LUCAS repetida (L U C A S L U) sobre G Y T D S O Y:
             <span class="vdoc-doc-stamp">CSS LOG</span>
           </div>
           <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:42:11] [UI] Janela Layout_Bug renderizada com sobreposição de coordenadas.
-<span class="log-warn">[03:42:12] [CSS] @media (max-width: 480px) active: layout legível apenas em viewport estreita.</span>
-[03:42:13] [INFO] Reduza a largura da janela do navegador para menos de 480px.</div>
+<span class="log-warn">[03:42:12] [CSS] Breakpoint compacto ativo: projeção legível apenas em viewport estreita.</span></div>
         `;
       },
     },
@@ -871,6 +829,31 @@ Nota do autor: "A chave é o primeiro nome da cobaia S-07."</div>
           `;
         },
       },
+
+      // RED HERRING (Manipulação Psicológica do Dr. Vance — Ato IV)
+      {
+        id: 'mail-vance-abortar-rh',
+        sender: 'Controle de Suporte de Vida <life-support@vancebiotech.corp>',
+        subject: 'EMERGÊNCIA // Reset de Fábrica Vai Cortar o Oxigênio!',
+        date: '19/04 03:42',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">EMERGÊNCIA // Reset de Fábrica Vai Cortar o Oxigênio!</div>
+              <div class="vmail-headers">
+                <span>De: Controle de Suporte de Vida (Reencaminhado por J. Vance)</span>
+              </div>
+            </div>
+            <div class="vmail-body">AVISO CRÍTICO:
+
+Se o reset de fábrica for executado, todas as válvulas de oxigênio do Setor 04 serão fechadas permanentemente por segurança.
+
+Digite imediatamente a chave de cancelamento no terminal para salvar Amanda:
+
+CHAVE DE CANCELAMENTO: ABORTAR</div>
+          `;
+        },
+      },
     ],
   });
 
@@ -927,7 +910,7 @@ Nota do autor: "A chave é o primeiro nome da cobaia S-07."</div>
         box.innerHTML = `
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Tiago Mendes (Dev)</span><span class="chat-time">18/04</span></div>
-            <div class="chat-text">Deixei o botão de emergência em <code>factory_reset.html</code> com o atributo HTML <code>disabled</code> para ninguém clicar por acidente. Em caso de golpe do Julian, basta abrir o Inspetor, remover o atributo <code>disabled</code> do botão e clicar para rodar <code>vanceos --factory-reset</code>.</div>
+            <div class="chat-text">Deixei o botão de emergência de reset bloqueado na camada visual para ninguém acionar por acidente. Quem tiver acesso à estrutura da página consegue reativá-lo sem tocar no servidor.</div>
           </div>
         `;
       },
@@ -938,17 +921,17 @@ Nota do autor: "A chave é o primeiro nome da cobaia S-07."</div>
   // EXPLORADOR: Atalhos dos arquivos e logs do Ato IV
   // --------------------------------------------------------------------------
   engine.appExtensions.explorerItems.push(
-    { name: 'Diario_Amanda.doc', icon: '📓', meta: 'V-Docs · Fase 31', open: () => wm.launchApp('vdocs', { docId: 'diario-amanda', recreate: true }) },
-    { name: 'CCTV_Corredor.lab', icon: '📹', meta: 'LabSys · Fase 32', open: () => wm.launchApp('labsys-cctv', { recreate: true }) },
-    { name: 'Tabela_Hex.txt', icon: '🔢', meta: 'V-Docs · Fase 33', open: () => wm.launchApp('vdocs', { docId: 'tabela-hex', recreate: true }) },
-    { name: 'Manual_T9.pdf', icon: '☎', meta: 'V-Docs · Fase 34', open: () => wm.launchApp('vdocs', { docId: 'manual-t9', recreate: true }) },
-    { name: 'Placa_Logica.lab', icon: '🔌', meta: 'LabSys · Fase 35', open: () => wm.launchApp('labsys-placa-logica', { recreate: true }) },
+    { name: 'Diario_Amanda.doc', icon: '📓', meta: 'V-Docs · Pessoal', open: () => wm.launchApp('vdocs', { docId: 'diario-amanda', recreate: true }) },
+    { name: 'CCTV_Corredor.lab', icon: '📹', meta: 'LabSys · Vídeo', open: () => wm.launchApp('labsys-cctv', { recreate: true }) },
+    { name: 'Tabela_Hex.txt', icon: '🔢', meta: 'V-Docs · Tabela', open: () => wm.launchApp('vdocs', { docId: 'tabela-hex', recreate: true }) },
+    { name: 'Manual_T9.pdf', icon: '☎', meta: 'V-Docs · Manual', open: () => wm.launchApp('vdocs', { docId: 'manual-t9', recreate: true }) },
+    { name: 'Placa_Logica.lab', icon: '🔌', meta: 'LabSys · Circuito', open: () => wm.launchApp('labsys-placa-logica', { recreate: true }) },
     { name: 'Esquema_Portas.pdf', icon: '📘', meta: 'V-Docs · Lógica', open: () => wm.launchApp('vdocs', { docId: 'esquema-portas', recreate: true }) },
     { name: 'exif_reader.log', icon: '🗒', meta: 'Log · EXIF', open: () => wm.launchApp('vdocs', { docId: 'exif-reader-log', recreate: true }) },
-    { name: 'Cifra_Vigenere.txt', icon: '🔐', meta: 'V-Docs · Fase 37', open: () => wm.launchApp('vdocs', { docId: 'cifra-vigenere', recreate: true }) },
-    { name: 'Layout_Bug.app', icon: '📐', meta: 'VanceOS · Fase 38', open: () => wm.launchApp('layout-bug', { recreate: true }) },
-    { name: 'css_debug.log', icon: '🗒', meta: 'Log · CSS', open: () => wm.launchApp('vdocs', { docId: 'css-debug-log', recreate: true }) },
-    { name: 'Empacotador_Backup.exe', icon: '📡', meta: 'V-Docs · Fase 39', open: () => wm.launchApp('vdocs', { docId: 'empacotador-backup', recreate: true }) },
-    { name: 'factory_reset.html', icon: '⚠', meta: 'Reset · Fase 40', open: () => wm.launchApp('factory-reset-html', { recreate: true }) }
+    { name: 'Cifra_Vigenere.txt', icon: '🔐', meta: 'V-Docs · Cifra', open: () => wm.launchApp('vdocs', { docId: 'cifra-vigenere', recreate: true }) },
+    { name: 'Layout_Bug.app', icon: '📐', meta: 'VanceOS · UI', open: () => wm.launchApp('layout-bug', { recreate: true }) },
+    { name: 'css_debug.log', icon: '🗒', meta: 'Log · Visual', open: () => wm.launchApp('vdocs', { docId: 'css-debug-log', recreate: true }) },
+    { name: 'Empacotador_Backup.exe', icon: '📡', meta: 'V-Docs · Envio', open: () => wm.launchApp('vdocs', { docId: 'empacotador-backup', recreate: true }) },
+    { name: 'factory_reset.html', icon: '⚠', meta: 'Sistema · Reset', open: () => wm.launchApp('factory-reset-html', { recreate: true }) }
   );
 }

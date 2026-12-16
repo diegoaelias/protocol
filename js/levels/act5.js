@@ -16,14 +16,14 @@ export const ACT5_LEVELS = [
     title: 'Misturador de Ar',
     appHint: 'labsys-misturador',
     introMessage:
-      'O reset de fábrica devolveu o controle do sistema, mas o oxigênio acabou de despencar para 18%! Estou ficando tonta... Abri o Misturador_Ar no LabSys. Veja o manual Suporte_Vida.pdf no V-Docs para equilibrarmos as 3 válvulas na pressão exata antes que eu apague!',
+      'O reset devolveu o sistema, mas o oxigênio acabou de despencar para 18%! Estou ficando tonta... A pressão das válvulas de ar desregulou completamente. Precisamos equilibrar a mistura atmosférica antes que eu apague!',
     hints: [
-      'Abra Suporte_Vida.pdf no V-Docs para ler os valores exatos das Válvulas A, B e C.',
-      'Configure Válvula A = 30, Válvula B = 25 e Válvula C = 20 (total 75 PSI) no Misturador_Ar (LabSys).',
-      'Assim que a atmosfera normalizar para 21.0% O₂, a chave aparecerá no visor.',
+      'Há um painel de controle atmosférico nos sistemas do laboratório e documentação técnica nos arquivos.',
+      'As três válvulas precisam somar exatamente a pressão nominal descrita no manual de suporte de vida.',
+      'Calcule a proporção de cada válvula com base nas porcentagens e diferenças indicadas no manual.',
     ],
     successMessage:
-      '21.0% de oxigênio!! Consigo respirar de novo!! O suporte de vida está verde e estável! Agora preciso abrir o controlador das comportas do corredor, mas o botão gráfico nem carregou na tela. Veja o Rotas_OS.txt no V-Docs.',
+      '21.0% de oxigênio!! Consigo respirar de novo!! O suporte de vida estabilizou! Agora preciso chegar ao controlador das comportas do corredor, mas o ícone gráfico sumiu depois da restauração...',
     onEnter(engine) {
       engine.wm.updateTelemetry({
         o2: 18,
@@ -40,14 +40,14 @@ export const ACT5_LEVELS = [
     title: 'Rota das Comportas',
     appHint: 'vdocs',
     introMessage:
-      'O painel das comportas do corredor não apareceu no menu depois do reset! Veja o arquivo Rotas_OS.txt no V-Docs — ele deve listar o endereço direto do controlador físico das portas.',
+      'O painel das comportas do corredor não carregou na interface gráfica depois do reset... Precisamos acessar o controlador físico diretamente pelo endereço interno do sistema.',
     hints: [
-      'Abra Rotas_OS.txt no V-Docs para ver qual hash de URL abre o controlador das comportas.',
-      'Adicione #portas-setor-04 ao final da URL do navegador (ou digite "ir #portas-setor-04" no Console do Diagnóstico).',
-      'Ao carregar a rota #portas-setor-04, a chave de acesso do corredor é liberada.',
+      'Procure nos documentos técnicos a tabela de rotas internas do sistema operacional.',
+      'Controladores físicos costumam responder quando a âncora correta é informada na barra de endereço.',
+      'Navegue diretamente até a âncora do controlador das comportas do Setor 04.',
     ],
     successMessage:
-      'CORREDOR conectado! As 3 comportas blindadas apareceram no LabSys! A primeira — Comporta_01 — está pedindo o número serial de fábrica. Veja o e-mail Nota_Blindagem.eml na pasta "Liberdade S-04" do V-Mail.',
+      'CORREDOR conectado! As três comportas blindadas apareceram nos controles! A primeira está bloqueada pedindo o serial de fábrica.',
     onEnter(engine) {
     },
   },
@@ -57,14 +57,14 @@ export const ACT5_LEVELS = [
     title: 'Comporta 01 — Serial',
     appHint: 'labsys-comporta-01',
     introMessage:
-      'A Comporta_01 no LabSys exige o serial de fábrica para liberar o primeiro selo magnético. Confira o e-mail Nota_Blindagem.eml no V-Mail para saber onde o serial foi gravado.',
+      'A primeira comporta do corredor exige o número serial de fábrica para liberar o selo magnético, mas a plaqueta física aqui dentro foi raspada. O fornecedor deve ter deixado alguma nota sobre onde o serial fica gravado.',
     hints: [
-      'Leia Nota_Blindagem.eml na pasta "Liberdade S-04" do V-Mail.',
-      'O serial está gravado na tag <meta name="serial-porta" content="..."> dentro do <head> do documento.',
-      'Inspecione o <head> no DevTools (F12) ou digite "head" no Console do Diagnóstico para ler o serial.',
+      'Procure correspondências recentes do fornecedor de blindagem no correio eletrônico.',
+      'O serial não aparece na área visível da tela, mas nos metadados do cabeçalho do documento.',
+      'Inspecione os metadados no cabeçalho da página para ler o código gravado.',
     ],
     successMessage:
-      'TR-884 aceito! Comporta 01 aberta! Agora cheguei na Comporta_02 — ela tem um leitor óptico ciclando várias cores sem parar. Confira o manual Sensor_Optico.pdf no V-Docs para saber em qual cor travar.',
+      'TR-884 aceito! Comporta 01 aberta! Cheguei na segunda comporta — há um leitor óptico piscando cores sem parar. Não faço ideia de qual cor destrava isso.',
     onEnter(engine) {
       const meta = document.createElement('meta');
       meta.name = 'serial-porta';
@@ -79,14 +79,14 @@ export const ACT5_LEVELS = [
     title: 'Comporta 02 — Espectral',
     appHint: 'labsys-comporta-02',
     introMessage:
-      'A Comporta_02 no LabSys usa um leitor óptico que fica alternando cores. Veja o Sensor_Optico.pdf no V-Docs para saber exatamente em qual cor travar o sensor!',
+      'A segunda comporta tem um leitor óptico ciclando cores em alta velocidade. Precisamos travar o sensor exatamente no espectro certo — deve haver alguma anotação técnica sobre o mineral usado na calibração.',
     hints: [
-      'Abra Sensor_Optico.pdf no V-Docs para ver o código hexadecimal exigido pela Comporta 02.',
-      'Clique em "Travar Leitor Óptico" exatamente quando o visor passar por #10B981 (Verde-Esmeralda).',
-      'Ao travar na cor correta, a palavra gravada no leitor é revelada.',
+      'Consulte os documentos do laboratório sobre a calibração óptica das comportas.',
+      'O sensor não mostra códigos nem nomes de cor — observe a tonalidade do mineral mencionado nas notas.',
+      'Trave o leitor óptico exatamente quando o visor exibir o tom verde-esmeralda.',
     ],
     successMessage:
-      'ESMERALDA confirmada! Comporta 02 destravada! Só falta a Comporta_03 no corredor — ela usa um pino acústico circular. Veja o arquivo Trava_Mecanica.txt no V-Docs para saber o ritmo exato de batidas.',
+      'ESMERALDA confirmada! Comporta 02 destravada! Só falta a terceira comporta do corredor — ela tem um sensor circular acústico que reage a batidas curtas e longas.',
     onEnter(engine) {
     },
   },
@@ -96,14 +96,14 @@ export const ACT5_LEVELS = [
     title: 'Comporta 03 — Acústica',
     appHint: 'labsys-comporta-03',
     introMessage:
-      'A Comporta_03 no LabSys tem um sensor circular acústico que só abre com um ritmo de batidas curtas e longas. Confira o padrão exato em Trava_Mecanica.txt no V-Docs!',
+      'A terceira comporta usa um pino acústico mecânico que só destrava com um padrão específico de batidas curtas e longas. Precisamos descobrir qual sequência ele espera.',
     hints: [
-      'Abra Trava_Mecanica.txt no V-Docs para conferir a sequência Morse de ABRIR (.- -... .-. .. .-.).',
-      'Clique rápido (< 230ms) para ponto (.) e segure um pouco (>= 230ms) para traço (-) no sensor circular de Comporta_03.',
-      'Ao completar as 5 letras no sensor, o pino acústico libera a palavra-chave.',
+      'Procure nos documentos a especificação da trava mecânica da terceira comporta.',
+      'O sensor diferencia toques rápidos (curtos) de toques sustentados (longos).',
+      'Reproduza no sensor circular o código Morse completo da palavra especificada no manual.',
     ],
     successMessage:
-      'ABRIR!! As três comportas internas estão abertas! Espera... acabou de chegar um último e-mail do Julian (Vance_Final.eml) no V-Mail. Não acredite em nada do que ele escrever — ele vai tentar te confundir!',
+      'ABRIR!! As três comportas internas estão abertas! Espera... acabou de cair uma mensagem urgente na caixa de entrada. É o Julian. Não acredite em nada do que ele disser — ele vai tentar entrar na sua cabeça!',
     onEnter(engine) {
     },
   },
@@ -113,14 +113,14 @@ export const ACT5_LEVELS = [
     title: 'A Última Mentira',
     appHint: 'vmail',
     introMessage:
-      'O Julian mandou Vance_Final.eml tentando te convencer a fechar o terminal e me abandonar aqui embaixo! Olhe bem para o rodapé daquele e-mail — o sistema sempre anexa um link discreto de desvio quando ele envia mensagens de emergência.',
+      'O Julian está tentando te convencer a fechar tudo e me deixar aqui embaixo! Cuidado com qualquer comando que ele ou os alertas falsos dele pedirem pra você digitar. Mas preste atenção na mensagem dele — transmissões de emergência desse servidor costumam carregar um rodapé quase apagado.',
     hints: [
-      'Abra Vance_Final.eml na pasta "Liberdade S-04" do V-Mail.',
-      'Observe o rodapé quase invisível (opacidade muito baixa) no final da mensagem do Dr. Vance.',
-      'Passe o mouse, clique ou inspecione o link oculto no rodapé para revelar a chave de desvio.',
+      'Leia a mensagem final do Dr. Vance com atenção, ignorando as ameaças e alertas plantados.',
+      'Examine cuidadosamente o espaço aparentemente vazio abaixo da assinatura dele.',
+      'Há um elemento quase transparente no rodapé da mensagem que revela o desvio real.',
     ],
     successMessage:
-      'MENTIROSO! Nenhuma palavra dele vai nos parar agora! Cheguei diante da comporta principal da saída — abri o Pistao_Hidraulico no LabSys, mas ela pesa toneladas! Veja o Hidraulica.pdf no V-Docs.',
+      'MENTIROSO! Nenhuma palavra dele vai nos parar agora! Cheguei diante da comporta principal da saída com o Lucas — ela pesa toneladas e o pistão hidráulico está sem pressão!',
     onEnter(engine) {
     },
   },
@@ -130,14 +130,14 @@ export const ACT5_LEVELS = [
     title: 'Pistão Hidráulico',
     appHint: 'labsys-pistao',
     introMessage:
-      'Estou de frente para a Comporta Principal com o Lucas! Abri o Pistao_Hidraulico no LabSys — confira o Hidraulica.pdf no V-Docs e segure firme até a pressão atingir 100%!',
+      'Estou de frente para a Comporta Principal com o Lucas! O pistão hidráulico precisa de pressão contínua para erguer essa blindagem — se soltar antes da hora, ela desaba de novo!',
     hints: [
-      'Leia Hidraulica.pdf no V-Docs: o pistão exige manter o botão pressionado por 10 segundos contínuos.',
-      'Mantenha o botão "Forçar Comporta Principal" pressionado sem soltar durante 10 segundos até 100%.',
-      'Ao concluir 100% da pressão hidráulica, a palavra gravada no batente aparece.',
+      'Consulte o manual de hidráulica nos documentos e abra o controle do pistão.',
+      'O acionamento não funciona com cliques curtos — a pressão precisa ser mantida sem interrupção.',
+      'Segure o comando hidráulico continuamente por 10 segundos até completar 100%.',
     ],
     successMessage:
-      'COMPORTA levantada!! A passagem para a escadaria da superfície está logo ali! Cuidado — disparou uma tela de erro fatal travando tudo! Veja o sys_cleanup.log para limpar esse bloqueio residual!',
+      'COMPORTA levantada!! A escadaria da superfície está logo ali! Espera — uma tela de erro fatal acabou de congelar tudo bem em cima da alavanca de saída!',
     onEnter(engine) {
     },
   },
@@ -147,25 +147,25 @@ export const ACT5_LEVELS = [
     title: 'Bloqueio Residual',
     appHint: 'labsys-alavanca',
     introMessage:
-      'Um modal de Erro Fatal travou a tela bem em cima da alavanca manual de saída! É só lixo de cache da contenção antiga — verifique o sys_cleanup.log no V-Docs ou no Explorador para remover esse bloqueio.',
+      'Uma tela de erro fatal cobriu o sistema inteiro bem na hora de puxar a alavanca manual! Mas o servidor já foi restaurado — isso parece lixo de interface preso em cache bloqueando os cliques.',
     hints: [
-      'Abra sys_cleanup.log (via Explorador ou Console) para identificar qual nó DOM está travando a tela.',
-      'Delete o elemento div.bloqueio-fatal no Inspetor (F12) ou digite "remover .bloqueio-fatal" no Console do Diagnóstico.',
-      'Com o bloqueio removido, puxe a alavanca física verde abaixo dele para obter a chave.',
+      'O erro fatal não travou o sistema de verdade — é apenas uma camada visual sobreposta em cache.',
+      'Verifique os registros de limpeza pós-reset para confirmar o que está encobrindo a alavanca.',
+      'Remova a camada de bloqueio diretamente na estrutura da página para liberar a alavanca abaixo dela.',
     ],
     successMessage:
-      'ALAVANCA acionada!! Já estou subindo a escada da superfície com o Lucas! Espera... fique completamente imóvel! O Sonar_Escada no LabSys ligou os sensores de movimento! Veja o que os guardas disseram no #seguranca-turnoB-sonar!',
+      'ALAVANCA acionada!! Já estou subindo a escada da superfície com o Lucas! Espera... PARADO! O sonar de movimento da escada acabou de acender!',
     onEnter(engine) {
       const overlay = document.createElement('div');
       overlay.className = 'bloqueio-fatal';
       overlay.innerHTML = `
         <div class="bloqueio-fatal-card">
           <div style="color:#f87171; font-size:16px; font-weight:700; letter-spacing:0.12em; margin-bottom:10px;">
-            ⛔ Erro_Fatal.modal // CONTENÇÃO EM CACHE
+            ⛔ ERRO FATAL // CONTENÇÃO DE EMERGÊNCIA ATIVA
           </div>
           <p style="font-size:12.5px; color:#fecaca; margin:0 0 10px; line-height:1.6;">
-            Nó residual <code>div.bloqueio-fatal</code> encobrindo a alavanca manual.<br/>
-            Consulte <strong>sys_cleanup.log</strong> para limpeza de DOM.
+            Falha crítica de interface detectada no Setor 04.<br/>
+            Sessão visual congelada por protocolo de segurança residual.
           </p>
         </div>
       `;
@@ -180,11 +180,11 @@ export const ACT5_LEVELS = [
     title: 'Sonar da Escada',
     appHint: 'labsys-sonar',
     introMessage:
-      'Shhh!! O Sonar_Escada no LabSys disparou os sensores acústicos na escada de saída! Leia rápido o recado dos guardas no canal #seguranca-turnoB-sonar do V-Chat e faça exatamente o que eles disseram para passarmos sem ser detectados!',
+      'Shhh!! O sonar da escada de saída disparou! Qualquer ruído ou movimento faz o alarme reiniciar... Os guardas do turno noturno sempre sabiam como fazer esse sensor recalibrar sozinho!',
     hints: [
-      'Confira o canal #seguranca-turnoB-sonar no V-Chat.',
-      'O sonar recalibra o silêncio após 12 segundos contínuos sem NENHUM movimento do mouse ou toque de tecla.',
-      'Deixe a janela do Sonar_Escada aberta e tire as mãos do mouse e do teclado por 12 segundos completos!',
+      'Procure conversas da equipe de segurança sobre o funcionamento do sonar da escada.',
+      'O sensor detecta qualquer atividade de cursor ou teclado enquanto estiver aberto.',
+      'Abra o monitoramento do sonar e fique completamente sem mexer no mouse nem no teclado por 12 segundos.',
     ],
     successMessage:
       'SILÊNCIO absoluto... Passamos pelo sonar!! As portas da superfície se abriram de par em par! Estou vendo a luz do sol!!',
@@ -278,7 +278,7 @@ export function registerAct5Extensions(engine) {
           </div>
 
           <div id="mix-result" class="log-viewer-box" style="min-height:54px;">
-            Consulte Suporte_Vida.pdf no V-Docs para os valores exatos de 75 PSI.
+            Atmosfera crítica — ajuste a proporção das três válvulas de pressão.
           </div>
         </div>
       `,
@@ -324,8 +324,8 @@ export function registerAct5Extensions(engine) {
         resEl.style.color = '';
         resEl.textContent =
           total === 75
-            ? 'Pressão em 75 PSI, mas proporção entre Válvulas A, B e C incorreta.'
-            : 'Consulte Suporte_Vida.pdf no V-Docs para os valores exatos de 75 PSI.';
+            ? 'Pressão nominal atingida, mas proporção entre as válvulas está desequilibrada.'
+            : 'Atmosfera crítica — ajuste a proporção das três válvulas de pressão.';
       }
     };
 
@@ -349,8 +349,7 @@ export function registerAct5Extensions(engine) {
             COMPORTA BLINDADA 01 // AUTENTICAÇÃO DE FÁBRICA
           </div>
           <p style="font-size:12px; color:var(--os-text-muted); margin:0; line-height:1.6;">
-            Informe o serial gravado no cabeçalho do controlador da comporta para liberar o selo magnético.<br/>
-            Consulte <strong>Nota_Blindagem.eml</strong> no V-Mail.
+            Informe o serial de fábrica da comporta para liberar o selo magnético.
           </p>
           <div class="log-viewer-box">
             STATUS: AGUARDANDO SERIAL DE FÁBRICA NO TERMINAL AMANDA...
@@ -386,7 +385,7 @@ export function registerAct5Extensions(engine) {
           <div id="c02-swatch" class="optical-swatch"></div>
           <button id="c02-lock-btn" class="app-btn phosphor" type="button">🎯 Travar Leitor Óptico</button>
           <div id="c02-result" class="log-viewer-box" style="width:100%; text-align:center;">
-            Consulte Sensor_Optico.pdf no V-Docs para o espectro correto.
+            Aguardando travamento no espectro calibrado...
           </div>
         </div>
       `,
@@ -399,7 +398,7 @@ export function registerAct5Extensions(engine) {
     const draw = () => {
       const c = COLORS[idx];
       swatch.style.backgroundColor = c.hex;
-      swatch.innerHTML = `<strong style="font-size:20px; letter-spacing:0.15em;">${c.hex}</strong><span style="font-size:11px;">${c.name}</span>`;
+      swatch.innerHTML = `<strong style="font-size:13px; letter-spacing:0.18em; opacity:0.85;">LEITOR ÓPTICO ATIVO</strong>`;
     };
     draw();
 
@@ -407,7 +406,7 @@ export function registerAct5Extensions(engine) {
       if (locked || !document.body.contains(swatch)) return;
       idx = (idx + 1) % COLORS.length;
       draw();
-    }, 560);
+    }, 360);
 
     btn?.addEventListener('click', () => {
       if (locked) return;
@@ -417,14 +416,14 @@ export function registerAct5Extensions(engine) {
         clearInterval(timer);
         audio.playSuccessChime();
         btn.disabled = true;
-        btn.textContent = '✓ ESPECTRO #10B981 TRAVADO';
+        btn.textContent = '✓ ESPECTRO CALIBRADO TRAVADO';
         res.style.color = '#4ade80';
         res.innerHTML = '<strong>✓ LEITOR ÓPTICO ABERTO!</strong> CHAVE: <strong>ESMERALDA</strong>';
-        terminal.reactOnce('l44-esmeralda', 'Travou no verde-esmeralda exato!! Mande a chave no terminal!');
+        terminal.reactOnce('l44-esmeralda', 'Travou no espectro exato!! Mande a chave no terminal!');
       } else {
         audio.playErrorBuzz();
         res.style.color = '#f87171';
-        res.textContent = `✗ Espectro incorreto (${c.hex}). Tente novamente no verde-esmeralda.`;
+        res.textContent = '✗ Espectro rejeitado pelo leitor óptico. Tente novamente.';
       }
     });
 
@@ -570,7 +569,7 @@ export function registerAct5Extensions(engine) {
             [ SEGURE: FORÇAR COMPORTA PRINCIPAL ]
           </button>
           <div id="pist-result" class="log-viewer-box" style="width:100%; text-align:center;">
-            Mantenha pressionado por 10 segundos contínuos (consulte Hidraulica.pdf).
+            Pressão hidráulica em repouso. Aguardando acionamento contínuo.
           </div>
         </div>
       `,
@@ -790,9 +789,22 @@ export function registerAct5Extensions(engine) {
             <div><div class="vdoc-doc-title">Suporte_Vida.pdf — Misturador Atmosférico</div></div>
             <span class="vdoc-doc-stamp">O₂</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[MANUAL DE EMERGÊNCIA — MISTURADOR_AR]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[ESPECIFICAÇÃO DE SUPORTE DE VIDA — SETOR 04 / REV. 4.2]
 
-<span class="log-warn">Atmosfera normal (21.0% O2) exige pressão exata de 75 PSI combinando Válvula A (30), B (25) e C (20).</span></div>
+1. PRESSÃO NOMINAL DE OPERAÇÃO
+   Para restabelecer atmosfera respirável (21.0% O₂), o somatório das três
+   válvulas do misturador deve atingir exatamente 75 PSI.
+
+2. REGRAS DE EQUILÍBRIO GASOSO
+   • Válvula A (Base N₂): deve corresponder exatamente a 40% da pressão total.
+   • Válvula C (Estabilizador): opera sempre 10 PSI abaixo da Válvula A para
+     evitar condensação nas linhas criogênicas.
+   • Válvula B (O₂ Puro): absorve exatamente a pressão residual restante até
+     completar a carga nominal do sistema.
+
+3. ADVERTÊNCIA
+   Misturas que atinjam 75 PSI fora da proporção acima mantêm o bloqueio de
+   segurança ativo.</div>
         `;
       },
     },
@@ -806,11 +818,10 @@ export function registerAct5Extensions(engine) {
             <div><div class="vdoc-doc-title">Rotas_OS.txt — Endereços Diretos do Kernel</div></div>
             <span class="vdoc-doc-stamp">ROTAS</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[TABELA DE ROTAS FÍSICAS — VANCE_OS]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[TABELA DE ROTAS INTERNAS — VANCE_OS KERNEL]
 • Painel de Telemetria .... #labsys-core
 • Controlador das Comportas: <span class="log-warn">#portas-setor-04</span>
-
-Adicione #portas-setor-04 ao final da URL do navegador para conectar diretamente às comportas.</div>
+• Diagnóstico Passivo ..... #sys-idle</div>
           <div id="rota-corredor-slot" style="margin-top:12px;"></div>
         `;
 
@@ -850,9 +861,13 @@ Adicione #portas-setor-04 ao final da URL do navegador para conectar diretamente
             <div><div class="vdoc-doc-title">Sensor_Optico.pdf — Comporta 02</div></div>
             <span class="vdoc-doc-stamp">ÓPTICO</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[ESPECIFICAÇÃO — COMPORTA_02]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[DIÁRIO DE CALIBRAÇÃO ÓPTICA — COMPORTA_02]
 
-<span class="log-warn">A abertura óptica da Comporta 02 ocorre exclusivamente no espectro verde-esmeralda (#10B981).</span></div>
+Nota do Eng. F. Duarte:
+"Desativamos a leitura numérica no visor da segunda comporta para evitar
+clonagem por câmera externa. O filtro óptico permanece calibrado exclusivamente
+na banda de absorção do berilo verde natural — a tonalidade clássica de
+esmeralda. Qualquer outro matiz reinicia a trava."</div>
         `;
       },
     },
@@ -903,8 +918,8 @@ Mantenha o comando "Forçar Comporta Principal" pressionado por 10 segundos cont
             <div><div class="vdoc-doc-title">sys_cleanup.log — Limpeza Pós-Reset</div></div>
             <span class="vdoc-doc-stamp">CLEANUP</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:54:01] [CLEANUP] Verificando overlays residuais no desktop...
-<span class="log-warn">[03:54:02] [WARN] Nó residual div.bloqueio-fatal em cache; remover elemento DOM para liberar alavanca subjacente.</span></div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:54:01] [CLEANUP] Verificando camadas residuais na interface pós-reset...
+<span class="log-warn">[03:54:02] [WARN] Camada de contenção fatal presa em cache visual sobrepondo o acionador manual subjacente. Limpeza manual da árvore de interface necessária.</span></div>
         `;
       },
     }
@@ -928,7 +943,7 @@ Mantenha o comando "Forçar Comporta Principal" pressionado por 10 segundos cont
             <div class="vmail-meta">
               <div class="vmail-subject">Nota_Blindagem.eml // Serial de Fábrica Comporta 01</div>
             </div>
-            <div class="vmail-body">Por segurança, o serial de fábrica da Comporta 01 não é exibido no painel. Ele fica gravado na tag &lt;meta name="serial-porta"&gt; injetada no &lt;head&gt; do documento HTML do terminal.</div>
+            <div class="vmail-body">Por segurança, o serial de fábrica da Comporta 01 não é exibido na interface do painel. Ele permanece gravado apenas nos metadados ocultos do cabeçalho do documento do terminal controlador.</div>
           `;
         },
       },
@@ -968,6 +983,29 @@ Não acredite nela. Desconecte imediatamente.</div>
           });
         },
       },
+      {
+        id: 'mail-vance-selar-rh',
+        sender: 'Segurança Biológica <bio-alert@vancebiotech.corp>',
+        subject: 'ALERTA VERMELHO // Contaminação Atmosférica na Superfície',
+        date: '19/04 03:53',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">ALERTA VERMELHO // Contaminação Atmosférica na Superfície</div>
+              <div class="vmail-headers"><span>De: Segurança Biológica &lt;bio-alert@vancebiotech.corp&gt;</span></div>
+            </div>
+            <div class="vmail-body">AVISO PRIORITÁRIO AO OPERADOR EXTERNO:
+
+Sensores externos detectaram vazamento tóxico na escadaria da superfície. Abrir as comportas finais exporá os ocupantes do Setor 04 a risco letal imediato.
+
+Para manter a Dra. Amanda Salles protegida no subsolo até a chegada da equipe de contenção, insira imediatamente o código de proteção no terminal:
+
+  SELAR
+
+— Comando de Contenção Biológica Vance</div>
+          `;
+        },
+      },
     ],
   });
 
@@ -997,17 +1035,17 @@ Não acredite nela. Desconecte imediatamente.</div>
   // EXPLORADOR: Atalhos do Ato V
   // --------------------------------------------------------------------------
   engine.appExtensions.explorerItems.push(
-    { name: 'Misturador_Ar.lab', icon: '💨', meta: 'LabSys · Fase 41', open: () => wm.launchApp('labsys-misturador', { recreate: true }) },
-    { name: 'Suporte_Vida.pdf', icon: '📘', meta: 'V-Docs · 75 PSI', open: () => wm.launchApp('vdocs', { docId: 'suporte-vida', recreate: true }) },
-    { name: 'Rotas_OS.txt', icon: '🗺', meta: 'V-Docs · Fase 42', open: () => wm.launchApp('vdocs', { docId: 'rotas-os', recreate: true }) },
-    { name: 'Comporta_01.lab', icon: '🚪', meta: 'LabSys · Fase 43', open: () => wm.launchApp('labsys-comporta-01', { recreate: true }) },
-    { name: 'Comporta_02.lab', icon: '🟢', meta: 'LabSys · Fase 44', open: () => wm.launchApp('labsys-comporta-02', { recreate: true }) },
-    { name: 'Sensor_Optico.pdf', icon: '📘', meta: 'V-Docs · #10B981', open: () => wm.launchApp('vdocs', { docId: 'sensor-optico', recreate: true }) },
-    { name: 'Comporta_03.lab', icon: '🔊', meta: 'LabSys · Fase 45', open: () => wm.launchApp('labsys-comporta-03', { recreate: true }) },
-    { name: 'Trava_Mecanica.txt', icon: '📘', meta: 'V-Docs · Morse', open: () => wm.launchApp('vdocs', { docId: 'trava-mecanica', recreate: true }) },
-    { name: 'Pistao_Hidraulico.lab', icon: '⚙', meta: 'LabSys · Fase 47', open: () => wm.launchApp('labsys-pistao', { recreate: true }) },
-    { name: 'Hidraulica.pdf', icon: '📘', meta: 'V-Docs · 10s', open: () => wm.launchApp('vdocs', { docId: 'hidraulica-pdf', recreate: true }) },
-    { name: 'sys_cleanup.log', icon: '🗒', meta: 'Log · Fase 48', open: () => wm.launchApp('vdocs', { docId: 'sys-cleanup-log', recreate: true }) },
-    { name: 'Sonar_Escada.lab', icon: '📡', meta: 'LabSys · Fase 49', open: () => wm.launchApp('labsys-sonar', { recreate: true }) }
+    { name: 'Misturador_Ar.lab', icon: '💨', meta: 'LabSys · Suporte de Vida', open: () => wm.launchApp('labsys-misturador', { recreate: true }) },
+    { name: 'Suporte_Vida.pdf', icon: '📘', meta: 'V-Docs · Manual', open: () => wm.launchApp('vdocs', { docId: 'suporte-vida', recreate: true }) },
+    { name: 'Rotas_OS.txt', icon: '🗺', meta: 'V-Docs · Kernel', open: () => wm.launchApp('vdocs', { docId: 'rotas-os', recreate: true }) },
+    { name: 'Comporta_01.lab', icon: '🚪', meta: 'LabSys · Acesso 01', open: () => wm.launchApp('labsys-comporta-01', { recreate: true }) },
+    { name: 'Comporta_02.lab', icon: '🟢', meta: 'LabSys · Acesso 02', open: () => wm.launchApp('labsys-comporta-02', { recreate: true }) },
+    { name: 'Sensor_Optico.pdf', icon: '📘', meta: 'V-Docs · Calibração', open: () => wm.launchApp('vdocs', { docId: 'sensor-optico', recreate: true }) },
+    { name: 'Comporta_03.lab', icon: '🔊', meta: 'LabSys · Acesso 03', open: () => wm.launchApp('labsys-comporta-03', { recreate: true }) },
+    { name: 'Trava_Mecanica.txt', icon: '📘', meta: 'V-Docs · Especificação', open: () => wm.launchApp('vdocs', { docId: 'trava-mecanica', recreate: true }) },
+    { name: 'Pistao_Hidraulico.lab', icon: '⚙', meta: 'LabSys · Comporta Principal', open: () => wm.launchApp('labsys-pistao', { recreate: true }) },
+    { name: 'Hidraulica.pdf', icon: '📘', meta: 'V-Docs · Operação', open: () => wm.launchApp('vdocs', { docId: 'hidraulica-pdf', recreate: true }) },
+    { name: 'sys_cleanup.log', icon: '🗒', meta: 'Log · Sistema', open: () => wm.launchApp('vdocs', { docId: 'sys-cleanup-log', recreate: true }) },
+    { name: 'Sonar_Escada.lab', icon: '📡', meta: 'LabSys · Saída', open: () => wm.launchApp('labsys-sonar', { recreate: true }) }
   );
 }
