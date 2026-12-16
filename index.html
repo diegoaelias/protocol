@@ -16,9 +16,35 @@
   <div id="glitch-overlay" class="glitch-overlay hidden" aria-hidden="true"></div>
 
   <!-- =========================================================
+       PORTÃO DE AUTENTICAÇÃO GOOGLE (FIREBASE AUTH — NÍVEL 2)
+       ========================================================= -->
+  <section id="auth-gate" class="auth-gate" aria-label="Autenticação de Operador">
+    <div class="auth-gate-card">
+      <div class="corp-header" style="margin-bottom:16px;">
+        <div class="corp-logo-mark">❖</div>
+        <div>
+          <h1 class="corp-title">VANCE BIOTECH // SETOR 04</h1>
+          <p class="corp-subtitle">Autenticação Segura de Operador — Protocolo Amanda</p>
+        </div>
+      </div>
+
+      <p class="auth-gate-desc">
+        Entre com sua conta <strong>Google</strong> para sincronizar seu progresso na nuvem e habilitar a validação segura no servidor (50 fases).
+      </p>
+
+      <button id="btn-google-login" class="btn-google-login" type="button">
+        <span class="google-g-badge">G</span>
+        <span>ENTRAR COM GOOGLE</span>
+      </button>
+
+      <div id="auth-gate-status" class="auth-gate-status"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        PRÓLOGO: Tela de Boot / Login Corporativo + Invasão Amanda
        ========================================================= -->
-  <section id="boot-screen" class="boot-screen" aria-label="Tela de Acesso Vance BioTech">
+  <section id="boot-screen" class="boot-screen hidden" aria-label="Tela de Acesso Vance BioTech">
     <div id="corp-login-panel" class="corp-login-panel">
       <div class="corp-header">
         <div class="corp-logo-mark">❖</div>

@@ -15,9 +15,7 @@ export const ACT1_LEVELS = [
     id: 1,
     act: 1,
     title: 'Autoria do Bloqueio',
-    appHint: 'aviso-s04',
-    answers: ['VANCE'],
-    introMessage:
+    appHint: 'aviso-s04',    introMessage:
       'Consegui abrir a sessão! O ar aqui na cela está ficando pesado... O painel oficial diz que a sala está vazia, mas alguém de dentro assinou o selamento manual. Preciso do sobrenome de quem autorizou o bloqueio para inicializar o índice do Protocolo Amanda.',
     hints: [
       'A tela "Aviso Oficial S-04" costuma gerar um relatório de erro no boot. Você chegou a abrir o boot_err.log na área de trabalho?',
@@ -33,9 +31,7 @@ export const ACT1_LEVELS = [
     id: 2,
     act: 1,
     title: 'Codinome do Projeto',
-    appHint: 'vchat',
-    answers: ['SINAPSE'],
-    introMessage:
+    appHint: 'vchat',    introMessage:
       'O filtro corporativo apagou todas as menções diretas ao projeto que eu investigava. O Tiago, da equipe de desenvolvimento interno, sabia do que eu estava falando pouco antes de cortarem minha rede. Preciso do codinome exato do projeto.',
     hints: [
       'Dê uma olhada no V-Chat — o Tiago costumava mandar recados no canal #dev-interno.',
@@ -48,9 +44,7 @@ export const ACT1_LEVELS = [
     id: 3,
     act: 1,
     title: 'Data de Contenção',
-    appHint: 'vmail',
-    answers: ['1904'],
-    introMessage:
+    appHint: 'vmail',    introMessage:
       'O relógio aqui embaixo travou às 03:33 e perdi completamente a noção de quantos dias se passaram. Recebi um aviso na pasta Quarentena do V-Mail, mas a data aparece toda rasurada. Preciso do dia e mês da contenção (4 dígitos) para sincronizar o backup.',
     hints: [
       'A TI da Vance documenta todo tipo de erro do V-Mail. Veja se há algum manual ou norma no V-Docs (Normas_TI.pdf).',
@@ -63,9 +57,7 @@ export const ACT1_LEVELS = [
     id: 4,
     act: 1,
     title: 'Classificação do Experimento',
-    appHint: 'vdocs',
-    answers: ['NEURAL'],
-    introMessage:
+    appHint: 'vdocs',    introMessage:
       'Preciso do parâmetro de classificação do experimento para indexar o backup. Eu lembro que esse termo estava escrito no Memorando_04.doc no V-Docs, mas o departamento jurídico censurou a palavra com uma tarja preta.',
     hints: [
       'Todo procedimento de censura deixa rastro nos registros de auditoria. Dê uma olhada no sys_audit.log no V-Docs ou no Explorador.',
@@ -78,9 +70,7 @@ export const ACT1_LEVELS = [
     id: 5,
     act: 1,
     title: 'Localização Revogada',
-    appHint: 'vdocs',
-    answers: ['SUBSOLO 04', 'SUBSOLO04'],
-    introMessage:
+    appHint: 'vdocs',    introMessage:
       'Eles apagaram a minha sala do painel central! O Protocolo Amanda precisa confirmar o setor onde estou alocada para mapear o duto de ventilação. Minha ficha (Ficha_Amanda.doc) ainda está no V-Docs, mas minha foto do crachá nem carrega mais.',
     hints: [
       'O pessoal de TI costuma reclamar de falhas nos crachás digitais. Veja o canal #suporte-ti no V-Chat.',
@@ -93,9 +83,7 @@ export const ACT1_LEVELS = [
     id: 6,
     act: 1,
     title: 'Financiadora Oculta',
-    appHint: 'vmail',
-    answers: ['AEGIS'],
-    introMessage:
+    appHint: 'vmail',    introMessage:
       'Tenho certeza absoluta de que salvei o nome da organização financiadora num rascunho em V-Mail > Rascunhos antes de perder o acesso... mas quando olho o tamanho do arquivo, ele não parece realmente vazio. Eu e o Tiago já tínhamos combinado um jeito de guardar notas assim.',
     hints: [
       'Procure a conversa antiga entre mim e o Tiago no V-Chat (canal "Amanda & Tiago").',
@@ -108,9 +96,7 @@ export const ACT1_LEVELS = [
     id: 7,
     act: 1,
     title: 'Trava da Cela',
-    appHint: 'vchat',
-    answers: ['4719'],
-    introMessage:
+    appHint: 'vchat',    introMessage:
       'O guarda acabou de sair do corredor e trancou o painel numérico externo da cela. Se o Protocolo Amanda tiver a combinação de 4 dígitos desse teclado, consegue incluir a porta da minha cela na sequência de destravamento. Veja se o turno da segurança deixou algo no V-Chat.',
     hints: [
       'Os guardas trocam relatórios no V-Chat, no canal #seguranca-turnoB.',
@@ -123,9 +109,7 @@ export const ACT1_LEVELS = [
     id: 8,
     act: 1,
     title: 'Chave Composta',
-    appHint: 'explorador',
-    answers: ['0407'],
-    introMessage:
+    appHint: 'explorador',    introMessage:
       'O módulo protocolo_amanda.sh parou na verificação de integridade e está pedindo uma chave composta para validar o pacote de provas. Cheque o próprio script no Explorador e veja se há alguma convocação recente no V-Mail que traga os números pedidos.',
     hints: [
       'Abra protocolo_amanda.sh no Explorador para saber exatamente quais dois números compõem a chave.',
@@ -138,9 +122,7 @@ export const ACT1_LEVELS = [
     id: 9,
     act: 1,
     title: 'Transmissão do Corredor',
-    appHint: 'vchat',
-    answers: ['CONTENCAO', 'CONTENÇÃO'],
-    introMessage:
+    appHint: 'vchat',    introMessage:
       'O "Áudio #14" no V-Chat veio direto da câmara ao lado, mas parece só chiado de interferência. Tem alguma palavra de protocolo embutida naquele ruído — eu preciso dela para liberar o último bloco do backup.',
     hints: [
       'A engenharia acústica do subsolo deixou um documento sobre interferências no V-Docs: Manual_Acustico.txt.',
@@ -153,9 +135,7 @@ export const ACT1_LEVELS = [
     id: 10,
     act: 1,
     title: 'Identidade S-07',
-    appHint: 'vdocs',
-    answers: ['LUCAS'],
-    introMessage:
+    appHint: 'vdocs',    introMessage:
       'Último registro do Setor 04! O Protocolo Amanda não pode deixar a cobaia S-07 sem identidade no backup das provas. Eles registraram um documento chamado Obito_S07.doc no V-Docs sem nenhum nome civil visível — descubra quem realmente é S-07!',
     hints: [
       'Os desenvolvedores do sistema costumam deixar lembretes soltos nos logs. Dê uma olhada no dev_notes.log no V-Docs ou no Explorador.',

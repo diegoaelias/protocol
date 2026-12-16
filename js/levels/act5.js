@@ -15,7 +15,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Misturador de Ar',
     appHint: 'labsys-misturador',
-    answers: ['OXIGENIO', 'OXIGÊNIO'],
     introMessage:
       'O reset de fábrica devolveu o controle do sistema, mas o oxigênio acabou de despencar para 18%! Estou ficando tonta... Abri o Misturador_Ar no LabSys. Veja o manual Suporte_Vida.pdf no V-Docs para equilibrarmos as 3 válvulas na pressão exata antes que eu apague!',
     hints: [
@@ -41,7 +40,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Rota das Comportas',
     appHint: 'vdocs',
-    answers: ['CORREDOR'],
     introMessage:
       'O painel das comportas do corredor não apareceu no menu depois do reset! Veja o arquivo Rotas_OS.txt no V-Docs — ele deve listar o endereço direto do controlador físico das portas.',
     hints: [
@@ -60,7 +58,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Comporta 01 — Serial',
     appHint: 'labsys-comporta-01',
-    answers: ['TR-884', 'TR884'],
     introMessage:
       'A Comporta_01 no LabSys exige o serial de fábrica para liberar o primeiro selo magnético. Confira o e-mail Nota_Blindagem.eml no V-Mail para saber onde o serial foi gravado.',
     hints: [
@@ -84,7 +81,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Comporta 02 — Espectral',
     appHint: 'labsys-comporta-02',
-    answers: ['ESMERALDA'],
     introMessage:
       'A Comporta_02 no LabSys usa um leitor óptico que fica alternando cores. Veja o Sensor_Optico.pdf no V-Docs para saber exatamente em qual cor travar o sensor!',
     hints: [
@@ -103,7 +99,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Comporta 03 — Acústica',
     appHint: 'labsys-comporta-03',
-    answers: ['ABRIR'],
     introMessage:
       'A Comporta_03 no LabSys tem um sensor circular acústico que só abre com um ritmo de batidas curtas e longas. Confira o padrão exato em Trava_Mecanica.txt no V-Docs!',
     hints: [
@@ -122,7 +117,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'A Última Mentira',
     appHint: 'vmail',
-    answers: ['MENTIROSO'],
     introMessage:
       'O Julian mandou Vance_Final.eml tentando te convencer a fechar o terminal e me abandonar aqui embaixo! Olhe bem para o rodapé daquele e-mail — o sistema sempre anexa um link discreto de desvio quando ele envia mensagens de emergência.',
     hints: [
@@ -145,7 +139,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Pistão Hidráulico',
     appHint: 'labsys-pistao',
-    answers: ['COMPORTA'],
     introMessage:
       'Estou de frente para a Comporta Principal com o Lucas! Abri o Pistao_Hidraulico no LabSys — confira o Hidraulica.pdf no V-Docs e segure firme até a pressão atingir 100%!',
     hints: [
@@ -164,7 +157,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Bloqueio Residual',
     appHint: 'labsys-alavanca',
-    answers: ['ALAVANCA'],
     introMessage:
       'Um modal de Erro Fatal travou a tela bem em cima da alavanca manual de saída! É só lixo de cache da contenção antiga — verifique o sys_cleanup.log no V-Docs ou no Explorador para remover esse bloqueio.',
     hints: [
@@ -199,7 +191,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Sonar da Escada',
     appHint: 'labsys-sonar',
-    answers: ['SILENCIO', 'SILÊNCIO'],
     introMessage:
       'Shhh!! O Sonar_Escada no LabSys disparou os sensores acústicos na escada de saída! Leia rápido o recado dos guardas no canal #seguranca-turnoB-sonar do V-Chat e faça exatamente o que eles disseram para passarmos sem ser detectados!',
     hints: [
@@ -218,7 +209,6 @@ export const ACT5_LEVELS = [
     act: 5,
     title: 'Superfície — Amanhecer',
     appHint: 'amanhecer',
-    answers: ['LIVRE'],
     introMessage:
       'Nós conseguimos... Estamos do lado de fora. O Lucas está seguro, o dossiê chegou à superfície e o céu está amanhecendo. Obrigada por ficar comigo da primeira até a última linha de código. Como você quer assinar o encerramento do Protocolo Amanda?',
     hints: [

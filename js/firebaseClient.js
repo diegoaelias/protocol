@@ -1,0 +1,258 @@
+/**
+ * PROTOCOLO AMANDA — Cliente Firebase (Plano Spark 100% Grátis: Google Auth + Firestore Rules)
+ * Valida as 50 chaves diretamente nas Firestore Security Rules contra a coleção privada
+ * `phase_secrets/{1..50}` (inacessível ao navegador). Zero Cloud Functions, zero cartão!
+ */
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  increment,
+} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebaseConfig.js';
+
+let app = null;
+let auth = null;
+let db = null;
+let googleProvider = null;
+
+const TOTAL_LEVELS = 50;
+
+function normalizeKey(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+function ensureInitialized() {
+  if (!isFirebaseConfigured()) {
+    throw new Error(
+      'Firebase ainda não configurado! Preencha js/firebaseConfig.js com as credenciais do seu projeto Firebase.'
+    );
+  }
+  if (!app) {
+    app = initializeApp(FIREBASE_CONFIG);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+  }
+}
+
+function requireCurrentUser() {
+  ensureInitialized();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error('Operador não autenticado. Faça login com Google.');
+  }
+  return user;
+}
+
+export function isAuthReady() {
+  return isFirebaseConfigured();
+}
+
+export function onOperatorAuthChange(callback) {
+  if (!isFirebaseConfigured()) {
+    callback(null);
+    return () => {};
+  }
+  ensureInitialized();
+  return onAuthStateChanged(auth, (user) => callback(user));
+}
+
+export async function loginWithGoogle() {
+  ensureInitialized();
+  const result = await signInWithPopup(auth, googleProvider);
+  return result.user;
+}
+
+export async function logoutOperator() {
+  if (!auth) return;
+  await signOut(auth);
+}
+
+/**
+ * Inicializa ou retoma a sessão do operador autenticado em `players/{uid}`.
+ */
+export async function initRemoteSession() {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const snap = await getDoc(ref);
+  const now = Date.now();
+
+  const profile = {
+    displayName: user.displayName || 'Operador',
+    email: user.email || '',
+    photoURL: user.photoURL || '',
+  };
+
+  if (!snap.exists()) {
+    const initial = {
+      ...profile,
+      currentLevel: 1,
+      solvedLevels: [],
+      prologueDone: false,
+      act5Completed: false,
+      attempts: 0,
+      visits: 1,
+      startedAt: now,
+      lastVisitAt: now,
+      completedAt: null,
+      lastSubmittedKey: '',
+    };
+    await setDoc(ref, initial);
+    return {
+      ...initial,
+      returning: false,
+      prevVisitTime: null,
+    };
+  }
+
+  const data = snap.data();
+  const prevVisitTime = data.lastVisitAt || now;
+  const returning = Boolean(data.prologueDone && (data.visits || 0) >= 1);
+
+  await updateDoc(ref, {
+    ...profile,
+    visits: increment(1),
+    lastVisitAt: now,
+  });
+
+  return {
+    ...data,
+    ...profile,
+    visits: (data.visits || 0) + 1,
+    lastVisitAt: now,
+    returning,
+    prevVisitTime,
+  };
+}
+
+/**
+ * Marca o prólogo como concluído sem alterar `currentLevel`.
+ */
+export async function markRemotePrologueDone() {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  await updateDoc(ref, {
+    prologueDone: true,
+    lastVisitAt: Date.now(),
+  });
+  return { ok: true };
+}
+
+/**
+ * Valida a chave submetida diretamente nas Security Rules do Firestore!
+ * Se a chave bater com `phase_secrets/{level}`, o Firestore autoriza `currentLevel + 1`.
+ * Se estiver errada, o Firestore rejeita com `permission-denied` (zero vazamento no F12).
+ */
+export async function validateKeyOnServer(level, rawKey) {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    throw new Error('Sessão do operador não encontrada.');
+  }
+
+  const player = snap.data();
+  const serverLevel = Number(player.currentLevel) || 1;
+  const normalized = normalizeKey(rawKey);
+  const nextAttempts = (Number(player.attempts) || 0) + 1;
+  const now = Date.now();
+
+  if (Number(level) !== serverLevel) {
+    throw new Error(`Dessincronia de fase: seu progresso oficial está na Fase ${serverLevel}.`);
+  }
+
+  const solvedSet = new Set(player.solvedLevels || []);
+  solvedSet.add(serverLevel);
+  const solvedLevels = Array.from(solvedSet).sort((a, b) => a - b);
+  const isFinal = serverLevel >= TOTAL_LEVELS;
+  const nextLevel = serverLevel + 1;
+
+  try {
+    await updateDoc(ref, {
+      currentLevel: nextLevel,
+      solvedLevels,
+      attempts: nextAttempts,
+      lastSubmittedKey: normalized,
+      act5Completed: isFinal,
+      completedAt: isFinal ? now : null,
+      lastVisitAt: now,
+    });
+
+    // Se concluiu a Fase 50 (LIVRE), grava no Hall da Fama (autorizado pela Rule `currentLevel == 51`)
+    if (isFinal) {
+      const durationSec = Math.max(1, Math.floor((now - (player.startedAt || now)) / 1000));
+      await setDoc(doc(db, 'leaderboard', user.uid), {
+        displayName: player.displayName || user.displayName || 'Operador',
+        photoURL: player.photoURL || user.photoURL || '',
+        attempts: nextAttempts,
+        durationSec,
+        completedAt: now,
+      });
+    }
+
+    return {
+      ok: true,
+      solvedLevel: serverLevel,
+      nextLevel,
+      completed: isFinal,
+      attempts: nextAttempts,
+      startedAt: player.startedAt || now,
+      completedAt: isFinal ? now : null,
+    };
+  } catch (err) {
+    // Firestore Security Rules rejeitaram a chave incorreta!
+    if (err?.code === 'permission-denied') {
+      try {
+        await updateDoc(ref, {
+          attempts: nextAttempts,
+          lastVisitAt: now,
+        });
+      } catch {}
+      return {
+        ok: false,
+        attempts: nextAttempts,
+        currentLevel: serverLevel,
+      };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Reinicia a jornada do operador de volta para a Fase 1 (permitido pela Rule Case 3).
+ */
+export async function resetRemoteProgress() {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const now = Date.now();
+  await updateDoc(ref, {
+    currentLevel: 1,
+    solvedLevels: [],
+    prologueDone: false,
+    act5Completed: false,
+    attempts: 0,
+    startedAt: now,
+    lastVisitAt: now,
+    completedAt: null,
+    lastSubmittedKey: '',
+  });
+  return { ok: true };
+}

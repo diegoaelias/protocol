@@ -16,7 +16,6 @@ export const ACT3_LEVELS = [
     act: 3,
     title: 'Kernel Panic',
     appHint: 'kernel-panic',
-    answers: ['OVERRIDE'],
     introMessage:
       'O backup bateu 100%, mas o Julian detectou a transferência! Ele derrubou o VanceOS inteiro com uma tela vermelha de bloqueio. Só consegui ler a linha "kernel_panic.dump" antes da tela travar — veja se há algum token de desvio de emergência registrado pelo sistema.',
     hints: [
@@ -59,7 +58,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Anexo Evasivo',
     appHint: 'vmail',
-    answers: ['VIGILANCIA', 'VIGILÂNCIA'],
     introMessage:
       'Recebi o e-mail Rastreio.eml na pasta "Cerco S-04" do V-Mail, mas toda vez que tento clicar no botão do anexo ele foge de mim! Talvez o pessoal de TI já tenha registrado esse defeito no V-Chat.',
     hints: [
@@ -82,7 +80,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Câmera da Cela',
     appHint: 'vchat',
-    answers: ['PONTO CEGO', 'PONTOCEGO'],
     introMessage:
       'A câmera da cela (#cam-cela04 no V-Chat) bloqueia qualquer mensagem minha enquanto o terminal está ativo na sua frente. Veja se existe alguma especificação dessa câmera no V-Docs (Spec_Cam.pdf) para descobrirmos como fazê-la pausar a captura.',
     hints: [
@@ -101,7 +98,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Cabos de Redundância',
     appHint: 'vdocs',
-    answers: ['DUTO 09', 'DUTO09'],
     introMessage:
       'Preciso saber por onde passam os cabos de redundância na Planta_S04.svg no V-Docs, mas tem uma parede sólida cobrindo toda a galeria no desenho. Confira o e-mail da Engenharia no V-Mail para saber o que colocaram por cima.',
     hints: [
@@ -120,7 +116,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Portadora do Núcleo',
     appHint: 'labsys-osciloscopio',
-    answers: ['FREQUENCIA', 'FREQUÊNCIA'],
     introMessage:
       'O Osciloscópio do LabSys está todo distorcido pela interferência do núcleo. Preciso da palavra estabilizada na portadora limpa para sincronizar o pulso de sabotagem. Veja se o manual Calibracao.doc no V-Docs informa a frequência exata.',
     hints: [
@@ -139,7 +134,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Privilégio de Diretoria',
     appHint: 'vdocs',
-    answers: ['DIRETORIA'],
     introMessage:
       'O arquivo Reset_Config.sys no V-Docs bloqueou o acesso dizendo que minha credencial atual é apenas de analista e exige nível de diretoria. Veja se algum programador comentou no V-Chat como o VanceOS verifica esse cargo.',
     hints: [
@@ -158,7 +152,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Cronologia Embaralhada',
     appHint: 'vchat',
-    answers: ['MADRUGADA'],
     introMessage:
       'Os registros em #logs-misturados no V-Chat ficaram fora de ordem depois do blecaute. Veja o e-mail Cronologia no V-Mail com os horários reais e organize os 4 blocos do mais cedo para o mais tarde.',
     hints: [
@@ -177,7 +170,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Triangulação de IP',
     appHint: 'vmail',
-    answers: ['FANTASMA'],
     introMessage:
       'O Alerta_IP no V-Mail está triangulando o seu endereço de rede! Se ele fechar o rastreio, vai derrubar nossa porta serial de vez. Confira o Protocolo_Rede.txt no V-Docs para saber como despistar o rastreador!',
     hints: [
@@ -200,7 +192,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Cifra do Tiago',
     appHint: 'vmail',
-    answers: ['TRAICAO', 'TRAIÇÃO'],
     introMessage:
       'O Tiago mandou o e-mail Tiago_Emergencia.eml no V-Mail com o aviso cifrado "WUDLFDR". Ele sempre usava uma cifra própria nas nossas conversas antigas — confira o histórico "Amanda & Tiago (Cifra)" no V-Chat para lembrar a regra.',
     hints: [
@@ -223,7 +214,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     act: 3,
     title: 'Barramento Travado',
     appHint: 'labsys-disjuntores',
-    answers: ['BARRAMENTO'],
     introMessage:
       'O painel de Disjuntores do LabSys travou todos os botões na tela! Sem reiniciar o barramento principal, o reset de fábrica não consegue iniciar. Dê uma olhada no hardware_api.log no V-Docs ou no Explorador para ver se existe um comando de emergência.',
     hints: [

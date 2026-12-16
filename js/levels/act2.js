@@ -16,7 +16,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Prontuário S-07',
     appHint: 'vdocs',
-    answers: ['AMNESIA', 'AMNÉSIA'],
     introMessage:
       'Consegui acessar os arquivos clínicos da Sala Branca... O Lucas está sedado, mas vivo. Preciso registrar no backup a sequela neurológica real que o exame dele acusou. Veja se a equipe de Neurologia mandou algo no V-Mail sobre o Prontuario_S07.doc.',
     hints: [
@@ -35,7 +34,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Assunto Codificado',
     appHint: 'vmail',
-    answers: ['COBAIA 07', 'COBAIA07'],
     introMessage:
       'O e-mail Diretoria_AEGIS.eml chegou no V-Mail com o assunto "Q09CQUlBIDA3". Preciso do assunto real decifrado para indexar a comunicação da diretoria no backup. Acho que deixei um guia de criptografia da rede no V-Docs.',
     hints: [
@@ -58,7 +56,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Ressonância S-07',
     appHint: 'vdocs',
-    answers: ['HIPOCAMPO'],
     introMessage:
       'Abri a Ressonancia_S07.img no V-Docs, mas a imagem do exame do Lucas está coberta de ruído colorido e não consigo ler qual região cerebral foi atingida. Veja se alguém do laboratório comentou sobre esse visualizador no V-Chat.',
     hints: [
@@ -77,7 +74,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Mensagens Moderadas',
     appHint: 'vchat',
-    answers: ['APAGAMENTO'],
     introMessage:
       'Encontrei o canal #diretoria-privado no V-Chat, mas alguém moderou e apagou as mensagens sobre o procedimento no Lucas. Talvez o log do serviço de chat tenha registrado onde o sistema guarda as mensagens moderadas.',
     hints: [
@@ -96,7 +92,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Foto da Câmara',
     appHint: 'vmail',
-    answers: ['CRIO 02', 'CRIO02'],
     introMessage:
       'Preciso da identificação da câmara fotografada em Manutencao_Sub.jpg no V-Mail para mapear onde mantêm os outros sujeitos. A foto está completamente branca de tão estourada — veja se o pessoal da manutenção falou algo sobre a câmera no V-Chat.',
     hints: [
@@ -119,7 +114,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Fórmula do Sedativo',
     appHint: 'vdocs',
-    answers: ['SOMNIX'],
     introMessage:
       'Preciso do nome comercial do sedativo usado nos testes para anexar o laudo toxicológico ao backup. O documento Formula_X.doc no V-Docs abriu todo esmagado e ilegível — veja o e-mail do Fornecedor no V-Mail.',
     hints: [
@@ -138,7 +132,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Discos Físicos',
     appHint: 'vchat',
-    answers: ['COFRE LESTE', 'COFRELESTE'],
     introMessage:
       'Eu anotei onde estão os discos físicos no canal #log-0333 do V-Chat, mas o texto ficou todo espelhado e não consigo ler daqui pelo meu terminal reduzido. O Tiago sabia exatamente o truque que eu usava — veja o e-mail dele para mim no V-Mail.',
     hints: [
@@ -157,7 +150,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Repasses Clandestinos',
     appHint: 'vdocs',
-    answers: ['ECLIPSE'],
     introMessage:
       'Preciso do codinome da operação militar que financia o Setor 04. A planilha Repasses_2026.csv no V-Docs está cheia de lançamentos comuns para disfarçar — confira o e-mail da Auditoria no V-Mail para saber quais linhas importam.',
     hints: [
@@ -176,7 +168,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Áudio de Vance',
     appHint: 'vmail',
-    answers: ['PROTOCOLO'],
     introMessage:
       'O anexo Audio_Vance.wav no V-Mail é a última gravação do Julian antes de selar o setor, mas a voz dele sai completamente de trás para frente. Veja se os guardas no canal #seguranca do V-Chat comentaram sobre o gravador dele.',
     hints: [
@@ -199,7 +190,6 @@ export const ACT2_LEVELS = [
     act: 2,
     title: 'Ordem de Silêncio',
     appHint: 'vdocs',
-    answers: ['VANCE 01', 'VANCE01'],
     introMessage:
       'Última prova para fecharmos 100% do backup! Preciso do código de assinatura de Ordem_Silencio.doc no V-Docs, mas o monitor exibe um bloqueio de visualização. Veja se o spooler de impressão deixou algum registro no sistema.',
     hints: [

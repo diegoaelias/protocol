@@ -5,3 +5,9 @@ Thumbs.db
 !sys_audit.log
 !dev_notes.log
 node_modules/
+
+serviceAccountKey.json
+functions/node_modules/
+.firebase/
+*firebase-adminsdk*.json
+functions/

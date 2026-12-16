@@ -17,7 +17,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Prontuário de Amanda',
     appHint: 'vdocs',
-    answers: ['1203'],
     introMessage:
       'Enquanto o barramento reiniciava, achei um arquivo que não deveria existir... um prontuário com o MEU nome. Ele diz que fui submetida a um teste sem saber. Preciso confirmar o dia e mês exatos (4 dígitos) em que isso aconteceu — veja meu Diario_Amanda.doc no V-Docs e o e-mail da Clinica_S04 no V-Mail.',
     hints: [
@@ -36,7 +35,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Câmera do Corredor',
     appHint: 'labsys-cctv',
-    answers: ['JULIAN'],
     introMessage:
       'A gravação CCTV_Corredor no LabSys mostra quem assinou minha ficha de internação naquela noite, mas o vídeo está quase todo preto e distante. Veja se os guardas no canal #seguranca-turnoA do V-Chat comentaram sobre essa câmera.',
     hints: [
@@ -55,7 +53,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Bytes na Lixeira',
     appHint: 'vmail',
-    answers: ['MEMORIA', 'MEMÓRIA'],
     introMessage:
       'Abri o arquivo Lixeira.hex no V-Mail, mas só aparecem os códigos "4D 45 4D 4F 52 49 41". Veja se existe uma tabela de conversão no V-Docs (Tabela_Hex.txt) para traduzirmos o alvo do experimento.',
     hints: [
@@ -78,7 +75,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Discador de Emergência',
     appHint: 'vchat',
-    answers: ['RESGATE'],
     introMessage:
       'No canal #discador-emergencia do V-Chat só aparece a sequência numérica "7-3-7-4-2-8-3". Sei que o pessoal da telefonia antiga usava um padrão de letras por tecla — veja o Manual_T9.pdf no V-Docs para traduzir essa palavra!',
     hints: [
@@ -97,7 +93,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Placa Lógica da Antena',
     appHint: 'labsys-placa-logica',
-    answers: ['TRANSMISSOR'],
     introMessage:
       'Abri a Placa_Logica no LabSys para energizar a antena externa, mas os 3 LEDs de saída estão apagados. Consulte o Esquema_Portas.pdf no V-Docs para descobrir qual combinação de chaves acende os 3 LEDs verdes ao mesmo tempo.',
     hints: [
@@ -116,7 +111,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Setor de Saída',
     appHint: 'vmail',
-    answers: ['NORTE 04', 'NORTE04'],
     introMessage:
       'O transmissor está pedindo o setor de saída na superfície para apontar o feixe da antena. Na imagem Foto_Saida.jpg no V-Mail não aparece nenhuma placa visível, mas o sistema costuma ler metadados de câmera no exif_reader.log.',
     hints: [
@@ -139,7 +133,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Chave do Kernel',
     appHint: 'vmail',
-    answers: ['VERDADE'],
     introMessage:
       'O e-mail Kernel_Key.eml no V-Mail trouxe o código "GYTDSOY" com uma nota dizendo que a chave é o primeiro nome da cobaia S-07 (Lucas). Veja o Cifra_Vigenere.txt no V-Docs para descobrirmos a palavra original.',
     hints: [
@@ -162,7 +155,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Falha de Layout',
     appHint: 'layout-bug',
-    answers: ['BRECHA'],
     introMessage:
       'A janela Layout_Bug abriu com todas as letras jogadas de qualquer jeito na tela! Veja se o css_debug.log no V-Docs ou no Explorador explica como estabilizar a exibição desse painel.',
     hints: [
@@ -181,7 +173,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Empacotador do Dossiê',
     appHint: 'vdocs',
-    answers: ['DOSSIE', 'DOSSIÊ'],
     introMessage:
       'Chegou a hora de enviar todas as provas para a superfície! O Empacotador_Backup.exe no V-Docs exige preencher os 3 pilares centrais da nossa investigação: o nome do Projeto, o primeiro nome da Cobaia S-07 e a sigla da Financiadora.',
     hints: [
@@ -200,7 +191,6 @@ export const ACT4_LEVELS = [
     act: 4,
     title: 'Factory Reset',
     appHint: 'factory-reset-html',
-    answers: ['RESTAURADO'],
     introMessage:
       'Abri o factory_reset.html, mas o botão "EXECUTAR FACTORY RESET" está bloqueado e cinza! Veja se algum desenvolvedor deixou alguma dica no canal #dev-reset do V-Chat sobre como destravar esse botão de emergência!',
     hints: [

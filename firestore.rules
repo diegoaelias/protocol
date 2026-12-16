@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Coleção secreta com as 50 respostas (1..50) — 100% inacessível ao navegador!
+    // Apenas as próprias Security Rules leem internamente via get().
+    match /phase_secrets/{phaseId} {
+      allow read, write: if false;
+    }
+
+    // Progresso oficial do operador autenticado via Google
+    match /players/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // Só pode criar sessão começando obrigatoriamente na Fase 1
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.currentLevel == 1
+        && request.resource.data.solvedLevels is list
+        && request.resource.data.solvedLevels.size() == 0
+        && request.resource.data.act5Completed == false;
+
+      // Três únicas atualizações permitidas:
+      // 1) Avançar EXATAMENTE +1 fase enviando uma chave que existe em phase_secrets/{currentLevel}
+      // 2) Atualizar metadados (visitas, prólogo, tentativas) SEM alterar currentLevel
+      // 3) Resetar a jornada de volta para a Fase 1
+      allow update: if request.auth != null && request.auth.uid == uid && (
+        (
+          request.resource.data.currentLevel == resource.data.currentLevel + 1
+          && resource.data.currentLevel >= 1
+          && resource.data.currentLevel <= 50
+          && request.resource.data.lastSubmittedKey is string
+          && request.resource.data.lastSubmittedKey in get(/databases/$(database)/documents/phase_secrets/$(string(resource.data.currentLevel))).data.answers
+        )
+        || (
+          request.resource.data.currentLevel == resource.data.currentLevel
+          && request.resource.data.act5Completed == resource.data.act5Completed
+        )
+        || (
+          request.resource.data.currentLevel == 1
+          && request.resource.data.solvedLevels is list
+          && request.resource.data.solvedLevels.size() == 0
+          && request.resource.data.act5Completed == false
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // Ranking (Hall da Fama): só pode gravar quem o Firestore confirmar que concluiu as 50 fases!
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && get(/databases/$(database)/documents/players/$(uid)).data.currentLevel == 51;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

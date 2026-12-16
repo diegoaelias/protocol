@@ -14,6 +14,16 @@ import { ACT2_LEVELS, registerAct2Extensions } from './levels/act2.js';
 import { ACT3_LEVELS, registerAct3Extensions } from './levels/act3.js';
 import { ACT4_LEVELS, registerAct4Extensions } from './levels/act4.js';
 import { ACT5_LEVELS, registerAct5Extensions } from './levels/act5.js';
+import {
+  isAuthReady,
+  onOperatorAuthChange,
+  loginWithGoogle,
+  logoutOperator,
+  initRemoteSession,
+  markRemotePrologueDone,
+  validateKeyOnServer,
+  resetRemoteProgress,
+} from './firebaseClient.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
 const DEFAULT_TITLE = 'VanceOS v4.2 — Terminal Corporativo [SETOR 04]';
@@ -95,23 +105,102 @@ class ProtocoloAmandaEngine {
   }
 
   start() {
-    // Registra visita atual no save
-    this.saveData.visits = (this.saveData.visits || 0) + 1;
-    const prevVisitTime = this.saveData.lastVisitAt;
-    this.saveData.lastVisitAt = Date.now();
-    this._persistSave();
+    const authGate = document.getElementById('auth-gate');
+    const btnGoogle = document.getElementById('btn-google-login');
+    const authStatus = document.getElementById('auth-gate-status');
+    const bootScreen = document.getElementById('boot-screen');
 
-    if (this.saveData.prologueDone) {
-      this._enterDesktop({ returning: this.isReturningSession, prevVisitTime });
-    } else {
-      runPrologue({
-        onComplete: () => {
-          this.saveData.prologueDone = true;
-          this._persistSave();
-          this._enterDesktop({ returning: false, prevVisitTime: null });
-        },
+    if (!isAuthReady()) {
+      if (authStatus) {
+        authStatus.style.color = '#fbbf24';
+        authStatus.innerHTML =
+          '⚠ Firebase ainda não configurado. Preencha <code>js/firebaseConfig.js</code> seguindo o guia <code>FIREBASE_SETUP.md</code> e recarregue.';
+      }
+      if (btnGoogle) btnGoogle.disabled = true;
+      return;
+    }
+
+    let sessionBooted = false;
+
+    const bootAuthenticatedUser = async (user) => {
+      if (sessionBooted) return;
+      sessionBooted = true;
+      this.operatorUser = user;
+
+      if (authStatus) {
+        authStatus.style.color = '#4ade80';
+        authStatus.textContent = `Operador autenticado (${user.displayName || user.email}). Sincronizando progresso na nuvem...`;
+      }
+
+      try {
+        const remote = await initRemoteSession();
+        this.saveData = {
+          prologueDone: Boolean(remote.prologueDone),
+          currentLevel: Number(remote.currentLevel) || 1,
+          solvedLevels: Array.isArray(remote.solvedLevels) ? remote.solvedLevels : [],
+          visits: Number(remote.visits) || 1,
+          startedAt: remote.startedAt || Date.now(),
+          lastVisitAt: remote.lastVisitAt || Date.now(),
+          attempts: Number(remote.attempts) || 0,
+          act5Completed: Boolean(remote.act5Completed),
+        };
+
+        if (authGate) authGate.classList.add('hidden');
+
+        if (this.saveData.prologueDone) {
+          this._enterDesktop({
+            returning: Boolean(remote.returning),
+            prevVisitTime: remote.prevVisitTime || null,
+          });
+        } else {
+          if (bootScreen) bootScreen.classList.remove('hidden');
+          runPrologue({
+            onComplete: async () => {
+              this.saveData.prologueDone = true;
+              try {
+                await markRemotePrologueDone();
+              } catch {}
+              this._enterDesktop({ returning: false, prevVisitTime: null });
+            },
+          });
+        }
+      } catch (err) {
+        sessionBooted = false;
+        if (authStatus) {
+          authStatus.style.color = '#f87171';
+          authStatus.textContent = `Erro ao sincronizar sessão: ${err.message || err}`;
+        }
+      }
+    };
+
+    if (btnGoogle) {
+      btnGoogle.addEventListener('click', async () => {
+        btnGoogle.disabled = true;
+        if (authStatus) {
+          authStatus.style.color = '#94a3b8';
+          authStatus.textContent = 'Abrindo autenticação segura do Google...';
+        }
+        try {
+          const user = await loginWithGoogle();
+          await bootAuthenticatedUser(user);
+        } catch (err) {
+          btnGoogle.disabled = false;
+          if (authStatus) {
+            authStatus.style.color = '#f87171';
+            authStatus.textContent = `Falha no login Google: ${err.message || err}`;
+          }
+        }
       });
     }
+
+    onOperatorAuthChange((user) => {
+      if (user) {
+        bootAuthenticatedUser(user);
+      } else {
+        if (authGate) authGate.classList.remove('hidden');
+        if (btnGoogle) btnGoogle.disabled = false;
+      }
+    });
   }
 
   _enterDesktop({ returning, prevVisitTime }) {
@@ -353,10 +442,12 @@ class ProtocoloAmandaEngine {
     }
   }
 
-  handleKeySubmission(rawInput) {
-    if (this.saveData.act2Completed && this.currentLevel > this.maxImplementedLevel) {
+  async handleKeySubmission(rawInput) {
+    if (this._validating) return;
+
+    if (this.saveData.act5Completed && this.currentLevel > this.maxImplementedLevel) {
       this.terminal.addMessage(
-        'O Ato II já foi concluído! Você pode explorar o VanceOS livremente ou reiniciar pelo Menu Iniciar [❖] VANCE.',
+        'O Protocolo Amanda já foi concluído! Você pode explorar o VanceOS livremente ou reiniciar pelo Menu Iniciar [❖] VANCE.',
         'system'
       );
       return;
@@ -365,13 +456,29 @@ class ProtocoloAmandaEngine {
     const level = this.levels.get(this.currentLevel);
     if (!level) return;
 
-    this.saveData.attempts = (this.saveData.attempts || 0) + 1;
-    this._persistSave();
-
+    this._validating = true;
     const normalized = normalizeKey(rawInput);
-    const validAnswers = level.answers.map(normalizeKey);
 
-    if (validAnswers.includes(normalized)) {
+    let result;
+    try {
+      result = await validateKeyOnServer(level.id, rawInput);
+    } catch (err) {
+      this._validating = false;
+      audio.playErrorBuzz();
+      this.terminal.flash('error');
+      this.terminal.addMessage(
+        `Falha de validação no servidor: ${err.message || 'verifique sua conexão.'}`,
+        'error'
+      );
+      return;
+    }
+
+    this._validating = false;
+    if (typeof result?.attempts === 'number') {
+      this.saveData.attempts = result.attempts;
+    }
+
+    if (result?.ok) {
       audio.playSuccessChime();
       this.terminal.flash('success');
       if (!this.saveData.solvedLevels.includes(level.id)) {
@@ -379,13 +486,11 @@ class ProtocoloAmandaEngine {
       }
 
       this.terminal.addMessage(level.successMessage, 'amanda');
-      this.diagnostics.log(`Chave aceita na Fase ${String(level.id).padStart(2, '0')}: ${normalized}`, 'success');
+      this.diagnostics.log(`Chave validada no servidor (Fase ${String(level.id).padStart(2, '0')}): ${normalized}`, 'success');
 
       if (level.id === 10) {
-        // Transição cinematográfica do Ato I -> Ato II (Backup atinge 20%)
         this.saveData.act1Completed = true;
         this.saveData.currentLevel = 11;
-        this._persistSave();
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 20,
@@ -397,10 +502,8 @@ class ProtocoloAmandaEngine {
           this.loadLevel(11);
         }, 1600);
       } else if (level.id === 20) {
-        // Transição do Ato II -> Ato III (Backup 100% -> Vance detecta e ativa o cerco!)
         this.saveData.act2Completed = true;
         this.saveData.currentLevel = 21;
-        this._persistSave();
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 100,
@@ -411,19 +514,15 @@ class ProtocoloAmandaEngine {
           this.loadLevel(21);
         }, 1600);
       } else if (level.id === 30) {
-        // Transição do Ato III -> Ato IV
         this.saveData.act3Completed = true;
         this.saveData.currentLevel = 31;
-        this._persistSave();
         audio.playHydraulicPiston();
         this.addLevelTimeout(() => {
           this.loadLevel(31);
         }, 1500);
       } else if (level.id === 40) {
-        // Transição do Ato IV -> Ato V ([2] RESET DE FÁBRICA: EXECUTADO)
         this.saveData.act4Completed = true;
         this.saveData.currentLevel = 41;
-        this._persistSave();
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 100,
@@ -434,10 +533,8 @@ class ProtocoloAmandaEngine {
           this.loadLevel(41);
         }, 1500);
       } else if (level.id === 50) {
-        // Encerramento definitivo do jogo (50/50 — LIVRE)
         this.saveData.act5Completed = true;
         this.saveData.currentLevel = 51;
-        this._persistSave();
         this.addLevelTimeout(() => {
           this._triggerGameFinale();
         }, 900);
@@ -450,7 +547,7 @@ class ProtocoloAmandaEngine {
       audio.playErrorBuzz();
       this.terminal.flash('error');
       this.terminal.addMessage(
-        `Chave "${rawInput.trim()}" rejeitada pelo Protocolo Amanda na Fase ${String(level.id).padStart(2, '0')}. Consulte os documentos, logs e chats do VanceOS ou clique em [PISTA].`,
+        `Chave "${rawInput.trim()}" rejeitada pelo servidor na Fase ${String(level.id).padStart(2, '0')}. Consulte os documentos, logs e chats do VanceOS ou clique em [PISTA].`,
         'error'
       );
     }
@@ -680,12 +777,21 @@ class ProtocoloAmandaEngine {
     });
   }
 
-  resetProgress() {
-    if (!confirm('Deseja zerar o progresso salvo e reiniciar o Protocolo Amanda desde o Prólogo?')) {
+  async resetProgress() {
+    if (!confirm('Deseja zerar o progresso salvo na nuvem e reiniciar o Protocolo Amanda desde o Prólogo?')) {
       return;
     }
     this.cleanup();
+    try {
+      await resetRemoteProgress();
+    } catch {}
     localStorage.removeItem(SAVE_KEY);
+    window.location.reload();
+  }
+
+  async logout() {
+    this.cleanup();
+    await logoutOperator();
     window.location.reload();
   }
 
