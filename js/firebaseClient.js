@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Cliente Firebase (Plano Spark 100% Grátis: Google Auth + Firestore Rules)
+ * VANCE PROTOCOL — Cliente Firebase (Plano Spark 100% Grátis: Google Auth + Firestore Rules)
  * Valida as 50 chaves diretamente nas Firestore Security Rules contra a coleção privada
  * `phase_secrets/{1..50}` (inacessível ao navegador). Zero Cloud Functions, zero cartão!
  */

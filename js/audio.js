@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Motor de Áudio Procedural (Web Audio API)
+ * VANCE PROTOCOL — Motor de Áudio Procedural (Web Audio API)
  * Zero arquivos MP3 externos. Todos os sons são sintetizados em tempo real.
  */
 

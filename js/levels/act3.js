@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Ato III: "O Cerco e a Sabotagem" (Fases 21–30)
+ * VANCE PROTOCOL — Ato III: "O Cerco e a Sabotagem" (Fases 21–30)
  * Com o backup em 100%, Julian Vance detecta a invasão e bloqueia o VanceOS.
  * REGRA NARRATIVA: Amanda permanece estritamente narrativa; todas as pistas técnicas
  * estão nos dumps de erro, e-mails, chats, manuais e logs do VanceOS.
@@ -858,7 +858,7 @@ Para manutenção, basta deletar a div.parede-falsa no Inspetor de Elementos.</d
 1º) 02:10 — Corte da linha externa de comunicação
 2º) 02:45 — Transferência do Sujeito S-07 para a Sala Branca
 3º) 03:15 — Selamento manual do Setor 04 por Dr. Julian Vance
-4º) 03:33 — Travamento do relógio e ativação do Protocolo Amanda</div>
+4º) 03:33 — Travamento do relógio e ativação do Vance Protocol</div>
           `;
         },
       },
@@ -1068,7 +1068,7 @@ Não posso escrever em aberto porque o filtro do Julian lê tudo. Descobri quem 
         const items = [
           { time: '03:15', text: 'Selamento manual do Setor 04 por Dr. Julian Vance' },
           { time: '02:10', text: 'Corte da linha externa de comunicação' },
-          { time: '03:33', text: 'Travamento do relógio e ativação do Protocolo Amanda' },
+          { time: '03:33', text: 'Travamento do relógio e ativação do Vance Protocol' },
           { time: '02:45', text: 'Transferência do Sujeito S-07 para a Sala Branca' },
         ];
         const CORRECT_ORDER = ['02:10', '02:45', '03:15', '03:33'];

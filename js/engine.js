@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Orquestrador Principal (js/engine.js)
+ * VANCE PROTOCOL — Orquestrador Principal (js/engine.js)
  * Gerencia até 50 fases (Atos I e II implementados: Fases 01–20),
  * persistência em localStorage com reação de retorno, e função obrigatória cleanup().
  */
@@ -378,7 +378,7 @@ class ProtocoloAmandaEngine {
       this.wm.launchApp('aviso-s04');
     }
 
-    // Atualiza Painel de Status dos 3 Estágios do Protocolo Amanda + Telemetria
+    // Atualiza Painel de Status dos 3 Estágios do Vance Protocol + Telemetria
     this._syncProtocolAndTelemetry(levelNum);
   }
 
@@ -447,7 +447,7 @@ class ProtocoloAmandaEngine {
 
     if (this.saveData.act5Completed && this.currentLevel > this.maxImplementedLevel) {
       this.terminal.addMessage(
-        'O Protocolo Amanda já foi concluído! Você pode explorar o VanceOS livremente ou reiniciar pelo Menu Iniciar [❖] VANCE.',
+        'O Vance Protocol já foi concluído! Você pode explorar o VanceOS livremente ou reiniciar pelo Menu Iniciar [❖] VANCE.',
         'system'
       );
       return;
@@ -588,7 +588,7 @@ class ProtocoloAmandaEngine {
     const attempts = this.saveData.attempts || 50;
 
     this.terminal.addMessage(
-      `=== PROTOCOLO AMANDA CONCLUÍDO (50/50 FASES) ===\n• BACKUP: 100% ENVIADO\n• VANCEOS: RESTAURADO\n• OXIGÊNIO: 21.0% NORMAL\n• PORTAS: ABERTAS\n\nTempo total: ${formattedTime} | Tentativas: ${attempts}\nObrigada por não desistir. — Dra. Amanda Salles`,
+      `=== VANCE PROTOCOL CONCLUÍDO (50/50 FASES) ===\n• BACKUP: 100% ENVIADO\n• VANCEOS: RESTAURADO\n• OXIGÊNIO: 21.0% NORMAL\n• PORTAS: ABERTAS\n\nTempo total: ${formattedTime} | Tentativas: ${attempts}\nObrigada por não desistir. — Dra. Amanda Salles`,
       'system'
     );
 
@@ -601,7 +601,7 @@ class ProtocoloAmandaEngine {
     credits.innerHTML = `
       <div class="finale-credits-card">
         <div class="finale-eyebrow">SUPERFÍCIE // AMANHECER — 06:02</div>
-        <h2 class="finale-title">PROTOCOLO AMANDA</h2>
+        <h2 class="finale-title">VANCE PROTOCOL</h2>
         <p class="finale-quote">
           "Obrigada por ficar comigo da primeira até a última linha de código. Estamos livres."
         </p>
@@ -629,7 +629,7 @@ class ProtocoloAmandaEngine {
         </div>
 
         <button id="btn-finale-restart" class="app-btn phosphor" type="button" style="margin-top:16px; padding:10px 22px;">
-          ↺ Reiniciar Protocolo Amanda
+          ↺ Reiniciar Vance Protocol
         </button>
       </div>
     `;
@@ -662,7 +662,7 @@ class ProtocoloAmandaEngine {
 
     this.wm.createWindow({
       id: 'act4-complete',
-      title: 'PROTOCOLO AMANDA — Ato IV Concluído',
+      title: 'VANCE PROTOCOL — Ato IV Concluído',
       icon: '❖',
       width: 540,
       height: 310,
@@ -703,7 +703,7 @@ class ProtocoloAmandaEngine {
 
     this.wm.createWindow({
       id: 'act3-complete',
-      title: 'PROTOCOLO AMANDA — Ato III Concluído',
+      title: 'VANCE PROTOCOL — Ato III Concluído',
       icon: '❖',
       width: 540,
       height: 310,
@@ -742,7 +742,7 @@ class ProtocoloAmandaEngine {
 
     this.wm.createWindow({
       id: 'act2-complete',
-      title: 'PROTOCOLO AMANDA — Ato II Concluído',
+      title: 'VANCE PROTOCOL — Ato II Concluído',
       icon: '❖',
       width: 540,
       height: 325,
@@ -778,7 +778,7 @@ class ProtocoloAmandaEngine {
   }
 
   async resetProgress() {
-    if (!confirm('Deseja zerar o progresso salvo na nuvem e reiniciar o Protocolo Amanda desde o Prólogo?')) {
+    if (!confirm('Deseja zerar o progresso salvo na nuvem e reiniciar o Vance Protocol desde o Prólogo?')) {
       return;
     }
     this.cleanup();

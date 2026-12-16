@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PROTOCOLO AMANDA — Applications & AmandaTerminal Stylesheet
+   VANCE PROTOCOL — Applications & AmandaTerminal Stylesheet
    Apps: V-Mail, V-Chat, V-Docs, LabSys, Explorador, Aviso S-04, AmandaTerminal
    ========================================================================== */
 
@@ -122,7 +122,7 @@
   overflow: hidden;
 }
 
-/* Painel de Status dos 3 Estágios do Protocolo Amanda */
+/* Painel de Status dos 3 Estágios do Vance Protocol */
 .protocol-status-panel {
   flex-shrink: 0;
   padding: 7px 10px;

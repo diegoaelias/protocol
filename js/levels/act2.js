@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Ato II: "Coletando as Provas do Backup" (Fases 11–20)
+ * VANCE PROTOCOL — Ato II: "Coletando as Provas do Backup" (Fases 11–20)
  * REGRA NARRATIVA: Amanda NUNCA dá dicas técnicas de navegador (F12, Console, CSS, HTML, Base64).
  * Todas as pistas mecânicas vivem organicamente nos e-mails (V-Mail), chats (V-Chat),
  * documentos (V-Docs) e logs (chat_daemon.log, print_spooler.log) do VanceOS.

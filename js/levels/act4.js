@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Ato IV: "O Reset de Fábrica" (Fases 31–40)
+ * VANCE PROTOCOL — Ato IV: "O Reset de Fábrica" (Fases 31–40)
  * Transmissão externa do backup e execução de `vanceos --factory-reset`,
  * atualizando o estágio [2] RESET DE FÁBRICA para EXECUTADO na Fase 40.
  * REGRA NARRATIVA: Amanda permanece estritamente narrativa; todas as pistas

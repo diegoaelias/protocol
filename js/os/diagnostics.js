@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Painel Embutido [ ? F12 / DIAGNÓSTICO ]
+ * VANCE PROTOCOL — Painel Embutido [ ? F12 / DIAGNÓSTICO ]
  * Simula Inspetor DOM/CSS (incluindo Comentários HTML reais), Editor de LocalStorage
  * e Console interativo em paralelo com o DevTools real do navegador.
  */

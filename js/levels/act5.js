@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Ato V: "Oxigênio e Liberdade" (Fases 41–50)
+ * VANCE PROTOCOL — Ato V: "Oxigênio e Liberdade" (Fases 41–50)
  * Encerramento da jornada de 50 fases no VanceOS: normalização do suporte de vida,
  * abertura das comportas físicas e chegada à superfície ao amanhecer (#F4F4F0).
  */
@@ -210,10 +210,10 @@ export const ACT5_LEVELS = [
     title: 'Superfície — Amanhecer',
     appHint: 'amanhecer',
     introMessage:
-      'Nós conseguimos... Estamos do lado de fora. O Lucas está seguro, o dossiê chegou à superfície e o céu está amanhecendo. Obrigada por ficar comigo da primeira até a última linha de código. Como você quer assinar o encerramento do Protocolo Amanda?',
+      'Nós conseguimos... Estamos do lado de fora. O Lucas está seguro, o dossiê chegou à superfície e o céu está amanhecendo. Obrigada por ficar comigo da primeira até a última linha de código. Como você quer assinar o encerramento do Vance Protocol?',
     hints: [
       'Todas as 49 travas anteriores foram vencidas. Só existe uma palavra para assinar o fim desta história.',
-      'Digite LIVRE no terminal para encerrar o Protocolo Amanda e ver os créditos finais.',
+      'Digite LIVRE no terminal para encerrar o Vance Protocol e ver os créditos finais.',
     ],
     successMessage:
       'LIVRE. Obrigada por tudo, Operador. Nunca vou esquecer que você não fechou aquela aba.',
@@ -236,7 +236,7 @@ export const ACT5_LEVELS = [
         oxygenDoors: 'NORMALIZADO',
       });
       engine.terminal.addMessage(
-        '=== STATUS FINAL — PROTOCOLO AMANDA ===\n• BACKUP: 100% ENVIADO\n• VANCEOS: RESTAURADO\n• OXIGÊNIO: 21.0% NORMAL\n• PORTAS: ABERTAS\n\nDigite LIVRE para assinar o encerramento.',
+        '=== STATUS FINAL — VANCE PROTOCOL ===\n• BACKUP: 100% ENVIADO\n• VANCEOS: RESTAURADO\n• OXIGÊNIO: 21.0% NORMAL\n• PORTAS: ABERTAS\n\nDigite LIVRE para assinar o encerramento.',
         'system'
       );
     },

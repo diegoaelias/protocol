@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Configuração do Projeto Firebase (amanda-protocol)
+ * VANCE PROTOCOL — Configuração do Projeto Firebase (amanda-protocol)
  */
 
 export const FIREBASE_CONFIG = {

@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — VanceOS v4.2 Window Manager & Shell
+ * VANCE PROTOCOL — VanceOS v4.2 Window Manager & Shell
  * Janelas arrastáveis, redimensionáveis, minimizáveis, maximizáveis, z-index/foco,
  * Menu Iniciar [❖] VANCE, Barra de Tarefas, Menu de Contexto e Bandeja do Sistema.
  */

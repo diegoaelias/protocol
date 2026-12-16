@@ -1,6 +1,6 @@
 /**
- * PROTOCOLO AMANDA — Prólogo (Tela de Boot Corporativo e Invasão de Amanda)
- * Narrativa puramente diegética: Amanda explica o Protocolo Amanda (backup das provas,
+ * VANCE PROTOCOL — Prólogo (Tela de Boot Corporativo e Invasão de Amanda)
+ * Narrativa puramente diegética: Amanda explica o Vance Protocol (backup das provas,
  * reset de fábrica do VanceOS, normalização do oxigênio e abertura das portas).
  */
 
@@ -70,7 +70,7 @@ export function runPrologue({ onComplete }) {
 
   function streamAmandaIntro() {
     const lines = [
-      { cls: 'sys', text: '[INTRUSÃO BEM-SUCEDIDA // PROTOCOLO_AMANDA.SH EM EXECUÇÃO]' },
+      { cls: 'sys', text: '[INTRUSÃO BEM-SUCEDIDA // VANCE_PROTOCOL.SH EM EXECUÇÃO]' },
       { cls: '', text: 'Por favor... não fecha esse terminal. Alguém finalmente atendeu na superfície.' },
       {
         cls: '',
@@ -78,7 +78,7 @@ export function runPrologue({ onComplete }) {
       },
       {
         cls: '',
-        text: 'Antes de cortarem minha credencial, eu consegui programar o "Protocolo Amanda": um script clandestino em três etapas — fazer o backup completo das provas dos experimentos ilegais, executar um reset de fábrica no VanceOS e, com isso, normalizar o oxigênio e destravar as portas.',
+        text: 'Antes de cortarem minha credencial, eu consegui programar o "Vance Protocol": um script clandestino em três etapas — fazer o backup completo das provas dos experimentos ilegais, executar um reset de fábrica no VanceOS e, com isso, normalizar o oxigênio e destravar as portas.',
       },
       {
         cls: 'warn',
@@ -86,7 +86,7 @@ export function runPrologue({ onComplete }) {
       },
       {
         cls: 'sys',
-        text: 'Digite CONECTAR (ou clique no botão abaixo) para acoplar meu terminal ao VanceOS e iniciar o Protocolo Amanda.',
+        text: 'Digite CONECTAR (ou clique no botão abaixo) para acoplar meu terminal ao VanceOS e iniciar o Vance Protocol.',
       },
     ];
 

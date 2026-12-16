@@ -1,5 +1,5 @@
 /**
- * PROTOCOLO AMANDA — Aplicativos Base do VanceOS + Ato I ("O Despertar no Setor 04", Fases 01–10)
+ * VANCE PROTOCOL — Aplicativos Base do VanceOS + Ato I ("O Despertar no Setor 04", Fases 01–10)
  * REGRA NARRATIVA: Amanda NUNCA dá dicas técnicas de navegador (F12, Console, CSS, HTML).
  * Todas as pistas mecânicas vivem organicamente nos arquivos, logs, e-mails e chats do VanceOS.
  */
@@ -16,7 +16,7 @@ export const ACT1_LEVELS = [
     act: 1,
     title: 'Autoria do Bloqueio',
     appHint: 'aviso-s04',    introMessage:
-      'Consegui abrir a sessão! O ar aqui na cela está ficando pesado... O painel oficial diz que a sala está vazia, mas alguém de dentro assinou o selamento manual. Preciso do sobrenome de quem autorizou o bloqueio para inicializar o índice do Protocolo Amanda.',
+      'Consegui abrir a sessão! O ar aqui na cela está ficando pesado... O painel oficial diz que a sala está vazia, mas alguém de dentro assinou o selamento manual. Preciso do sobrenome de quem autorizou o bloqueio para inicializar o índice do Vance Protocol.',
     hints: [
       'A tela "Aviso Oficial S-04" costuma gerar um relatório de erro no boot. Você chegou a abrir o boot_err.log na área de trabalho?',
       'O boot_err.log registra falhas de renderização do Aviso Oficial S-04. Olhe com calma o que ele anotou sobre o rodapé.',
@@ -71,7 +71,7 @@ export const ACT1_LEVELS = [
     act: 1,
     title: 'Localização Revogada',
     appHint: 'vdocs',    introMessage:
-      'Eles apagaram a minha sala do painel central! O Protocolo Amanda precisa confirmar o setor onde estou alocada para mapear o duto de ventilação. Minha ficha (Ficha_Amanda.doc) ainda está no V-Docs, mas minha foto do crachá nem carrega mais.',
+      'Eles apagaram a minha sala do painel central! O Vance Protocol precisa confirmar o setor onde estou alocada para mapear o duto de ventilação. Minha ficha (Ficha_Amanda.doc) ainda está no V-Docs, mas minha foto do crachá nem carrega mais.',
     hints: [
       'O pessoal de TI costuma reclamar de falhas nos crachás digitais. Veja o canal #suporte-ti no V-Chat.',
       'Leia o comentário do técnico no #suporte-ti sobre o que acontece quando a foto da Ficha_Amanda.doc quebra.',
@@ -97,22 +97,22 @@ export const ACT1_LEVELS = [
     act: 1,
     title: 'Trava da Cela',
     appHint: 'vchat',    introMessage:
-      'O guarda acabou de sair do corredor e trancou o painel numérico externo da cela. Se o Protocolo Amanda tiver a combinação de 4 dígitos desse teclado, consegue incluir a porta da minha cela na sequência de destravamento. Veja se o turno da segurança deixou algo no V-Chat.',
+      'O guarda acabou de sair do corredor e trancou o painel numérico externo da cela. Se o Vance Protocol tiver a combinação de 4 dígitos desse teclado, consegue incluir a porta da minha cela na sequência de destravamento. Veja se o turno da segurança deixou algo no V-Chat.',
     hints: [
       'Os guardas trocam relatórios no V-Chat, no canal #seguranca-turnoB.',
       'Leia o comentário do guarda junto à foto escura do teclado numérico em #seguranca-turnoB.',
     ],
     successMessage:
-      '4719! O trinco deu um estalo seco lá fora — ainda está selado pelo núcleo central, mas agora o script já tem o endereço da porta! Porém o arquivo protocolo_amanda.sh travou pedindo uma chave composta de integridade.',
+      '4719! O trinco deu um estalo seco lá fora — ainda está selado pelo núcleo central, mas agora o script já tem o endereço da porta! Porém o arquivo vance_protocol.sh travou pedindo uma chave composta de integridade.',
   },
   {
     id: 8,
     act: 1,
     title: 'Chave Composta',
     appHint: 'explorador',    introMessage:
-      'O módulo protocolo_amanda.sh parou na verificação de integridade e está pedindo uma chave composta para validar o pacote de provas. Cheque o próprio script no Explorador e veja se há alguma convocação recente no V-Mail que traga os números pedidos.',
+      'O módulo vance_protocol.sh parou na verificação de integridade e está pedindo uma chave composta para validar o pacote de provas. Cheque o próprio script no Explorador e veja se há alguma convocação recente no V-Mail que traga os números pedidos.',
     hints: [
-      'Abra protocolo_amanda.sh no Explorador para saber exatamente quais dois números compõem a chave.',
+      'Abra vance_protocol.sh no Explorador para saber exatamente quais dois números compõem a chave.',
       'Depois leia o e-mail "Convocação" na Caixa de Entrada do V-Mail para encontrar o número do Setor e o da Cobaia Principal.',
     ],
     successMessage:
@@ -136,7 +136,7 @@ export const ACT1_LEVELS = [
     act: 1,
     title: 'Identidade S-07',
     appHint: 'vdocs',    introMessage:
-      'Último registro do Setor 04! O Protocolo Amanda não pode deixar a cobaia S-07 sem identidade no backup das provas. Eles registraram um documento chamado Obito_S07.doc no V-Docs sem nenhum nome civil visível — descubra quem realmente é S-07!',
+      'Último registro do Setor 04! O Vance Protocol não pode deixar a cobaia S-07 sem identidade no backup das provas. Eles registraram um documento chamado Obito_S07.doc no V-Docs sem nenhum nome civil visível — descubra quem realmente é S-07!',
     hints: [
       'Os desenvolvedores do sistema costumam deixar lembretes soltos nos logs. Dê uma olhada no dev_notes.log no V-Docs ou no Explorador.',
       'O dev_notes.log fala de algo esquecido no template do arquivo Obito_S07.doc.',
@@ -178,7 +178,7 @@ const LOG_FILES = {
 };
 
 // ============================================================================
-// REGISTRO DOS 5 APPS BASE + AVISO S-04 + LOGS + PROTOCOLO_AMANDA.SH
+// REGISTRO DOS 5 APPS BASE + AVISO S-04 + LOGS + VANCE_PROTOCOL.SH
 // ============================================================================
 export function registerBaseApps(engine) {
   const { wm, terminal, diagnostics } = engine;
@@ -274,12 +274,12 @@ export function registerBaseApps(engine) {
   });
 
   // --------------------------------------------------------------------------
-  // 0C. SCRIPT protocolo_amanda.sh (Fase 08 - Chave Composta Setor + Cobaia)
+  // 0C. SCRIPT vance_protocol.sh (Fase 08 - Chave Composta Setor + Cobaia)
   // --------------------------------------------------------------------------
   wm.registerApp('protocolo-script', () => {
     const win = wm.createWindow({
       id: 'protocolo-script',
-      title: 'protocolo_amanda.sh — Módulo de Verificação',
+      title: 'vance_protocol.sh — Módulo de Verificação',
       icon: '⚙',
       width: 540,
       height: 340,
@@ -287,7 +287,7 @@ export function registerBaseApps(engine) {
         <div class="app-main" style="padding:14px; gap:12px;">
           <div class="script-terminal-box">
             <div>#!/bin/vance-sh</div>
-            <div># PROTOCOLO AMANDA v1.4 — SCRIPT CLANDESTINO DE RESGATE</div>
+            <div># VANCE PROTOCOL v1.4 — SCRIPT CLANDESTINO DE RESGATE</div>
             <div># [1] BACKUP_PROVA: EM ANDAMENTO</div>
             <div># [2] FACTORY_RESET: AGUARDANDO INTEGRIDADE</div>
             <div># [3] UNLOCK_O2_DOORS: BLOQUEADO</div>
@@ -588,7 +588,7 @@ export function registerBaseApps(engine) {
           if (currentMail.id === 'mail-convocacao' && engine.currentLevel === 8) {
             terminal.reactOnce(
               'l8-mail',
-              'Convocação de transferência... Eles tiraram a cobaia daqui às pressas. Esses números devem servir no protocolo_amanda.sh.'
+              'Convocação de transferência... Eles tiraram a cobaia daqui às pressas. Esses números devem servir no vance_protocol.sh.'
             );
           }
         }
@@ -1524,12 +1524,12 @@ Recomendação: Reproduza o áudio completo no V-Chat e observe a faixa superior
   });
 
   // --------------------------------------------------------------------------
-  // 5. EXPLORADOR DE ARQUIVOS (Inclui protocolo_amanda.sh e todos os logs/docs)
+  // 5. EXPLORADOR DE ARQUIVOS (Inclui vance_protocol.sh e todos os logs/docs)
   // --------------------------------------------------------------------------
   wm.registerApp('explorador', () => {
     const files = [
       { name: 'boot_err.log', icon: '🗒', meta: 'Desktop · Log Boot', open: () => wm.launchApp('boot-err-log') },
-      { name: 'protocolo_amanda.sh', icon: '⚙', meta: 'Script · Resgate', open: () => wm.launchApp('protocolo-script') },
+      { name: 'vance_protocol.sh', icon: '⚙', meta: 'Script · Resgate', open: () => wm.launchApp('protocolo-script') },
       { name: 'Normas_TI.pdf', icon: '📘', meta: 'V-Docs · TI', open: () => wm.launchApp('vdocs', { docId: 'normas-ti', recreate: true }) },
       { name: 'Memorando_04.doc', icon: '📄', meta: 'V-Docs · Tarjado', open: () => wm.launchApp('vdocs', { docId: 'memorando-04', recreate: true }) },
       { name: 'sys_audit.log', icon: '🗒', meta: 'Log · Auditoria', open: () => wm.launchApp('vdocs', { docId: 'sys-audit-log', recreate: true }) },

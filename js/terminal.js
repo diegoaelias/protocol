@@ -1,7 +1,7 @@
 /**
- * PROTOCOLO AMANDA — Terminal Clandestino de Amanda (js/terminal.js)
+ * VANCE PROTOCOL — Terminal Clandestino de Amanda (js/terminal.js)
  * Janela flutuante fixa no canto inferior direito (380x440), borda verde-fósforo #22C55E,
- * Painel de Status dos 3 Estágios do Protocolo Amanda, histórico reativo aos arquivos abertos
+ * Painel de Status dos 3 Estágios do Vance Protocol, histórico reativo aos arquivos abertos
  * (sem nunca dar dicas técnicas de navegador) e input CHAVE >.
  */
 
@@ -28,7 +28,7 @@ export class AmandaTerminal {
     this.hintBtn = document.getElementById('amanda-hint-btn');
     this.minimizeBtn = document.getElementById('amanda-minimize-btn');
 
-    // Painel dos 3 estágios do Protocolo Amanda
+    // Painel dos 3 estágios do Vance Protocol
     this.stage1El = document.getElementById('proto-stage-1');
     this.stage2El = document.getElementById('proto-stage-2');
     this.stage3El = document.getElementById('proto-stage-3');
@@ -55,7 +55,7 @@ export class AmandaTerminal {
   }
 
   /**
-   * Atualiza o Painel de Status dos 3 estágios do Protocolo Amanda:
+   * Atualiza o Painel de Status dos 3 estágios do Vance Protocol:
    * [1] BACKUP DE ARQUIVOS (0% -> 100%)
    * [2] RESET DE FÁBRICA (BLOQUEADO -> EXECUTADO)
    * [3] OXIGÊNIO & PORTAS (CRÍTICO -> NORMALIZADO)
@@ -96,7 +96,7 @@ export class AmandaTerminal {
     const labels = {
       amanda: 'DRA. AMANDA SALLES',
       user: 'OPERADOR (VOCÊ)',
-      system: 'PROTOCOLO_AMANDA.SH',
+      system: 'VANCE_PROTOCOL.SH',
       hint: 'MEMÓRIA // AMANDA',
       error: 'SISTEMA DE CONTENÇÃO',
     };
