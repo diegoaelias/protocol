@@ -24,12 +24,15 @@ export class WindowManager {
     this.contextMenu = document.getElementById('context-menu');
     this.desktopEl = document.getElementById('vance-desktop');
 
+    this.trayPurge = document.getElementById('tray-purge');
     this.trayO2 = document.getElementById('tray-o2');
     this.trayDoors = document.getElementById('tray-doors');
     this.trayNetBtn = document.getElementById('tray-net-btn');
     this.trayAudioBtn = document.getElementById('tray-audio-btn');
     this.trayThemeBtn = document.getElementById('tray-theme-btn');
     this.trayClock = document.getElementById('tray-clock');
+    this.systemTrayEl = document.querySelector('.system-tray');
+    this.survivalManaged = false;
 
     this._bindShellEvents();
   }
@@ -268,7 +271,7 @@ export class WindowManager {
   }
 
   updateTelemetry({ o2, o2Tag, doors, psi, clock }) {
-    if (o2 !== undefined) {
+    if (o2 !== undefined && !this.survivalManaged) {
       this.telemetry.o2 = o2;
       const tag = o2Tag || (o2 >= 75 ? 'NORMAL' : o2 >= 40 ? 'ESTÁVEL' : 'BAIXO');
       this.telemetry.o2Tag = tag;
@@ -294,6 +297,96 @@ export class WindowManager {
       this.telemetry.clock = clock;
       if (this.trayClock) this.trayClock.textContent = clock;
     }
+  }
+
+  /**
+   * Atualiza o indicador diegético do Sistema Duplo de Sobrevivência na bandeja inferior
+   */
+  updateSurvivalTelemetry({ mode, secondsRemaining, o2PctStr }) {
+    this.survivalManaged = true;
+    const sec = Math.max(0, Math.floor(secondsRemaining || 0));
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+
+    if (mode === 'oxygen') {
+      if (this.trayPurge) {
+        this.trayPurge.classList.add('hidden');
+      }
+      if (this.trayO2) {
+        const pctNum = parseFloat(o2PctStr);
+        this.telemetry.o2 = pctNum;
+        this.trayO2.textContent = `O2: ${o2PctStr}% [${mm}:${ss}]`;
+        this.trayO2.classList.remove('net-on', 'amber-pulse', 'critical-pulse', 'danger');
+        if (pctNum < 10.0) {
+          this.trayO2.classList.add('danger', 'critical-pulse');
+        } else if (pctNum < 20.0) {
+          this.trayO2.classList.add('amber-pulse');
+        } else {
+          this.trayO2.classList.add('danger');
+        }
+      }
+    } else if (mode === 'purge') {
+      if (this.trayO2) {
+        this.telemetry.o2 = 21.0;
+        this.trayO2.textContent = 'O2: 21.0% [ESTÁVEL]';
+        this.trayO2.classList.remove('danger', 'amber-pulse', 'critical-pulse');
+        this.trayO2.classList.add('net-on');
+      }
+      if (this.trayPurge) {
+        this.trayPurge.classList.remove('hidden');
+        this.trayPurge.textContent = `PURGA TÉRMICA: ${mm}:${ss}`;
+        this.trayPurge.classList.toggle('purge-urgent', sec <= 60);
+      }
+    } else {
+      // Estabilizado / concluído
+      if (this.trayPurge) {
+        this.trayPurge.classList.add('hidden');
+      }
+      if (this.trayO2) {
+        this.telemetry.o2 = 21.0;
+        this.trayO2.textContent = 'O2: 21.0% [ESTÁVEL]';
+        this.trayO2.classList.remove('danger', 'amber-pulse', 'critical-pulse');
+        this.trayO2.classList.add('net-on');
+      }
+    }
+  }
+
+  /**
+   * Dispara flash visual na barra de telemetria ('danger' ou 'bonus') + toast opcional
+   */
+  flashTelemetry(kind = 'danger', toastText = null) {
+    const cls = kind === 'bonus' ? 'telemetry-flash-bonus' : 'telemetry-flash-danger';
+    const targets = [this.systemTrayEl, this.trayO2, this.trayPurge].filter(Boolean);
+    targets.forEach((el) => {
+      el.classList.remove('telemetry-flash-danger', 'telemetry-flash-bonus');
+      void el.offsetWidth;
+      el.classList.add(cls);
+    });
+    setTimeout(() => {
+      targets.forEach((el) => el.classList.remove(cls));
+    }, 950);
+
+    if (toastText) {
+      const existing = document.getElementById('telemetry-toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.id = 'telemetry-toast';
+      toast.className = `telemetry-toast ${kind}`;
+      toast.textContent = toastText;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => toast.remove(), 350);
+      }, 4200);
+    }
+  }
+
+  /**
+   * Bloqueia ou desbloqueia todas as janelas e ícones do VanceOS (Game Over)
+   */
+  lockAllWindows(locked = true) {
+    this.closeMenus();
+    this.desktopEl?.classList.toggle('os-locked', locked);
   }
 
   setNetwork(online) {

@@ -24,10 +24,20 @@ import {
   markRemotePrologueDone,
   validateKeyOnServer,
   resetRemoteProgress,
+  restoreRemoteActCheckpoint,
 } from './firebaseClient.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
+const SURVIVAL_SAVE_KEY = 'vance_survival_state';
 const DEFAULT_TITLE = 'VanceOS v4.2 — Terminal Corporativo [SETOR 04]';
+
+const OXYGEN_INITIAL_SEC = 3600; // 60 min (34.0% O2)
+const OXYGEN_MAX_POOL_SEC = 5400; // 90 min máximo
+const ACT_BONUS_SEC = 600; // +10 min por Ato concluído
+const PURGE_INITIAL_SEC = 600; // 10 min finais (Fases 42–50)
+const PENALTY_WRONG_OXYGEN = 90; // -90s chave incorreta no modo Oxigênio
+const PENALTY_WRONG_PURGE = 45; // -45s chave incorreta no modo Purga Térmica
+const PENALTY_TRAP = 150; // -150s armadilha plantada pelo Dr. Vance
 
 class ProtocoloAmandaEngine {
   constructor() {
@@ -58,6 +68,11 @@ class ProtocoloAmandaEngine {
     this.hintIndex = 0;
     this.saveData = this._loadSave();
     this.isReturningSession = this.saveData.prologueDone && this.saveData.visits > 0;
+
+    // Sistema Duplo de Sobrevivência com Timer Diegético
+    this.survival = this._loadSurvivalState();
+    this._survivalInterval = null;
+    this.isGameOver = false;
 
     // Instancia módulos do VanceOS
     this.wm = new WindowManager({
@@ -240,9 +255,33 @@ class ProtocoloAmandaEngine {
     }
     this.saveData.attempts = this.saveData.attempts || 0;
     const targetLevel = Math.max(1, this.saveData.currentLevel || 1);
+
+    // Persiste estado de sobrevivência ao fechar a aba (sem descontar tempo offline)
+    window.addEventListener('beforeunload', () => this._persistSurvivalState());
+    window.addEventListener('vance-trap-triggered', (e) => {
+      const reason = e?.detail?.reason || 'Arquivo sabotado pelo Dr. Julian Vance';
+      this.triggerVanceTrap(reason);
+    });
+
     if (this.saveData.act5Completed || targetLevel > this.maxImplementedLevel) {
+      this.survival.timerMode = 'completed';
+      this._persistSurvivalState();
+      this._syncSurvivalEffects();
       this._showGameFinaleState();
     } else {
+      // Sincroniza modo inicial caso o jogador retome em uma fase avançada sem estado prévio
+      if (targetLevel >= 42 && this.survival.timerMode === 'oxygen') {
+        this.survival.timerMode = 'purge';
+        this.survival.secondsRemaining = PURGE_INITIAL_SEC;
+        this.survival.actCheckpoint = {
+          act: 5,
+          level: 42,
+          secondsRemaining: PURGE_INITIAL_SEC,
+          timerMode: 'purge',
+        };
+        this._persistSurvivalState();
+      }
+      this._startSurvivalTimer();
       this.loadLevel(targetLevel);
     }
   }
@@ -391,6 +430,29 @@ class ProtocoloAmandaEngine {
 
     // Atualiza Painel de Status dos 3 Estágios do Vance Protocol + Telemetria
     this._syncProtocolAndTelemetry(levelNum);
+
+    // Estágio 2 — Purga Térmica (inicia na Fase 42 com 10:00)
+    if (levelNum === 42 && this.survival.timerMode !== 'purge' && this.survival.timerMode !== 'completed') {
+      this.survival.timerMode = 'purge';
+      this.survival.secondsRemaining = PURGE_INITIAL_SEC;
+      this.survival.actCheckpoint = {
+        act: 5,
+        level: 42,
+        secondsRemaining: PURGE_INITIAL_SEC,
+        timerMode: 'purge',
+      };
+      this._persistSurvivalState();
+      this._startSurvivalTimer();
+      this._syncSurvivalEffects();
+      audio.playAirLeakAlarm();
+      this.wm.flashTelemetry('danger', '⚠ PURGA TÉRMICA ATIVADA PELO DR. VANCE — 10:00 PARA SELAMENTO TOTAL');
+      this.terminal.addMessage(
+        '=== ALERTA CRÍTICO: PURGA TÉRMICA DO POÇO DE SAÍDA ATIVADA (10:00) ===\nO oxigênio foi estabilizado em 21.0%, mas o Dr. Julian Vance disparou o selamento térmico do Setor 04. Escape antes de 00:00!',
+        'error'
+      );
+    } else {
+      this._syncSurvivalEffects();
+    }
   }
 
   _syncProtocolAndTelemetry(levelNum) {
@@ -454,7 +516,7 @@ class ProtocoloAmandaEngine {
   }
 
   async handleKeySubmission(rawInput) {
-    if (this._validating) return;
+    if (this._validating || this.isGameOver) return;
 
     if (this.saveData.act5Completed && this.currentLevel > this.maxImplementedLevel) {
       this.terminal.addMessage(
@@ -502,19 +564,21 @@ class ProtocoloAmandaEngine {
       if (level.id === 10) {
         this.saveData.act1Completed = true;
         this.saveData.currentLevel = 11;
+        this._awardActOxygenBonus(2, 11);
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 20,
           factoryReset: 'BLOQUEADO',
           oxygenDoors: 'CRÍTICO',
         });
-        this.wm.updateTelemetry({ o2: 41, o2Tag: 'ESTÁVEL', doors: 'CELA ABERTA', psi: 62, clock: '03:33' });
+        this.wm.updateTelemetry({ doors: 'CELA ABERTA', psi: 62, clock: '03:33' });
         this.addLevelTimeout(() => {
           this.loadLevel(11);
         }, 1600);
       } else if (level.id === 20) {
         this.saveData.act2Completed = true;
         this.saveData.currentLevel = 21;
+        this._awardActOxygenBonus(3, 21);
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 100,
@@ -527,6 +591,7 @@ class ProtocoloAmandaEngine {
       } else if (level.id === 30) {
         this.saveData.act3Completed = true;
         this.saveData.currentLevel = 31;
+        this._awardActOxygenBonus(4, 31);
         audio.playHydraulicPiston();
         this.addLevelTimeout(() => {
           this.loadLevel(31);
@@ -534,6 +599,13 @@ class ProtocoloAmandaEngine {
       } else if (level.id === 40) {
         this.saveData.act4Completed = true;
         this.saveData.currentLevel = 41;
+        this.survival.actCheckpoint = {
+          act: 5,
+          level: 41,
+          secondsRemaining: this.survival.secondsRemaining,
+          timerMode: 'oxygen',
+        };
+        this._persistSurvivalState();
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
           backupPct: 100,
@@ -543,9 +615,22 @@ class ProtocoloAmandaEngine {
         this.addLevelTimeout(() => {
           this.loadLevel(41);
         }, 1500);
+      } else if (level.id === 41) {
+        // Estabilização do Oxigênio na Fase 41 (Misturador de Ar)
+        this.survival.timerMode = 'stabilized';
+        this._persistSurvivalState();
+        this._syncSurvivalEffects();
+        this.wm.flashTelemetry('bonus', '✓ OXIGÊNIO ESTABILIZADO: 21.0% [ESTÁVEL] — FILTROS NOMINAIS');
+        this.addLevelTimeout(() => {
+          this.loadLevel(42);
+        }, 1400);
       } else if (level.id === 50) {
         this.saveData.act5Completed = true;
         this.saveData.currentLevel = 51;
+        this._stopSurvivalTimer();
+        this.survival.timerMode = 'completed';
+        this._persistSurvivalState();
+        this._syncSurvivalEffects();
         this.addLevelTimeout(() => {
           this._triggerGameFinale();
         }, 900);
@@ -555,26 +640,35 @@ class ProtocoloAmandaEngine {
         }, 1150);
       }
     } else {
-      audio.playErrorBuzz();
       this.terminal.flash('error');
 
       const VANCE_RED_HERRINGS = ['ANISTIA', 'ABORTAR', 'SELAR', 'FECHAR', 'DESCONECTAR'];
       if (VANCE_RED_HERRINGS.includes(normalized)) {
         audio.playGlitchStatic(180);
         this.terminal.addMessage(
-          `ASSINATURA REJEITADA ("${rawInput.trim()}"). Alerta: chave incompatível com o protocolo de resgate.`,
+          `ASSINATURA REJEITADA ("${rawInput.trim()}"). SABOTAGEM DETECTADA: -${PENALTY_TRAP}s na reserva de sobrevivência!`,
           'error'
         );
         this.terminal.addMessage(
-          'NÃO! Essa chave é falsa — o sistema rejeitou a assinatura porque essa mensagem foi plantada pelo Dr. Julian Vance para te manipular! Não confie em alertas de "anistia", "abortar" ou "selar" o setor. Continue buscando a pista real!',
+          'NÃO! Essa chave é falsa — o sistema rejeitou a assinatura porque essa mensagem foi plantada pelo Dr. Julian Vance para sabotar o resgate! Não confie em alertas de "anistia", "abortar" ou "selar" o setor!',
           'amanda'
         );
-        this.diagnostics.log(`Armadilha psicológica detectada (chave plantada por Vance): ${normalized}`, 'warn');
+        this.diagnostics.log(`Armadilha psicológica detectada (chave plantada por Vance): ${normalized} (-${PENALTY_TRAP}s)`, 'warn');
+        this._applyTimePenalty(PENALTY_TRAP, 'trap');
       } else {
+        const penalty = this.survival.timerMode === 'purge' ? PENALTY_WRONG_PURGE : PENALTY_WRONG_OXYGEN;
+        const unitLabel = this.survival.timerMode === 'purge' ? 'da Purga Térmica' : 'de Oxigênio';
         this.terminal.addMessage(
-          `Chave "${rawInput.trim()}" rejeitada pelo servidor na Fase ${String(level.id).padStart(2, '0')}. Consulte os documentos, logs e chats do VanceOS ou aguarde [PISTA].`,
+          `Chave "${rawInput.trim()}" rejeitada na Fase ${String(level.id).padStart(2, '0')}. Penalidade de contenção: -${penalty}s ${unitLabel}.`,
           'error'
         );
+        this.terminal.addMessage(
+          this.survival.timerMode === 'purge'
+            ? 'Cuidado! Cada tentativa errada acelera a purga térmica — as comportas estão fechando mais rápido!'
+            : 'Ai! O sistema liberou gás das válvulas por causa do erro... o oxigênio caiu de repente! Confirme bem antes de tentar de novo!',
+          'amanda'
+        );
+        this._applyTimePenalty(penalty, 'wrong');
       }
     }
   }
@@ -618,10 +712,19 @@ class ProtocoloAmandaEngine {
     this.terminal.el?.classList.add('finale-centered');
     this.wm.getAllWindows().forEach((w) => this.wm.closeWindow(w.id));
 
-    const elapsedSec = Math.max(1, Math.floor((Date.now() - (this.saveData.startedAt || Date.now())) / 1000));
-    const mins = Math.floor(elapsedSec / 60);
+    const elapsedSec =
+      this.survival?.totalActiveSeconds > 0
+        ? this.survival.totalActiveSeconds
+        : Math.max(1, Math.floor((Date.now() - (this.saveData.startedAt || Date.now())) / 1000));
+    const hrs = Math.floor(elapsedSec / 3600);
+    const mins = Math.floor((elapsedSec % 3600) / 60);
     const secs = elapsedSec % 60;
-    const formattedTime = mins > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s` : `${secs}s`;
+    const formattedTime =
+      hrs > 0
+        ? `${hrs}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`
+        : mins > 0
+          ? `${mins}m ${String(secs).padStart(2, '0')}s`
+          : `${secs}s`;
     const attempts = this.saveData.attempts || 50;
 
     this.terminal.addMessage(
@@ -814,16 +917,342 @@ class ProtocoloAmandaEngine {
     });
   }
 
-  async resetProgress() {
-    if (!confirm('Deseja zerar o progresso salvo na nuvem e reiniciar o Vance Protocol desde o Prólogo?')) {
+  async resetProgress(skipConfirm = false) {
+    if (!skipConfirm && !confirm('Deseja zerar o progresso salvo na nuvem e reiniciar o Vance Protocol desde o Prólogo?')) {
       return;
     }
+    this._stopSurvivalTimer();
+    audio.stopSurvivalAudio();
     this.cleanup();
     try {
       await resetRemoteProgress();
     } catch {}
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SURVIVAL_SAVE_KEY);
     window.location.reload();
+  }
+
+  // ==========================================================================
+  // SISTEMA DUPLO DE SOBREVIVÊNCIA (OXIGÊNIO / PURGA TÉRMICA / GAME OVER)
+  // ==========================================================================
+
+  _loadSurvivalState() {
+    const fallback = {
+      secondsRemaining: OXYGEN_INITIAL_SEC,
+      timerMode: 'oxygen',
+      totalActiveSeconds: 0,
+      actCheckpoint: {
+        act: 1,
+        level: 1,
+        secondsRemaining: OXYGEN_INITIAL_SEC,
+        timerMode: 'oxygen',
+      },
+    };
+    try {
+      const raw = localStorage.getItem(SURVIVAL_SAVE_KEY);
+      if (!raw) return fallback;
+      const p = JSON.parse(raw);
+      const validMode = ['oxygen', 'purge', 'stabilized', 'completed'].includes(p.timerMode)
+        ? p.timerMode
+        : 'oxygen';
+      return {
+        secondsRemaining:
+          typeof p.secondsRemaining === 'number' && !Number.isNaN(p.secondsRemaining)
+            ? Math.max(0, Math.min(OXYGEN_MAX_POOL_SEC, Math.floor(p.secondsRemaining)))
+            : OXYGEN_INITIAL_SEC,
+        timerMode: validMode,
+        totalActiveSeconds: Math.max(0, Math.floor(Number(p.totalActiveSeconds) || 0)),
+        actCheckpoint:
+          p.actCheckpoint && typeof p.actCheckpoint.level === 'number'
+            ? {
+                act: Number(p.actCheckpoint.act) || 1,
+                level: Number(p.actCheckpoint.level) || 1,
+                secondsRemaining: Math.max(60, Math.floor(Number(p.actCheckpoint.secondsRemaining) || OXYGEN_INITIAL_SEC)),
+                timerMode: p.actCheckpoint.timerMode === 'purge' ? 'purge' : 'oxygen',
+              }
+            : fallback.actCheckpoint,
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  _persistSurvivalState() {
+    try {
+      localStorage.setItem(SURVIVAL_SAVE_KEY, JSON.stringify(this.survival));
+    } catch {
+      // ignore quota error
+    }
+  }
+
+  _startSurvivalTimer() {
+    this._stopSurvivalTimer();
+    this._syncSurvivalEffects();
+    if (this.survival.timerMode === 'completed') return;
+
+    this._survivalInterval = setInterval(() => {
+      if (this.isGameOver) return;
+      if (this.survival.timerMode !== 'oxygen' && this.survival.timerMode !== 'purge') return;
+
+      this.survival.totalActiveSeconds += 1;
+      this.survival.secondsRemaining = Math.max(0, this.survival.secondsRemaining - 1);
+      this._persistSurvivalState();
+      this._syncSurvivalEffects();
+
+      // Alertas sonoros progressivos da Purga Térmica
+      if (this.survival.timerMode === 'purge' && this.survival.secondsRemaining > 0) {
+        if (this.survival.secondsRemaining <= 60) {
+          audio.playThermalBeep(true);
+        } else if (this.survival.secondsRemaining <= 180 && this.survival.secondsRemaining % 4 === 0) {
+          audio.playThermalBeep(false);
+        }
+      }
+
+      if (this.survival.secondsRemaining <= 0) {
+        this._triggerGameOver();
+      }
+    }, 1000);
+  }
+
+  _stopSurvivalTimer() {
+    if (this._survivalInterval) {
+      clearInterval(this._survivalInterval);
+      this._survivalInterval = null;
+    }
+  }
+
+  _getOxygenPctString() {
+    const pct = Math.max(0, Math.min(45.0, (this.survival.secondsRemaining / 3600) * 34.0));
+    return pct.toFixed(1);
+  }
+
+  _syncSurvivalEffects() {
+    const mode = this.survival.timerMode;
+    const sec = this.survival.secondsRemaining;
+    const o2PctStr = this._getOxygenPctString();
+    const o2Num = parseFloat(o2PctStr);
+
+    this.wm.updateSurvivalTelemetry({
+      mode,
+      secondsRemaining: sec,
+      o2PctStr,
+    });
+
+    document.body.classList.remove('hypoxia-low', 'hypoxia-critical', 'purge-warn', 'purge-critical');
+
+    if (mode === 'oxygen') {
+      if (o2Num < 3.0) {
+        document.body.classList.add('hypoxia-critical');
+        audio.setHeartbeat('fast');
+        this.terminal.setHypoxiaLevel(3);
+      } else if (o2Num < 10.0) {
+        document.body.classList.add('hypoxia-low');
+        audio.setHeartbeat('slow');
+        this.terminal.setHypoxiaLevel(2);
+      } else if (o2Num < 20.0) {
+        audio.setHeartbeat('off');
+        this.terminal.setHypoxiaLevel(1);
+      } else {
+        audio.setHeartbeat('off');
+        this.terminal.setHypoxiaLevel(0);
+      }
+    } else if (mode === 'purge') {
+      audio.setHeartbeat('off');
+      this.terminal.setHypoxiaLevel(0);
+      if (sec <= 60) {
+        document.body.classList.add('purge-critical');
+      } else if (sec <= 180) {
+        document.body.classList.add('purge-warn');
+      }
+    } else {
+      audio.setHeartbeat('off');
+      this.terminal.setHypoxiaLevel(0);
+    }
+  }
+
+  _awardActOxygenBonus(nextAct, nextLevel) {
+    if (this.survival.timerMode === 'oxygen') {
+      this.survival.secondsRemaining = Math.min(
+        OXYGEN_MAX_POOL_SEC,
+        this.survival.secondsRemaining + ACT_BONUS_SEC
+      );
+    }
+    this.survival.actCheckpoint = {
+      act: nextAct,
+      level: nextLevel,
+      secondsRemaining: this.survival.secondsRemaining,
+      timerMode: this.survival.timerMode === 'purge' ? 'purge' : 'oxygen',
+    };
+    this._persistSurvivalState();
+    this._syncSurvivalEffects();
+    this.wm.flashTelemetry('bonus', '✓ FILTROS AUXILIARES ATIVADOS: +10:00 DE OXIGÊNIO (CHECKPOINT SALVO)');
+    this.terminal.addMessage(
+      `[SUPORTE DE VIDA] Filtros auxiliares de ar ativados (+10:00 O₂). Checkpoint salvo no início do Ato ${nextAct} (Fase ${String(nextLevel).padStart(2, '0')}).`,
+      'system'
+    );
+  }
+
+  _applyTimePenalty(seconds, kind = 'wrong') {
+    if (this.isGameOver) return;
+    if (this.survival.timerMode !== 'oxygen' && this.survival.timerMode !== 'purge') return;
+
+    this.survival.secondsRemaining = Math.max(0, this.survival.secondsRemaining - seconds);
+    this._persistSurvivalState();
+    this._syncSurvivalEffects();
+
+    audio.playAirLeakAlarm();
+    const toastMsg =
+      kind === 'trap'
+        ? `⚠ SABOTAGEM DO DR. VANCE: -${seconds}s NA RESERVA DE SOBREVIVÊNCIA!`
+        : this.survival.timerMode === 'purge'
+          ? `⚠ ERRO DE ACESSO: PURGA TÉRMICA ACELERADA (-${seconds}s)`
+          : `⚠ VAZAMENTO DE VÁLVULA: -${seconds}s DE OXIGÊNIO`;
+    this.wm.flashTelemetry('danger', toastMsg);
+
+    if (this.survival.secondsRemaining <= 0) {
+      this._triggerGameOver();
+    }
+  }
+
+  triggerVanceTrap(reason = 'Armadilha do Dr. Julian Vance acionada') {
+    if (this.isGameOver) return;
+    audio.playGlitchStatic(220);
+    this.terminal.addMessage(
+      `[SABOTAGEM DETECTADA] ${reason} — Penalidade de -${PENALTY_TRAP}s aplicada ao sistema de contenção!`,
+      'error'
+    );
+    this.terminal.addMessage(
+      'Era uma armadilha do Julian!! O sistema drenou a reserva de emergência assim que você acionou isso!',
+      'amanda'
+    );
+    this._applyTimePenalty(PENALTY_TRAP, 'trap');
+  }
+
+  _triggerGameOver() {
+    if (this.isGameOver) return;
+    this.isGameOver = true;
+    this._stopSurvivalTimer();
+    this.cleanup();
+
+    const mode = this.survival.timerMode === 'purge' ? 'purge' : 'oxygen';
+    this.wm.lockAllWindows(true);
+    this.terminal.disconnect();
+
+    if (mode === 'oxygen') {
+      audio.playFlatline();
+    } else {
+      audio.playHeavySeal();
+    }
+
+    const existing = document.getElementById('survival-gameover-overlay');
+    if (existing) existing.remove();
+
+    const isPurge = mode === 'purge';
+    const headline = isPurge
+      ? 'PURGA TÉRMICA CONCLUÍDA // CONTENÇÃO TOTAL DO SETOR 04'
+      : 'ÓBITO CONFIRMADO POR HIPÓXIA // DRA. AMANDA S. // SETOR 04 SELADO';
+
+    const reportText = isPurge
+      ? [
+          'RELATÓRIO AUTOMÁTICO // VANCE BIOTECH — SETOR SUBTERRÂNEO 04',
+          '----------------------------------------------------------------',
+          'STATUS DO POÇO DE SAÍDA : SELAMENTO TÉRMICO CONCLUÍDO (100%)',
+          'SINAL CLANDESTINO       : ENCERRADO (/dev/ttyS4 OFFLINE)',
+          'PROTOCOLO DE CONTENÇÃO  : EXECUTADO SOB ORDEM DE DR. J. VANCE',
+          'CONDIÇÃO DOS OCUPANTES  : SEM RESPOSTA',
+        ].join('\n')
+      : [
+          'RELATÓRIO BIOMÉTRICO // VANCE BIOTECH — SETOR SUBTERRÂNEO 04',
+          '----------------------------------------------------------------',
+          'NÍVEL DE OXIGÊNIO (O₂)  : 0.0% [ESGOTAMENTO TOTAL]',
+          'ATIVIDADE CARDÍACA      : 0 BPM [LINHA PLANA]',
+          'IDENTIFICAÇÃO           : DRA. AMANDA SALLES (CRACHÁ S-04)',
+          'STATUS DO SETOR         : SELADO PERMANENTEMENTE',
+        ].join('\n');
+
+    const cp = this.survival.actCheckpoint || {
+      act: 1,
+      level: 1,
+      secondsRemaining: OXYGEN_INITIAL_SEC,
+      timerMode: 'oxygen',
+    };
+
+    const overlay = document.createElement('div');
+    overlay.id = 'survival-gameover-overlay';
+    overlay.className = 'survival-gameover-overlay';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="gameover-card">
+        <div class="gameover-eyebrow">VANCE_OS // RELATÓRIO DE INCIDENTE FATAL</div>
+        <h2 class="gameover-title">${headline}</h2>
+        <div class="gameover-report">${reportText}</div>
+        <div class="gameover-actions">
+          <button id="btn-gameover-checkpoint" class="gameover-btn primary" type="button">
+            [ REINICIAR DO INÍCIO DO ATO ATUAL ]
+          </button>
+          <button id="btn-gameover-fullreset" class="gameover-btn danger" type="button">
+            [ REINICIAR PROTOCOLO COMPLETO ]
+          </button>
+        </div>
+        <div style="margin-top:10px; font-size:10.5px; color:#64748b;">
+          Checkpoint disponível: Ato ${cp.act} (Fase ${String(cp.level).padStart(2, '0')} · ${Math.floor(cp.secondsRemaining / 60)}m ${String(cp.secondsRemaining % 60).padStart(2, '0')}s)
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#btn-gameover-checkpoint')?.addEventListener('click', () => {
+      this._restoreActCheckpoint();
+    });
+
+    overlay.querySelector('#btn-gameover-fullreset')?.addEventListener('click', () => {
+      overlay.remove();
+      this.resetProgress(true);
+    });
+  }
+
+  async _restoreActCheckpoint() {
+    const cp = this.survival.actCheckpoint || {
+      act: 1,
+      level: 1,
+      secondsRemaining: OXYGEN_INITIAL_SEC,
+      timerMode: 'oxygen',
+    };
+
+    audio.stopSurvivalAudio();
+    document.getElementById('survival-gameover-overlay')?.remove();
+    document.body.classList.remove('hypoxia-low', 'hypoxia-critical', 'purge-warn', 'purge-critical');
+
+    this.isGameOver = false;
+    this.wm.lockAllWindows(false);
+    this.terminal.reconnect();
+
+    this.survival.timerMode = cp.timerMode === 'purge' ? 'purge' : 'oxygen';
+    this.survival.secondsRemaining = Math.max(
+      120,
+      Math.min(OXYGEN_MAX_POOL_SEC, cp.secondsRemaining || OXYGEN_INITIAL_SEC)
+    );
+    this._persistSurvivalState();
+
+    // Tenta sincronizar o recuo de fase no Firestore; caso as rules antigas bloqueiem, mantém a fase atual do servidor com o tempo restaurado
+    let targetLevel = cp.level;
+    if (targetLevel < this.currentLevel) {
+      try {
+        await restoreRemoteActCheckpoint(targetLevel);
+      } catch {
+        targetLevel = this.currentLevel;
+      }
+    }
+
+    audio.startAmbientDrone();
+    this._startSurvivalTimer();
+    this.terminal.addMessage(
+      `[CHECKPOINT RESTAURADO] Sessão retomada no Ato ${cp.act} (Fase ${String(targetLevel).padStart(2, '0')}). Reserva restaurada.`,
+      'system'
+    );
+    this.loadLevel(targetLevel);
   }
 
   async logout() {

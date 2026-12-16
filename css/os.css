@@ -1340,8 +1340,298 @@ button.tray-chip:hover {
   .diag-split {
     grid-template-columns: 1fr;
   }
-  .tray-chip:not(.danger):not(.net-on):not(.net-off) {
+  .tray-chip:not(.danger):not(.net-on):not(.net-off):not(.amber-pulse):not(.purge-chip) {
     display: none;
   }
 }
+
+/* ==========================================================================
+   SISTEMA DUPLO DE SOBREVIVÊNCIA — TELEMETRIA, HIPÓXIA, PURGA E GAME OVER
+   ========================================================================== */
+
+.tray-chip.amber-pulse {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.16);
+  animation: trayAmberPulse 1.4s ease-in-out infinite;
+}
+
+.tray-chip.critical-pulse {
+  color: #fecaca;
+  border-color: #ef4444;
+  background: rgba(220, 38, 38, 0.32);
+  animation: trayCriticalPulse 0.7s ease-in-out infinite;
+}
+
+.tray-chip.purge-chip {
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.85);
+  background: rgba(220, 38, 38, 0.25);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: trayCriticalPulse 1.1s ease-in-out infinite;
+}
+
+.tray-chip.purge-chip.purge-urgent {
+  background: rgba(220, 38, 38, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+  animation: trayCriticalPulse 0.45s ease-in-out infinite;
+}
+
+@keyframes trayAmberPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+  50% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+}
+
+@keyframes trayCriticalPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 4px rgba(239, 68, 68, 0.35); }
+  50% { opacity: 0.62; box-shadow: 0 0 14px rgba(239, 68, 68, 0.8); }
+}
+
+.telemetry-flash-danger {
+  animation: telemetryFlashDanger 0.9s ease-out !important;
+}
+
+.telemetry-flash-bonus {
+  animation: telemetryFlashBonus 0.95s ease-out !important;
+}
+
+@keyframes telemetryFlashDanger {
+  0% { background: rgba(239, 68, 68, 0.75); box-shadow: 0 0 20px rgba(239, 68, 68, 0.9); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+@keyframes telemetryFlashBonus {
+  0% { background: rgba(34, 197, 94, 0.7); box-shadow: 0 0 22px rgba(34, 197, 94, 0.95); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+.telemetry-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 54px;
+  z-index: 4600;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.telemetry-toast.bonus {
+  background: rgba(6, 36, 18, 0.94);
+  border: 1px solid #22c55e;
+  color: #4ade80;
+}
+
+.telemetry-toast.danger {
+  background: rgba(45, 8, 12, 0.95);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+
+.telemetry-toast.fade-out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Camada de deterioração sensorial (Hipóxia & Purga Térmica) */
+.survival-fx-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4300;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Hipóxia < 10.0% O2: visão de túnel + CRT mais perceptível */
+body.hypoxia-low .survival-fx-overlay {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 38%,
+    rgba(0, 0, 0, 0.58) 76%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+  animation: hypoxiaTunnelPulse 2.8s ease-in-out infinite;
+}
+
+body.hypoxia-low .crt-overlay {
+  opacity: 0.52;
+}
+
+/* Hipóxia < 3.0% O2: visão de túnel severa e pulsante */
+body.hypoxia-critical .survival-fx-overlay {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.08) 18%,
+    rgba(0, 0, 0, 0.78) 60%,
+    rgba(0, 0, 0, 0.98) 100%
+  );
+  animation: hypoxiaCriticalPulse 1.1s ease-in-out infinite;
+}
+
+body.hypoxia-critical .crt-overlay {
+  opacity: 0.72;
+}
+
+@keyframes hypoxiaTunnelPulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+
+@keyframes hypoxiaCriticalPulse {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+/* Purga Térmica < 03:00: borda avermelhada sutil pulsando */
+body.purge-warn .survival-fx-overlay {
+  opacity: 1;
+  box-shadow: inset 0 0 85px rgba(220, 38, 38, 0.42);
+  animation: purgeBorderPulse 1.8s ease-in-out infinite;
+}
+
+/* Purga Térmica < 01:00: borda intensa + micro-tremor nas janelas */
+body.purge-critical .survival-fx-overlay {
+  opacity: 1;
+  box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.72);
+  animation: purgeBorderPulse 0.65s ease-in-out infinite;
+}
+
+body.purge-critical .os-window {
+  animation: purgeWindowTremor 0.24s infinite;
+}
+
+@keyframes purgeBorderPulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes purgeWindowTremor {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(0.9px, -0.7px); }
+  50% { transform: translate(-0.9px, 0.6px); }
+  75% { transform: translate(0.6px, 0.8px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Bloqueio total do VanceOS no Game Over */
+.vance-desktop.os-locked #windows-layer,
+.vance-desktop.os-locked #desktop-icons,
+.vance-desktop.os-locked #taskbar,
+.vance-desktop.os-locked #diagnostics-drawer {
+  pointer-events: none !important;
+  filter: grayscale(0.75) brightness(0.45);
+}
+
+.amanda-terminal.disconnected {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.35);
+}
+
+.amanda-terminal.disconnected .amanda-pulse-dot {
+  background: #ef4444 !important;
+  animation: none !important;
+}
+
+/* Tela Fria de Relatório de Game Over */
+.survival-gameover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(4, 5, 7, 0.92);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: var(--font-mono);
+}
+
+.gameover-card {
+  width: min(620px, 100%);
+  background: #07090d;
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(220, 38, 38, 0.16);
+  border-radius: 6px;
+  padding: 28px 30px;
+  color: #e2e8f0;
+}
+
+.gameover-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #ef4444;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.gameover-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #fecaca;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid rgba(239, 68, 68, 0.25);
+  padding-bottom: 14px;
+}
+
+.gameover-report {
+  background: rgba(15, 19, 27, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 14px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #94a3b8;
+  margin-bottom: 20px;
+  white-space: pre-line;
+}
+
+.gameover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gameover-btn {
+  flex: 1 1 240px;
+  padding: 11px 14px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.gameover-btn.primary {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid #22c55e;
+  color: #4ade80;
+}
+
+.gameover-btn.primary:hover {
+  background: rgba(34, 197, 94, 0.28);
+}
+
+.gameover-btn.danger {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
+}
+
+.gameover-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.26);
+}
+
 

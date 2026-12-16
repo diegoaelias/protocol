@@ -77,6 +77,9 @@ class ProceduralAudioEngine {
     this.muted = false;
     this.droneNodes = null;
     this.activeStreams = new Set();
+    this._heartbeatTimer = null;
+    this._heartbeatMode = 'off';
+    this._flatlineNodes = null;
   }
 
   init() {
@@ -405,6 +408,230 @@ class ProceduralAudioEngine {
 
   playNotificationPing() {
     this.playSineWave(980, 90, 0.08);
+  }
+
+  /**
+   * Alarme de vazamento de ar / penalidade de tempo
+   */
+  playAirLeakAlarm() {
+    const ctx = this.init();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+
+    // 1. Chiado curto de despressurização / vazamento
+    const dur = 0.55;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.6));
+    }
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = buffer;
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(2800, now);
+    hp.frequency.exponentialRampToValueAtTime(900, now + dur);
+    hp.Q.value = 1.6;
+
+    const hissGain = ctx.createGain();
+    hissGain.gain.setValueAtTime(0.24, now);
+    hissGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    hiss.connect(hp);
+    hp.connect(hissGain);
+    hissGain.connect(this.masterGain);
+    hiss.start(now);
+
+    // 2. Bipe duplo de alerta industrial
+    [0, 0.16].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(420, now + offset);
+      osc.frequency.linearRampToValueAtTime(290, now + offset + 0.11);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + offset);
+      g.gain.linearRampToValueAtTime(0.14, now + offset + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.13);
+    });
+  }
+
+  /**
+   * Pulso único de batimento cardíaco (lub-dub grave)
+   */
+  _playSingleHeartbeat(intensity = 0.22) {
+    const ctx = this.init();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+
+    const beat = (delay, freq, gainPeak) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(28, now + delay + 0.16);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + delay);
+      g.gain.linearRampToValueAtTime(gainPeak, now + delay + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.18);
+
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.2);
+    };
+
+    beat(0, 62, intensity);
+    beat(0.22, 48, intensity * 0.72);
+  }
+
+  /**
+   * Controla o batimento cardíaco contínuo da hipóxia ('off' | 'slow' | 'fast')
+   */
+  setHeartbeat(mode = 'off') {
+    if (this._heartbeatMode === mode) return;
+    this._heartbeatMode = mode;
+    if (this._heartbeatTimer) {
+      clearInterval(this._heartbeatTimer);
+      this._heartbeatTimer = null;
+    }
+    if (mode === 'off') return;
+
+    const intervalMs = mode === 'fast' ? 620 : 1250;
+    const intensity = mode === 'fast' ? 0.32 : 0.2;
+    this._playSingleHeartbeat(intensity);
+    this._heartbeatTimer = setInterval(() => {
+      this._playSingleHeartbeat(intensity);
+    }, intervalMs);
+  }
+
+  /**
+   * Bipe de alerta industrial para Purga Térmica (< 3 min / < 1 min)
+   */
+  playThermalBeep(urgent = false) {
+    const ctx = this.init();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    osc.type = urgent ? 'square' : 'triangle';
+    osc.frequency.setValueAtTime(urgent ? 940 : 620, now);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(urgent ? 0.11 : 0.08, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + (urgent ? 0.14 : 0.2));
+
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + (urgent ? 0.16 : 0.22));
+  }
+
+  /**
+   * Linha plana contínua (Game Over por Hipóxia)
+   */
+  playFlatline() {
+    const ctx = this.init();
+    if (!ctx) return;
+    this.stopFlatline();
+    this.setHeartbeat('off');
+    this.stopAmbientDrone();
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 960;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.35);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+
+    this._flatlineNodes = { osc, gain };
+  }
+
+  stopFlatline() {
+    if (!this._flatlineNodes || !this.ctx) return;
+    const { osc, gain } = this._flatlineNodes;
+    const now = this.ctx.currentTime;
+    try {
+      gain.gain.setTargetAtTime(0.0001, now, 0.08);
+      osc.stop(now + 0.25);
+    } catch {}
+    this._flatlineNodes = null;
+  }
+
+  /**
+   * Som pesado de comporta blindada selando (Game Over por Purga Térmica)
+   */
+  playHeavySeal() {
+    const ctx = this.init();
+    if (!ctx || this.muted) return;
+    this.setHeartbeat('off');
+    this.stopAmbientDrone();
+    const now = ctx.currentTime;
+
+    // 1. Estrondo metálico grave
+    const thud = ctx.createOscillator();
+    thud.type = 'sawtooth';
+    thud.frequency.setValueAtTime(110, now);
+    thud.frequency.exponentialRampToValueAtTime(24, now + 0.9);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 180;
+
+    const thudGain = ctx.createGain();
+    thudGain.gain.setValueAtTime(0.5, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+    thud.connect(lp);
+    lp.connect(thudGain);
+    thudGain.connect(this.masterGain);
+    thud.start(now);
+    thud.stop(now + 1.15);
+
+    // 2. Travamento pneumático longo
+    const dur = 1.4;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.45));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1200, now + 0.15);
+    bp.frequency.exponentialRampToValueAtTime(240, now + dur);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.28, now + 0.2);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    noise.connect(bp);
+    bp.connect(nGain);
+    nGain.connect(this.masterGain);
+    noise.start(now + 0.1);
+  }
+
+  stopSurvivalAudio() {
+    this.setHeartbeat('off');
+    this.stopFlatline();
   }
 
   /**

@@ -42,6 +42,11 @@ service cloud.firestore {
           && request.resource.data.solvedLevels.size() == 0
           && request.resource.data.act5Completed == false
         )
+        || (
+          request.resource.data.currentLevel < resource.data.currentLevel
+          && request.resource.data.currentLevel in [1, 11, 21, 31, 41, 42]
+          && request.resource.data.act5Completed == false
+        )
       );
 
       allow delete: if false;

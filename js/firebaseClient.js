@@ -237,6 +237,21 @@ export async function validateKeyOnServer(level, rawKey) {
 }
 
 /**
+ * Restaura o progresso remoto para o início de um Ato (checkpoint de Game Over).
+ */
+export async function restoreRemoteActCheckpoint(targetLevel) {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const now = Date.now();
+  await updateDoc(ref, {
+    currentLevel: Number(targetLevel),
+    act5Completed: false,
+    lastVisitAt: now,
+  });
+  return { ok: true, currentLevel: Number(targetLevel) };
+}
+
+/**
  * Reinicia a jornada do operador de volta para a Fase 1 (permitido pela Rule Case 3).
  */
 export async function resetRemoteProgress() {

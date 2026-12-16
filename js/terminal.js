@@ -34,6 +34,8 @@ export class AmandaTerminal {
     this.stage3El = document.getElementById('proto-stage-3');
 
     this.shownReactions = new Set();
+    this.hypoxiaLevel = 0; // 0: normal, 1: <20%, 2: <10%, 3: <3%
+    this.disconnected = false;
     this._bindEvents();
   }
 
@@ -106,6 +108,77 @@ export class AmandaTerminal {
   }
 
   /**
+   * Define o nível de deterioração de fala por hipóxia (0 a 3)
+   */
+  setHypoxiaLevel(level = 0) {
+    this.hypoxiaLevel = Math.max(0, Math.min(3, Number(level) || 0));
+  }
+
+  /**
+   * Aplica pausas respiratórias, pequenos erros de digitação (<20%) ou frases curtas ofegantes (<3%)
+   */
+  _applyHypoxiaSpeech(text) {
+    if (!text || this.hypoxiaLevel <= 0) return text;
+
+    if (this.hypoxiaLevel >= 3) {
+      // < 3.0% O2: frases curtas e ofegantes
+      const words = text.trim().split(/\s+/).slice(0, 9);
+      const gasped = words.map((w, i) => (i > 0 && i % 3 === 0 ? `... ${w}` : w)).join(' ');
+      return `${gasped}... sem ar... rápido...`;
+    }
+
+    // < 20.0% / < 10.0% O2: pausas respiratórias "..." e pequenos erros de digitação ocasionais
+    let out = text.replace(/,\s+/g, '... ').replace(/\.\s+/g, '... ');
+    const words = out.split(' ');
+    let typos = 0;
+    const maxTypos = this.hypoxiaLevel >= 2 ? 2 : 1;
+
+    const mutated = words.map((w, idx) => {
+      if (typos >= maxTypos || w.length < 5 || /[^a-zA-ZÀ-ÿ]/.test(w)) return w;
+      if ((idx + w.length) % 7 === 0) {
+        typos++;
+        const pos = Math.floor(w.length / 2);
+        return w.slice(0, pos - 1) + w[pos] + w[pos - 1] + w.slice(pos + 1);
+      }
+      return w;
+    });
+
+    return mutated.join(' ');
+  }
+
+  /**
+   * Desconecta o Terminal de Amanda no Game Over
+   */
+  disconnect() {
+    this.disconnected = true;
+    this.el?.classList.add('disconnected');
+    this.el?.classList.remove('minimized');
+    if (this.inputEl) {
+      this.inputEl.disabled = true;
+      this.inputEl.value = '';
+      this.inputEl.placeholder = '[CONEXÃO ENCERRADA — SEM RESPOSTA]';
+    }
+    const submitBtn = this.formEl?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    if (this.hintBtn) this.hintBtn.disabled = true;
+    this.addMessage('[CONEXÃO ENCERRADA — SEM RESPOSTA]', 'error', 'PORTA SERIAL /dev/ttyS4');
+  }
+
+  /**
+   * Reconecta o Terminal de Amanda ao restaurar checkpoint de Ato
+   */
+  reconnect() {
+    this.disconnected = false;
+    this.el?.classList.remove('disconnected');
+    if (this.inputEl) {
+      this.inputEl.disabled = false;
+      this.inputEl.placeholder = 'Insira a chave...';
+    }
+    const submitBtn = this.formEl?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = false;
+  }
+
+  /**
    * Adiciona mensagem ao histórico do terminal
    * type: 'amanda' | 'user' | 'system' | 'hint' | 'error'
    */
@@ -120,13 +193,15 @@ export class AmandaTerminal {
       error: 'SISTEMA DE CONTENÇÃO',
     };
 
+    const renderedText = type === 'amanda' ? this._applyHypoxiaSpeech(text) : text;
+
     const msg = document.createElement('div');
     msg.className = `amanda-msg ${type}`;
     msg.innerHTML = `
       <div class="amanda-msg-sender">${senderLabel || labels[type] || 'AMANDA'}</div>
       <div class="amanda-msg-body"></div>
     `;
-    msg.querySelector('.amanda-msg-body').textContent = text;
+    msg.querySelector('.amanda-msg-body').textContent = renderedText;
     this.messagesEl.appendChild(msg);
     this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
 
@@ -189,6 +264,7 @@ export class AmandaTerminal {
 
     this.formEl?.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (this.disconnected) return;
       const raw = this.inputEl.value;
       if (!raw.trim() && !hasZeroWidth(raw)) return;
 

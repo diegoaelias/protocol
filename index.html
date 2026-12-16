@@ -17,6 +17,7 @@
 <body class="crt-enabled">
   <!-- Subtle CRT Scanlines & Vignette Overlay -->
   <div class="crt-overlay" aria-hidden="true"></div>
+  <div id="survival-fx-overlay" class="survival-fx-overlay" aria-hidden="true"></div>
   <div id="glitch-overlay" class="glitch-overlay hidden" aria-hidden="true"></div>
 
   <!-- =========================================================
@@ -356,7 +357,8 @@
 
         <!-- Telemetria da Bandeja -->
         <div class="system-tray">
-          <span id="tray-o2" class="tray-chip danger" title="Nível de Oxigênio no Setor 04">O2: 34% [BAIXO]</span>
+          <span id="tray-purge" class="tray-chip purge-chip hidden" title="Contagem regressiva de Purga Térmica do Setor 04">PURGA TÉRMICA: 10:00</span>
+          <span id="tray-o2" class="tray-chip danger" title="Nível de Oxigênio no Setor 04">O2: 34.0% [60:00]</span>
           <span id="tray-doors" class="tray-chip danger" title="Estado das Portas Blindadas do Setor 04">PORTAS: SELADAS</span>
           <button id="tray-net-btn" class="tray-chip net-on" type="button" title="Alternar Rede Interna do Setor 04">
             REDE: ATIVA
