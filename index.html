@@ -16,28 +16,61 @@
   <div id="glitch-overlay" class="glitch-overlay hidden" aria-hidden="true"></div>
 
   <!-- =========================================================
-       PORTÃO DE AUTENTICAÇÃO GOOGLE (FIREBASE AUTH — NÍVEL 2)
+       PORTÃO DE AUTENTICAÇÃO GOOGLE (TELA INICIAL IMERSIVA)
        ========================================================= -->
-  <section id="auth-gate" class="auth-gate" aria-label="Autenticação de Operador">
+  <section id="auth-gate" class="auth-gate" aria-label="Protocolo Amanda — Tela Inicial">
+    <!-- Fundo animado em blur (luzes subterrâneas + radar + logs borrados) -->
+    <div class="auth-bg-layer" aria-hidden="true">
+      <div class="auth-orb orb-green"></div>
+      <div class="auth-orb orb-red"></div>
+      <div class="auth-orb orb-cyan"></div>
+      <div class="auth-radar-ring"></div>
+      <div class="auth-blur-logs">
+        <span>[03:12:01] VANCE_OS // SETOR 04 SELADO — OCUPAÇÃO REPORTADA: 0</span>
+        <span>[03:14:42] SENSOR_O2 :: ALERTA CRÍTICO 34% — VÁLVULAS BLOQUEADAS</span>
+        <span>[03:18:09] INTERCEPTAÇÃO :: /dev/ttyS4 :: "ALGUÉM ESTÁ LENDO ISSO?"</span>
+        <span>[03:22:15] CAM_04 :: SINAL INTERROMPIDO // SUPERVISOR: J. VANCE</span>
+        <span>[03:27:51] PROJETO SINAPSE :: ACESSO RESTRITO :: BACKUP PENDENTE</span>
+        <span>[03:33:00] RELÓGIO TRAVADO :: PORTA SERIAL ABERTA :: AGUARDANDO OPERADOR</span>
+        <span>[03:12:01] VANCE_OS // SETOR 04 SELADO — OCUPAÇÃO REPORTADA: 0</span>
+        <span>[03:14:42] SENSOR_O2 :: ALERTA CRÍTICO 34% — VÁLVULAS BLOQUEADAS</span>
+        <span>[03:18:09] INTERCEPTAÇÃO :: /dev/ttyS4 :: "ALGUÉM ESTÁ LENDO ISSO?"</span>
+      </div>
+    </div>
+
     <div class="auth-gate-card">
-      <div class="corp-header" style="margin-bottom:16px;">
-        <div class="corp-logo-mark">❖</div>
-        <div>
-          <h1 class="corp-title">VANCE BIOTECH // SETOR 04</h1>
-          <p class="corp-subtitle">Autenticação Segura de Operador — Protocolo Amanda</p>
-        </div>
+      <div class="auth-signal-pill">
+        <span class="auth-pulse-dot"></span>
+        <span>SINAL DE EMERGÊNCIA INTERCEPTADO · SETOR 04 · O₂ 34%</span>
       </div>
 
-      <p class="auth-gate-desc">
-        Entre com sua conta <strong>Google</strong> para sincronizar seu progresso na nuvem e habilitar a validação segura no servidor (50 fases).
+      <h1 class="auth-hero-title">PROTOCOLO AMANDA</h1>
+      <p class="auth-hero-tagline">
+        O sistema oficial da Vance BioTech afirma que o subsolo está vazio.<br />
+        <strong>Mas há alguém presa lá embaixo — e você é a única conexão ativa.</strong>
       </p>
+
+      <blockquote class="auth-amanda-quote">
+        <span class="quote-tag">TRANSMISSÃO CLANDESTINA // DRA. AMANDA SALLES</span>
+        "Por favor, não feche esta janela. Eles selaram as comportas e cortaram o oxigênio. Preciso que você entre no sistema, investigue o que esconderam e me ajude a sair viva daqui."
+      </blockquote>
+
+      <div class="auth-meta-pills">
+        <span>50 Fases Investigativas</span>
+        <span>E-mails · Chats · Áudio · Código</span>
+        <span>Progresso na Nuvem</span>
+      </div>
 
       <button id="btn-google-login" class="btn-google-login" type="button">
         <span class="google-g-badge">G</span>
-        <span>ENTRAR COM GOOGLE</span>
+        <span>ENTRAR COM GOOGLE E SALVAR AMANDA</span>
       </button>
 
       <div id="auth-gate-status" class="auth-gate-status"></div>
+
+      <div class="auth-footer-tip">
+        🎧 Recomendado: jogue com som ativado. Nem tudo está visível na superfície.
+      </div>
     </div>
   </section>
 

@@ -2174,34 +2174,224 @@ body.daylight-finale .desktop-icons {
 
 
 /* ============================================================================
-   PORTÃO DE AUTENTICAÇÃO GOOGLE (FIREBASE AUTH)
+   PORTÃO DE AUTENTICAÇÃO GOOGLE — TELA INICIAL IMERSIVA COM FUNDO EM BLUR
    ============================================================================ */
 .auth-gate {
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: radial-gradient(ellipse at center, #0d1411 0%, #050505 70%);
+  background: #040605;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overflow: hidden;
+}
+
+.auth-bg-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Orbes luminosos subterrâneos em blur flutuando */
+.auth-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.auth-orb.orb-green {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.55) 0%, transparent 70%);
+  top: -120px;
+  left: -90px;
+  animation: authDriftA 16s ease-in-out infinite alternate;
+}
+
+.auth-orb.orb-red {
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.42) 0%, transparent 70%);
+  bottom: -140px;
+  right: -80px;
+  animation: authDriftB 13s ease-in-out infinite alternate;
+}
+
+.auth-orb.orb-cyan {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.32) 0%, transparent 70%);
+  top: 40%;
+  left: 55%;
+  animation: authDriftC 19s ease-in-out infinite alternate;
+}
+
+@keyframes authDriftA {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(140px, 90px) scale(1.18); }
+}
+
+@keyframes authDriftB {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.34; }
+  100% { transform: translate(-130px, -85px) scale(1.22); opacity: 0.52; }
+}
+
+@keyframes authDriftC {
+  0% { transform: translate(-40px, 30px) scale(0.95); }
+  100% { transform: translate(-120px, -70px) scale(1.15); }
+}
+
+/* Anel de radar desfocado pulsando no centro */
+.auth-radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 680px;
+  height: 680px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(34, 197, 94, 0.16);
+  box-shadow: inset 0 0 80px rgba(34, 197, 94, 0.06);
+  filter: blur(3px);
+  animation: radarBreathe 8s ease-in-out infinite;
+}
+
+@keyframes radarBreathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.45; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.85; }
+}
+
+/* Logs de telemetria borrados rolando continuamente ao fundo */
+.auth-blur-logs {
+  position: absolute;
+  inset: -40px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 20px 6%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: rgba(134, 239, 172, 0.14);
+  filter: blur(4px);
+  animation: scrollBlurLogs 24s linear infinite;
+}
+
+@keyframes scrollBlurLogs {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-18%); }
 }
 
 .auth-gate-card {
+  position: relative;
+  z-index: 5;
   width: 100%;
-  max-width: 480px;
-  background: #090d0b;
-  border: 1px solid #24362a;
-  padding: 28px 24px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(34, 197, 94, 0.04);
+  max-width: 560px;
+  background: rgba(8, 12, 10, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(34, 197, 94, 0.34);
+  border-radius: 12px;
+  padding: 32px 28px 24px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.88),
+    0 0 40px rgba(34, 197, 94, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   font-family: var(--font-mono);
+  text-align: center;
 }
 
-.auth-gate-desc {
+.auth-signal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+
+.auth-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  animation: authPulseDot 1.3s ease-in-out infinite;
+}
+
+@keyframes authPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.auth-hero-title {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #ecfdf5;
+  text-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+}
+
+.auth-hero-tagline {
   margin: 0 0 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a7b8ae;
+}
+
+.auth-hero-tagline strong {
+  color: #e2f5e9;
+}
+
+.auth-amanda-quote {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  text-align: left;
+  background: rgba(245, 158, 11, 0.07);
+  border-left: 3px solid #f59e0b;
+  border-radius: 0 6px 6px 0;
   font-size: 12.5px;
-  color: #9fb2a5;
-  line-height: 1.65;
+  line-height: 1.6;
+  color: #fde68a;
+}
+
+.quote-tag {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #f59e0b;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.auth-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.auth-meta-pills span {
+  font-size: 10.5px;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .btn-google-login {
@@ -2210,31 +2400,34 @@ body.daylight-finale .desktop-icons {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 13px 18px;
-  background: #0f1f15;
-  border: 1px solid #22c55e;
-  color: #e6f7ec;
+  padding: 15px 20px;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 8px 28px rgba(34, 197, 94, 0.32);
+  transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
 }
 
 .btn-google-login:hover:not(:disabled) {
-  background: rgba(34, 197, 94, 0.18);
-  box-shadow: 0 0 22px rgba(34, 197, 94, 0.28);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 34px rgba(34, 197, 94, 0.48);
 }
 
 .btn-google-login:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .google-g-badge {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #ffffff;
   color: #111827;
@@ -2243,12 +2436,21 @@ body.daylight-finale .desktop-icons {
   justify-content: center;
   font-weight: 800;
   font-size: 13px;
+  flex-shrink: 0;
 }
 
 .auth-gate-status {
-  margin-top: 14px;
-  min-height: 20px;
+  margin-top: 12px;
+  min-height: 18px;
   font-size: 11.5px;
   line-height: 1.5;
   color: #94a3b8;
+}
+
+.auth-footer-tip {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: #7c8f83;
 }
