@@ -31,10 +31,12 @@ const SAVE_KEY = 'protocolo_amanda_save';
 const SURVIVAL_SAVE_KEY = 'vance_survival_state';
 const DEFAULT_TITLE = 'VanceOS v4.2 — Terminal Corporativo [SETOR 04]';
 
-const OXYGEN_INITIAL_SEC = 3600; // 60 min (34.0% O2)
-const OXYGEN_MAX_POOL_SEC = 5400; // 90 min máximo
+const OXYGEN_INITIAL_SEC = 5400; // 90 min (34.0% O2)
+const OXYGEN_MAX_POOL_SEC = 7200; // 120 min máximo
 const ACT_BONUS_SEC = 600; // +10 min por Ato concluído
+const LEVEL_BONUS_SEC = 120; // +2 min a cada fase concluída
 const PURGE_INITIAL_SEC = 600; // 10 min finais (Fases 42–50)
+const PURGE_MAX_SEC = 900; // teto de 15 min na Purga Térmica com bônus por fase
 const PENALTY_WRONG_OXYGEN = 90; // -90s chave incorreta no modo Oxigênio
 const PENALTY_WRONG_PURGE = 45; // -45s chave incorreta no modo Purga Térmica
 const PENALTY_TRAP = 150; // -150s armadilha plantada pelo Dr. Vance
@@ -599,6 +601,7 @@ class ProtocoloAmandaEngine {
       } else if (level.id === 40) {
         this.saveData.act4Completed = true;
         this.saveData.currentLevel = 41;
+        this._awardLevelTimeBonus(level.id);
         this.survival.actCheckpoint = {
           act: 5,
           level: 41,
@@ -635,6 +638,7 @@ class ProtocoloAmandaEngine {
           this._triggerGameFinale();
         }, 900);
       } else {
+        this._awardLevelTimeBonus(level.id);
         this.addLevelTimeout(() => {
           this.loadLevel(level.id + 1);
         }, 1150);
@@ -938,6 +942,7 @@ class ProtocoloAmandaEngine {
 
   _loadSurvivalState() {
     const fallback = {
+      v: 2,
       secondsRemaining: OXYGEN_INITIAL_SEC,
       timerMode: 'oxygen',
       totalActiveSeconds: 0,
@@ -955,11 +960,19 @@ class ProtocoloAmandaEngine {
       const validMode = ['oxygen', 'purge', 'stabilized', 'completed'].includes(p.timerMode)
         ? p.timerMode
         : 'oxygen';
+      let sec =
+        typeof p.secondsRemaining === 'number' && !Number.isNaN(p.secondsRemaining)
+          ? Math.max(0, Math.min(OXYGEN_MAX_POOL_SEC, Math.floor(p.secondsRemaining)))
+          : OXYGEN_INITIAL_SEC;
+
+      // Migração v1 (60 min) -> v2 (90 min): soma +30 min para sessões existentes no modo Oxigênio
+      if ((Number(p.v) || 1) < 2 && validMode === 'oxygen') {
+        sec = Math.min(OXYGEN_MAX_POOL_SEC, sec + 1800);
+      }
+
       return {
-        secondsRemaining:
-          typeof p.secondsRemaining === 'number' && !Number.isNaN(p.secondsRemaining)
-            ? Math.max(0, Math.min(OXYGEN_MAX_POOL_SEC, Math.floor(p.secondsRemaining)))
-            : OXYGEN_INITIAL_SEC,
+        v: 2,
+        secondsRemaining: sec,
         timerMode: validMode,
         totalActiveSeconds: Math.max(0, Math.floor(Number(p.totalActiveSeconds) || 0)),
         actCheckpoint:
@@ -967,7 +980,14 @@ class ProtocoloAmandaEngine {
             ? {
                 act: Number(p.actCheckpoint.act) || 1,
                 level: Number(p.actCheckpoint.level) || 1,
-                secondsRemaining: Math.max(60, Math.floor(Number(p.actCheckpoint.secondsRemaining) || OXYGEN_INITIAL_SEC)),
+                secondsRemaining: Math.max(
+                  60,
+                  Math.min(
+                    OXYGEN_MAX_POOL_SEC,
+                    Math.floor(Number(p.actCheckpoint.secondsRemaining) || OXYGEN_INITIAL_SEC) +
+                      ((Number(p.v) || 1) < 2 && p.actCheckpoint.timerMode !== 'purge' ? 1800 : 0)
+                  )
+                ),
                 timerMode: p.actCheckpoint.timerMode === 'purge' ? 'purge' : 'oxygen',
               }
             : fallback.actCheckpoint,
@@ -1022,7 +1042,7 @@ class ProtocoloAmandaEngine {
   }
 
   _getOxygenPctString() {
-    const pct = Math.max(0, Math.min(45.0, (this.survival.secondsRemaining / 3600) * 34.0));
+    const pct = Math.max(0, Math.min(45.0, (this.survival.secondsRemaining / OXYGEN_INITIAL_SEC) * 34.0));
     return pct.toFixed(1);
   }
 
@@ -1067,6 +1087,26 @@ class ProtocoloAmandaEngine {
     } else {
       audio.setHeartbeat('off');
       this.terminal.setHypoxiaLevel(0);
+    }
+  }
+
+  _awardLevelTimeBonus(levelId) {
+    if (this.survival.timerMode === 'oxygen') {
+      this.survival.secondsRemaining = Math.min(
+        OXYGEN_MAX_POOL_SEC,
+        this.survival.secondsRemaining + LEVEL_BONUS_SEC
+      );
+      this._persistSurvivalState();
+      this._syncSurvivalEffects();
+      this.wm.flashTelemetry('bonus', `✓ FASE ${String(levelId).padStart(2, '0')} CONCLUÍDA: +02:00 DE OXIGÊNIO`);
+    } else if (this.survival.timerMode === 'purge') {
+      this.survival.secondsRemaining = Math.min(
+        PURGE_MAX_SEC,
+        this.survival.secondsRemaining + LEVEL_BONUS_SEC
+      );
+      this._persistSurvivalState();
+      this._syncSurvivalEffects();
+      this.wm.flashTelemetry('bonus', `✓ COMPORTA LIBERADA: +02:00 NA PURGA TÉRMICA`);
     }
   }
 

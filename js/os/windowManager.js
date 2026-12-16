@@ -339,7 +339,7 @@ export class WindowManager {
         if (this.survivalHudClock) this.survivalHudClock.textContent = `${mm}:${ss}`;
         if (this.survivalHudMetric) this.survivalHudMetric.textContent = `${o2PctStr}% O₂`;
         if (this.survivalHudBarFill) {
-          const barPct = Math.max(0, Math.min(100, (sec / 3600) * 100));
+          const barPct = Math.max(0, Math.min(100, (sec / 5400) * 100));
           this.survivalHudBarFill.style.width = `${barPct.toFixed(1)}%`;
         }
       }
