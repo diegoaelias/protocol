@@ -32,6 +32,11 @@ export class WindowManager {
     this.trayThemeBtn = document.getElementById('tray-theme-btn');
     this.trayClock = document.getElementById('tray-clock');
     this.systemTrayEl = document.querySelector('.system-tray');
+    this.survivalHudEl = document.getElementById('survival-hud');
+    this.survivalHudLabel = document.getElementById('survival-hud-label');
+    this.survivalHudClock = document.getElementById('survival-hud-clock');
+    this.survivalHudMetric = document.getElementById('survival-hud-metric');
+    this.survivalHudBarFill = document.getElementById('survival-hud-bar-fill');
     this.survivalManaged = false;
 
     this._bindShellEvents();
@@ -325,6 +330,19 @@ export class WindowManager {
           this.trayO2.classList.add('danger');
         }
       }
+      if (this.survivalHudEl) {
+        const pctNum = parseFloat(o2PctStr);
+        this.survivalHudEl.classList.remove('mode-purge', 'mode-stable', 'state-amber', 'state-critical', 'hidden');
+        if (pctNum < 10.0) this.survivalHudEl.classList.add('state-critical');
+        else if (pctNum < 20.0) this.survivalHudEl.classList.add('state-amber');
+        if (this.survivalHudLabel) this.survivalHudLabel.textContent = 'SUPORTE DE VIDA // O₂';
+        if (this.survivalHudClock) this.survivalHudClock.textContent = `${mm}:${ss}`;
+        if (this.survivalHudMetric) this.survivalHudMetric.textContent = `${o2PctStr}% O₂`;
+        if (this.survivalHudBarFill) {
+          const barPct = Math.max(0, Math.min(100, (sec / 3600) * 100));
+          this.survivalHudBarFill.style.width = `${barPct.toFixed(1)}%`;
+        }
+      }
     } else if (mode === 'purge') {
       if (this.trayO2) {
         this.telemetry.o2 = 21.0;
@@ -337,6 +355,18 @@ export class WindowManager {
         this.trayPurge.textContent = `PURGA TÉRMICA: ${mm}:${ss}`;
         this.trayPurge.classList.toggle('purge-urgent', sec <= 60);
       }
+      if (this.survivalHudEl) {
+        this.survivalHudEl.classList.remove('mode-stable', 'state-amber', 'hidden');
+        this.survivalHudEl.classList.add('mode-purge');
+        this.survivalHudEl.classList.toggle('state-critical', sec <= 60);
+        if (this.survivalHudLabel) this.survivalHudLabel.textContent = '⚠ PURGA TÉRMICA // S-04';
+        if (this.survivalHudClock) this.survivalHudClock.textContent = `${mm}:${ss}`;
+        if (this.survivalHudMetric) this.survivalHudMetric.textContent = 'O₂ 21.0% ESTÁVEL';
+        if (this.survivalHudBarFill) {
+          const barPct = Math.max(0, Math.min(100, (sec / 600) * 100));
+          this.survivalHudBarFill.style.width = `${barPct.toFixed(1)}%`;
+        }
+      }
     } else {
       // Estabilizado / concluído
       if (this.trayPurge) {
@@ -348,6 +378,19 @@ export class WindowManager {
         this.trayO2.classList.remove('danger', 'amber-pulse', 'critical-pulse');
         this.trayO2.classList.add('net-on');
       }
+      if (this.survivalHudEl) {
+        this.survivalHudEl.classList.remove('mode-purge', 'state-amber', 'state-critical');
+        this.survivalHudEl.classList.add('mode-stable');
+        if (mode === 'completed') {
+          this.survivalHudEl.classList.add('hidden');
+        } else {
+          this.survivalHudEl.classList.remove('hidden');
+          if (this.survivalHudLabel) this.survivalHudLabel.textContent = 'SUPORTE DE VIDA // ESTÁVEL';
+          if (this.survivalHudClock) this.survivalHudClock.textContent = '21.0%';
+          if (this.survivalHudMetric) this.survivalHudMetric.textContent = 'NORMAL';
+          if (this.survivalHudBarFill) this.survivalHudBarFill.style.width = '100%';
+        }
+      }
     }
   }
 
@@ -356,7 +399,7 @@ export class WindowManager {
    */
   flashTelemetry(kind = 'danger', toastText = null) {
     const cls = kind === 'bonus' ? 'telemetry-flash-bonus' : 'telemetry-flash-danger';
-    const targets = [this.systemTrayEl, this.trayO2, this.trayPurge].filter(Boolean);
+    const targets = [this.systemTrayEl, this.trayO2, this.trayPurge, this.survivalHudEl].filter(Boolean);
     targets.forEach((el) => {
       el.classList.remove('telemetry-flash-danger', 'telemetry-flash-bonus');
       void el.offsetWidth;
