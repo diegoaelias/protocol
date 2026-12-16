@@ -446,6 +446,55 @@ export class DiagnosticsPanel {
       return;
     }
 
+    if (cmd.toLowerCase().startsWith('ir #')) {
+      const hash = cmd.slice(3).trim();
+      window.location.hash = hash;
+      this.log(`Hash da URL alterado para ${hash}`, 'success');
+      return;
+    }
+
+    if (cmd.toLowerCase() === 'head') {
+      const metas = Array.from(document.head.querySelectorAll('meta'))
+        .map((m) => `<meta ${Array.from(m.attributes).map((a) => `${a.name}="${a.value}"`).join(' ')}>`)
+        .join('\n');
+      this.log(`HEAD METAS:\n${metas}`, 'info');
+      return;
+    }
+
+    if (cmd.toLowerCase().startsWith('remover ')) {
+      const sel = cmd.slice(8).trim();
+      const target = document.querySelector(sel);
+      if (target) {
+        target.remove();
+        this.log(`Elemento "${sel}" removido do DOM.`, 'success');
+      } else {
+        this.log(`Elemento "${sel}" não encontrado.`, 'warn');
+      }
+      return;
+    }
+
+    if (cmd.toLowerCase().startsWith('habilitar ')) {
+      const sel = cmd.slice(10).trim();
+      const el = document.querySelector(sel);
+      if (el) {
+        el.removeAttribute('disabled');
+        this.log(`Atributo "disabled" removido de "${sel}".`, 'success');
+      } else {
+        this.log(`Elemento "${sel}" não encontrado.`, 'warn');
+      }
+      return;
+    }
+
+    if (cmd.toLowerCase() === 'reiniciarbarramento()' || cmd.toLowerCase() === 'window.reiniciarbarramento()') {
+      if (typeof window.reiniciarBarramento === 'function') {
+        const res = window.reiniciarBarramento();
+        this.log(`<= ${res}`, 'success');
+      } else {
+        this.log('window.reiniciarBarramento() não está disponível nesta fase.', 'warn');
+      }
+      return;
+    }
+
     this.log(`Comando "${cmd}" não reconhecido. Digite "help" para ver utilitários de diagnóstico.`, 'warn');
   }
 

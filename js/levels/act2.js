@@ -1,12 +1,14 @@
 /**
- * PROTOCOLO AMANDA — Ato II: "Os Arquivos do Projeto Sinapse" (Fases 11–20)
- * Acoplado modularmente após a Fase 10.
+ * PROTOCOLO AMANDA — Ato II: "Coletando as Provas do Backup" (Fases 11–20)
+ * REGRA NARRATIVA: Amanda NUNCA dá dicas técnicas de navegador (F12, Console, CSS, HTML, Base64).
+ * Todas as pistas mecânicas vivem organicamente nos e-mails (V-Mail), chats (V-Chat),
+ * documentos (V-Docs) e logs (chat_daemon.log, print_spooler.log) do VanceOS.
  */
 
 import { audio } from '../audio.js';
 
 // ============================================================================
-// DEFINIÇÃO DAS 10 FASES DO ATO II (Fases 11–20)
+// DEFINIÇÃO DAS 10 FASES DO ATO II (Apenas Lore e Reações Humanas da Amanda)
 // ============================================================================
 export const ACT2_LEVELS = [
   {
@@ -16,14 +18,14 @@ export const ACT2_LEVELS = [
     appHint: 'vdocs',
     answers: ['AMNESIA', 'AMNÉSIA'],
     introMessage:
-      'Consegui entrar na Sala Branca... O Lucas está sedado, mas vivo. Puxei o prontuário dele (S-07) no V-Docs! O laudo oficial mente em 7 pontos quando comparado ao exame real. Clique nas 7 contradições para iluminar as iniciais da sequela!',
+      'Consegui acessar os arquivos clínicos da Sala Branca... O Lucas está sedado, mas vivo. Preciso registrar no backup a sequela neurológica real que o exame dele acusou. Veja se a equipe de Neurologia mandou algo no V-Mail sobre o Prontuario_S07.doc.',
     hints: [
-      'O prontuário "PRONTUARIO_S07" já foi aberto no V-Docs. Compare cada linha entre o Laudo Oficial e o Exame Real.',
-      'Clique em todas as 7 linhas contraditórias — a primeira letra de cada linha se acende no painel superior.',
-      'As 7 iniciais acesas formam o nome clínico da perda de memória.',
+      'Confira o e-mail da equipe de Neurologia na pasta "Backup S-04" do V-Mail.',
+      'A médica comparou os dois laudos em Prontuario_S07.doc no V-Docs e marcou 7 contradições entre eles.',
+      'Clique nas 7 linhas contraditórias dentro de Prontuario_S07.doc para formar as iniciais da sequela.',
     ],
     successMessage:
-      'AMNÉSIA... Eles estão apagando a memória dele em camadas! Espere — acabei de interceptar um e-mail codificado entre o Julian e a diretoria no V-Mail!',
+      'AMNÉSIA... Eles estão apagando a memória dele em camadas! Prova arquivada no backup. Espera — acabei de interceptar um e-mail da diretoria (Diretoria_AEGIS.eml) no V-Mail, mas o assunto veio completamente embaralhado.',
     onEnter(engine) {
       engine.wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true });
     },
@@ -31,22 +33,22 @@ export const ACT2_LEVELS = [
   {
     id: 12,
     act: 2,
-    title: 'Mensagem Interceptada',
+    title: 'Assunto Codificado',
     appHint: 'vmail',
     answers: ['COBAIA 07', 'COBAIA07'],
     introMessage:
-      'Abri a pasta "Interceptados" no V-Mail! O Dr. Julian Vance enviou um relatório para a diretoria com um código em Base64: "Q09CQUlBIDA3". Decodifique usando atob() no Console (F12 real ou no painel [ ? F12 / DIAGNÓSTICO ]) ou no decodificador do próprio e-mail!',
+      'O e-mail Diretoria_AEGIS.eml chegou no V-Mail com o assunto "Q09CQUlBIDA3". Preciso do assunto real decifrado para indexar a comunicação da diretoria no backup. Acho que deixei um guia de criptografia da rede no V-Docs.',
     hints: [
-      'Veja o e-mail "INTERCEPTADO // Diretoria AEGIS" no V-Mail.',
-      'Abra o Console do navegador ou o painel [ ? F12 / DIAGNÓSTICO ] -> aba Console e digite: atob("Q09CQUlBIDA3").',
-      'O resultado da decodificação Base64 identifica o sujeito principal do experimento.',
+      'Abra o arquivo Guia_Cripto.txt no V-Docs para saber como o gateway externo codifica os assuntos.',
+      'Veja o assunto de Diretoria_AEGIS.eml no V-Mail: "Q09CQUlBIDA3".',
+      'Siga a instrução descrita no Guia_Cripto.txt para revelar a identificação do sujeito.',
     ],
     successMessage:
-      'COBAIA 07... É o código interno do Lucas no Projeto Sinapse. Eu encontrei a tomografia cerebral dele no V-Docs, mas o arquivo foi sabotado com ruído colorido — abri o exame aí pra você!',
+      'COBAIA 07... É assim que o Julian chama o Lucas nos relatórios para a diretoria. Mais uma prova salva! Agora preciso saber exatamente qual região cerebral foi atingida na Ressonancia_S07.img, mas o exame no V-Docs está todo poluído.',
     onEnter(engine) {
       engine.wm.launchApp('vmail', {
-        folder: 'interceptados',
-        mailId: 'mail-base64-12',
+        folder: 'backup-s04',
+        mailId: 'mail-diretoria-aegis-12',
         recreate: true,
       });
     },
@@ -54,39 +56,39 @@ export const ACT2_LEVELS = [
   {
     id: 13,
     act: 2,
-    title: 'Tomografia Cerebral',
+    title: 'Ressonância S-07',
     appHint: 'vdocs',
     answers: ['HIPOCAMPO'],
     introMessage:
-      'Abri a Tomografia Cerebral do S-07 no V-Docs! A imagem está coberta por ruído RGB. Use os 3 controles deslizantes (Vermelho, Verde e Azul) para zerar os canais de interferência e isolar a camada AZUL — ela mostra exatamente qual área do cérebro estão queimando!',
+      'Abri a Ressonancia_S07.img no V-Docs, mas a imagem do exame do Lucas está coberta de ruído colorido e não consigo ler qual região cerebral foi atingida. Veja se alguém do laboratório comentou sobre esse visualizador no V-Chat.',
     hints: [
-      'No V-Docs ("TOMOGRAFIA_S07"), observe os 3 sliders de cor ao lado do exame cerebral.',
-      'Reduza os sliders Vermelho (R) e Verde (G) para 0% e mantenha o Azul (B) em 100%.',
-      'Com apenas a camada azul isolada, leia o nome da estrutura cerebral destacada no centro.',
+      'Dê uma olhada no canal #lab-neuro no V-Chat — o pessoal de neuroimagem costuma falar sobre os ruídos desse aparelho.',
+      'Siga a orientação do pesquisador no #lab-neuro nos controles da Ressonancia_S07.img.',
+      'Quando o mapeamento ficar limpo, leia o nome da região cerebral destacada no centro.',
     ],
     successMessage:
-      'HIPOCAMPO... É o centro da consolidação de memórias. Meu Deus, o que o Julian está fazendo?! Volte ao V-Chat — recuperei um canal com mensagens que o administrador apagou, mas o servidor deixou vestígios no HTML!',
+      'HIPOCAMPO... É o centro da consolidação de memórias. Isso é monstruoso. Prova adicionada ao backup! Agora preciso recuperar o que a diretoria tentou esconder no canal #diretoria-privado do V-Chat — as mensagens aparecem apagadas.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'tomografia-s07', recreate: true });
+      engine.wm.launchApp('vdocs', { docId: 'ressonancia-s07', recreate: true });
     },
   },
   {
     id: 14,
     act: 2,
-    title: 'Mensagens Removidas',
+    title: 'Mensagens Moderadas',
     appHint: 'vchat',
     answers: ['APAGAMENTO'],
     introMessage:
-      'Abri o canal "#arquivo-deletado" no V-Chat! Três mensagens minhas foram substituídas por "[Removida pelo Administrador]", mas o V-Chat ainda guarda o texto original no atributo HTML "data-msg" de cada mensagem. Inspecione o DOM (F12 real ou Diagnóstico) e me diga o nome do protocolo!',
+      'Encontrei o canal #diretoria-privado no V-Chat, mas alguém moderou e apagou as mensagens sobre o procedimento no Lucas. Talvez o log do serviço de chat tenha registrado onde o sistema guarda as mensagens moderadas.',
     hints: [
-      'Abra o painel [ ? F12 / DIAGNÓSTICO ] na barra inferior (aba Inspetor DOM / CSS) com a janela do V-Chat selecionada.',
-      'Procure os elementos com a classe "removed-msg" ou "removed-placeholder" que possuem o atributo data-msg.',
-      'Leia o atributo data-msg da terceira mensagem removida para encontrar a chave.',
+      'Procure o arquivo chat_daemon.log no V-Docs ou no Explorador de Arquivos.',
+      'Leia a linha [INFO] no chat_daemon.log sobre onde permanecem as mensagens moderadas do V-Chat.',
+      'Consulte as mensagens moderadas no canal #diretoria-privado seguindo a pista do chat_daemon.log.',
     ],
     successMessage:
-      'APAGAMENTO... Ele não queria apenas esconder os arquivos — ele queria apagar o que o Lucas viu! Chegou um anexo fotográfico no V-Mail tirado dentro do setor criogênico, mas a foto está toda estourada de branco!',
+      'APAGAMENTO... Ele planejou apagar tudo o que o Lucas testemunhou! Salvei no backup. Acabou de entrar uma foto no V-Mail (Manutencao_Sub.jpg) mostrando uma das câmaras do subsolo, mas a imagem veio toda estourada de branco.',
     onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'removidas', recreate: true });
+      engine.wm.launchApp('vchat', { channel: 'diretoria-privado', recreate: true });
     },
   },
   {
@@ -96,18 +98,18 @@ export const ACT2_LEVELS = [
     appHint: 'vmail',
     answers: ['CRIO 02', 'CRIO02'],
     introMessage:
-      'Abri o e-mail com a "FOTO_CAMARA_SUBSOLO.raw" no V-Mail! O flash estourou totalmente a imagem em branco. Ajuste os sliders de Exposição e Contraste abaixo da foto até revelar a etiqueta da câmara criogênica!',
+      'Preciso da identificação da câmara fotografada em Manutencao_Sub.jpg no V-Mail para mapear onde mantêm os outros sujeitos. A foto está completamente branca de tão estourada — veja se o pessoal da manutenção falou algo sobre a câmera no V-Chat.',
     hints: [
-      'No V-Mail (pasta Interceptados), abra "ANEXO: FOTO_CAMARA_SUBSOLO.raw".',
-      'Diminua bastante a Exposição (para a esquerda) e aumente o Contraste (para a direita).',
-      'A etiqueta metálica sobre a porta da câmara criogênica revela uma palavra + dois dígitos.',
+      'Verifique o canal #manutencao no V-Chat para ver o que o técnico comentou sobre fotos estouradas.',
+      'Ajuste os controles do visualizador de Manutencao_Sub.jpg no V-Mail conforme o técnico sugeriu.',
+      'A placa revelada na porta da câmara traz uma palavra seguida de dois dígitos.',
     ],
     successMessage:
-      'CRIO 02! Então é lá que eles mantêm as outras cobaias em estase! Precisamos neutralizar o sedativo que estão injetando na ventilação da Sala Branca — abri o manual da fórmula química no V-Docs, mas o texto está todo esmagado uma linha em cima da outra!',
+      'CRIO 02! Agora temos a localização exata da ala criogênica no backup. Preciso também do nome comercial do sedativo usado nos testes da Sala Branca — chegou um e-mail de um fornecedor no V-Mail falando da Formula_X.doc.',
     onEnter(engine) {
       engine.wm.launchApp('vmail', {
-        folder: 'interceptados',
-        mailId: 'mail-foto-camara-15',
+        folder: 'backup-s04',
+        mailId: 'mail-manutencao-sub-15',
         recreate: true,
       });
     },
@@ -115,37 +117,37 @@ export const ACT2_LEVELS = [
   {
     id: 16,
     act: 2,
-    title: 'Fórmula Química',
+    title: 'Fórmula do Sedativo',
     appHint: 'vdocs',
     answers: ['SOMNIX'],
     introMessage:
-      'Abri "FORMULA_QUIMICA_07.vdoc" no V-Docs! Alguém sabotou o CSS do parágrafo com "line-height: 0.2", deixando as linhas todas sobrepostas. Selecione, copie e cole o texto no bloco de notas logo abaixo (ou altere o line-height no Inspetor) para descobrir o nome do composto sedativo!',
+      'Preciso do nome comercial do sedativo usado nos testes para anexar o laudo toxicológico ao backup. O documento Formula_X.doc no V-Docs abriu todo esmagado e ilegível — veja o e-mail do Fornecedor no V-Mail.',
     hints: [
-      'Selecione o bloco de texto todo esmagado no documento "FORMULA_QUIMICA_07" (ou clique em "📋 Copiar Parágrafo").',
-      'Cole o conteúdo na caixa de texto limpa logo abaixo no V-Docs — ou altere "line-height" para "1.6" no Inspetor F12.',
-      'O composto sedativo experimental citado na fórmula tem 6 letras e começa com S.',
+      'Leia o e-mail do Fornecedor na pasta "Backup S-04" do V-Mail.',
+      'O fornecedor explica como ler o parágrafo esmagado de Formula_X.doc sem perder o texto.',
+      'Copie o parágrafo sobreposto de Formula_X.doc e cole no campo limpo abaixo para ler o nome do sedativo.',
     ],
     successMessage:
-      'SOMNIX! Consegui desligar a bomba dosadora da Sala Branca! Agora preciso descobrir onde o Dr. Vance escondeu os discos físicos com todas as provas. Encontrei um log estranho das 03:33 no V-Chat — mas o texto inteiro está espelhado!',
+      'SOMNIX! Composto registrado no backup. Agora precisamos dos discos físicos que o Julian escondeu. Eu mesma anotei onde eles ficam no canal #log-0333 do V-Chat, mas espelhei o texto na pressa para os robôs de auditoria não lerem.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'formula-quimica', recreate: true });
+      engine.wm.launchApp('vdocs', { docId: 'formula-x', recreate: true });
     },
   },
   {
     id: 17,
     act: 2,
-    title: 'Log das 03:33',
+    title: 'Discos Físicos',
     appHint: 'vchat',
     answers: ['COFRE LESTE', 'COFRELESTE'],
     introMessage:
-      'Abri o canal "#log-0333" no V-Chat! A mensagem de alerta foi renderizada espelhada na horizontal com CSS (transform: scaleX(-1)). Leia ao contrário ou remova o transform no Inspetor F12 para descobrir onde o Vance guardou os discos físicos!',
+      'Eu anotei onde estão os discos físicos no canal #log-0333 do V-Chat, mas o texto ficou todo espelhado e não consigo ler daqui pelo meu terminal reduzido. O Tiago sabia exatamente o truque que eu usava — veja o e-mail dele para mim no V-Mail.',
     hints: [
-      'Olhe a mensagem verde espelhada no canal "#log-0333" do V-Chat.',
-      'Você pode ler de trás para frente, ou abrir [ ? F12 / DIAGNÓSTICO ] -> Inspetor DOM, clicar no elemento ".mirrored-message-box" e alterar "transform" para "none".',
-      'O local onde os discos físicos foram trancados tem duas palavras (COFRE ...).',
+      'Abra o e-mail "Tiago -> Amanda" na pasta "Backup S-04" do V-Mail.',
+      'O canal #log-0333 no V-Chat contém a frase espelhada com o local dos discos físicos.',
+      'Leia a mensagem desespelhada para encontrar o local de duas palavras onde os discos foram trancados.',
     ],
     successMessage:
-      'COFRE LESTE! Eu sei exatamente onde fica a ala leste. Antes de irmos até lá, puxei a Planilha de Repasses da AEGIS no V-Docs — eles escondem o codinome militar do financiamento em transferências feitas de madrugada!',
+      'COFRE LESTE! Endereço físico salvo no backup. Falta pouco para fecharmos o dossiê completo — preciso do codinome da operação militar que financia o Setor 04. A Auditoria mandou um alerta no V-Mail sobre a planilha Repasses_2026.csv.',
     onEnter(engine) {
       engine.wm.launchApp('vchat', { channel: 'log-0333', recreate: true });
     },
@@ -153,41 +155,41 @@ export const ACT2_LEVELS = [
   {
     id: 18,
     act: 2,
-    title: 'Planilha de Repasses',
+    title: 'Repasses Clandestinos',
     appHint: 'vdocs',
     answers: ['ECLIPSE'],
     introMessage:
-      'Abri "PLANILHA_REPASSES_AEGIS.vdoc" no V-Docs! A tabela tem dezenas de repasses normais durante o dia para disfarçar. Use o filtro interativo da planilha para mostrar apenas os pagamentos feitos após 00:00 e descubra o codinome militar!',
+      'Preciso do codinome da operação militar que financia o Setor 04. A planilha Repasses_2026.csv no V-Docs está cheia de lançamentos comuns para disfarçar — confira o e-mail da Auditoria no V-Mail para saber quais linhas importam.',
     hints: [
-      'No documento "PLANILHA_REPASSES_AEGIS" no V-Docs, localize a barra de filtros acima da tabela.',
-      'Selecione o filtro "Após 00:00 (Madrugada)" para isolar as transações clandestinas.',
-      'O codinome militar destacado em verde nas transações após a meia-noite é a chave.',
+      'Leia o e-mail da Auditoria na pasta "Backup S-04" do V-Mail.',
+      'Abra Repasses_2026.csv no V-Docs e use o filtro de horário indicado pela Auditoria.',
+      'Os repasses clandestinos após a meia-noite revelam o codinome da operação militar.',
     ],
     successMessage:
-      'ECLIPSE... A operação militar da AEGIS está financiando o Setor 04! Acabei de baixar um e-mail do próprio Dr. Julian Vance no V-Mail com uma gravação de voz, mas a fita está tocando de trás para frente!',
+      'ECLIPSE... A operação militar da AEGIS está por trás de tudo! Mais um bloco salvo no backup. Acabei de puxar um e-mail com o anexo Audio_Vance.wav no V-Mail, mas a gravação está tocando toda ao contrário!',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'planilha-repasses', recreate: true });
+      engine.wm.launchApp('vdocs', { docId: 'repasses-2026', recreate: true });
     },
   },
   {
     id: 19,
     act: 2,
-    title: 'Gravação de Voz',
+    title: 'Áudio de Vance',
     appHint: 'vmail',
     answers: ['PROTOCOLO'],
     introMessage:
-      'Abri o e-mail "GRAVAÇÃO DE VOZ — DR. JULIAN VANCE" no V-Mail! O áudio foi salvo invertido no buffer. Ouça se quiser, depois clique no botão "⇄ Inverter Fita" para reverter o AudioBuffer e ouvir a palavra ditada por ele!',
+      'O anexo Audio_Vance.wav no V-Mail é a última gravação do Julian antes de selar o setor, mas a voz dele sai completamente de trás para frente. Veja se os guardas no canal #seguranca do V-Chat comentaram sobre o gravador dele.',
     hints: [
-      'No V-Mail (pasta Interceptados), abra "GRAVAÇÃO DE VOZ — DR. JULIAN VANCE".',
-      'Clique em "⇄ Inverter Fita (Reverter Buffer)" para trocar o sentido da fita de REVERSO para NORMAL.',
-      'Reproduza a fita invertida e leia/ouça a palavra ditada no final da frase.',
+      'Confira a conversa dos guardas no canal #seguranca do V-Chat.',
+      'No e-mail Audio_Vance.wav no V-Mail, use o controle "⇄ Inverter Fita" no deck de áudio.',
+      'Reproduza a fita invertida para descobrir a palavra final ditada pelo Dr. Vance.',
     ],
     successMessage:
-      'PROTOCOLO... Ele acionou o protocolo de extermínio dos registros! Só existe um documento final na pasta do Ato II: a "Ordem de Silêncio" no V-Docs. Ele bloqueou a visualização no monitor — diz que só pode ser lida na impressão!',
+      'PROTOCOLO... Ele gravou a própria confissão! Falta apenas um último arquivo para completar 100% do backup: preciso do código de assinatura de Ordem_Silencio.doc no V-Docs, mas o documento está bloqueado na tela.',
     onEnter(engine) {
       engine.wm.launchApp('vmail', {
-        folder: 'interceptados',
-        mailId: 'mail-fita-voz-19',
+        folder: 'backup-s04',
+        mailId: 'mail-audio-vance-19',
         recreate: true,
       });
     },
@@ -199,14 +201,14 @@ export const ACT2_LEVELS = [
     appHint: 'vdocs',
     answers: ['VANCE 01', 'VANCE01'],
     introMessage:
-      'Último arquivo do Ato II! Abri "ORDEM_DE_SILENCIO.vdoc" no V-Docs. Na tela aparece "Visualização proibida. Apenas impressão." — o conteúdo real só aparece na folha @media print! Pressione Ctrl + P (ou clique no botão de impressão do documento) para revelar a assinatura de comando!',
+      'Última prova para fecharmos 100% do backup! Preciso do código de assinatura de Ordem_Silencio.doc no V-Docs, mas o monitor exibe um bloqueio de visualização. Veja se o spooler de impressão deixou algum registro no sistema.',
     hints: [
-      'Com "ORDEM_DE_SILENCIO" aberto no V-Docs, pressione Ctrl + P no teclado (ou clique em "🖨 Imprimir Documento (Ctrl + P)").',
-      'A folha CSS @media print oculta o aviso de bloqueio e exibe o documento secreto na pré-visualização de impressão.',
-      'Leia o código de "ASSINATURA DE COMANDO" no rodapé da versão impressa.',
+      'Procure o arquivo print_spooler.log no V-Docs ou no Explorador de Arquivos.',
+      'Leia a linha [READY] no print_spooler.log sobre como o documento Ordem_Silencio.doc é liberado.',
+      'Acione a impressão do documento (Ctrl + P ou botão de imprimir) para ler o código de assinatura.',
     ],
     successMessage:
-      'VANCE 01!! A assinatura-mestre do Julian destravou o elevador de carga do Cofre Leste! O Lucas está acordando... Vamos levá-lo para o nível de controle. Você completou o Ato II!',
+      'VANCE 01!! Backup de arquivos em 100%!! Todas as provas do Projeto Sinapse e da Operação Eclipse estão salvas e replicadas fora do alcance do Julian. O elevador do Cofre Leste acabou de destravar — conseguimos completar o Ato II!',
     onEnter(engine) {
       engine.wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true });
     },
@@ -214,10 +216,10 @@ export const ACT2_LEVELS = [
 ];
 
 // ============================================================================
-// REGISTRO DOS ARQUIVOS, E-MAILS E CANAIS DO ATO II NOS APPS DO VANCEOS
+// REGISTRO DOS ARQUIVOS, E-MAILS, CHATS E LOGS DO ATO II NO VANCEOS
 // ============================================================================
 export function registerAct2Extensions(engine) {
-  const { wm, terminal, diagnostics } = engine;
+  const { wm, terminal } = engine;
 
   if (!engine.appExtensions) {
     engine.appExtensions = {
@@ -229,14 +231,14 @@ export function registerAct2Extensions(engine) {
   }
 
   // --------------------------------------------------------------------------
-  // V-DOCS: Documentos do Ato II (Fases 11, 13, 16, 18, 20)
+  // V-DOCS: Documentos e Logs do Ato II (Fases 11, 12, 13, 14, 16, 18, 20)
   // --------------------------------------------------------------------------
   engine.appExtensions.docItems.push(
-    // FASE 11: PRONTUÁRIO S-07 (AMNESIA)
+    // FASE 11: Prontuario_S07.doc (7 contradições -> AMNESIA)
     {
       id: 'prontuario-s07',
-      label: 'PRONTUARIO_S07',
-      pathName: 'PRONTUARIO_S07',
+      label: 'Prontuario_S07.doc',
+      pathName: 'Prontuario_S07.doc',
       render(paper) {
         const contradictions = [
           {
@@ -281,7 +283,7 @@ export function registerAct2Extensions(engine) {
         paper.innerHTML = `
           <div class="vdoc-doc-header">
             <div>
-              <div class="vdoc-doc-title">PRONTUÁRIO CLÍNICO S-07 — LUCAS (SALA BRANCA)</div>
+              <div class="vdoc-doc-title">Prontuario_S07.doc — LUCAS (SALA BRANCA)</div>
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
                 Comparativo: Laudo Oficial Vance BioTech vs. Exame Real Interceptado
               </div>
@@ -290,7 +292,7 @@ export function registerAct2Extensions(engine) {
           </div>
 
           <div class="contradiction-tracker">
-            <span style="font-size:11px; color:var(--os-text-muted);">INICIAIS DA SEQUELA (<span id="p11-count">0</span>/7):</span>
+            <span style="font-size:11px; color:var(--os-text-muted);">CONTRADIÇÕES MARCADAS (<span id="p11-count">0</span>/7):</span>
             <div class="letter-slots" id="p11-slots">
               ${contradictions
                 .map((_, i) => `<span class="letter-slot" data-slot="${i}">?</span>`)
@@ -299,7 +301,7 @@ export function registerAct2Extensions(engine) {
           </div>
 
           <p style="font-size:12px; color:var(--os-text-muted); margin-bottom:10px;">
-            Clique em cada linha onde o <strong>Laudo Oficial</strong> contradiz o <strong>Exame Real</strong> para destacar as iniciais:
+            Marque as divergências entre o <strong>Laudo Oficial</strong> e o <strong>Exame Real</strong>:
           </p>
 
           <div id="p11-rows">
@@ -343,7 +345,7 @@ export function registerAct2Extensions(engine) {
               audio.playSuccessChime();
               terminal.reactOnce(
                 'l11-all-found',
-                'Todas as 7 contradições marcadas! Olha as iniciais iluminadas no topo: A-M-N-E-S-I-A. Envie a chave no terminal!'
+                'Meu Deus... as 7 contradições formam exatamente a sequela que eles estavam provocando no Lucas. Mande essa palavra no terminal!'
               );
             }
           });
@@ -351,21 +353,55 @@ export function registerAct2Extensions(engine) {
       },
     },
 
-    // FASE 13: TOMOGRAFIA CEREBRAL (HIPOCAMPO — Isolar Canal Azul)
+    // FASE 12 (Pista diegética): Guia_Cripto.txt
     {
-      id: 'tomografia-s07',
-      label: 'TOMOGRAFIA_S07',
-      pathName: 'TOMOGRAFIA_S07',
+      id: 'guia-cripto',
+      label: 'Guia_Cripto.txt',
+      pathName: 'Guia_Cripto.txt',
       render(paper) {
         paper.innerHTML = `
           <div class="vdoc-doc-header">
             <div>
-              <div class="vdoc-doc-title">TOMOGRAFIA CEREBRAL AXIAL — SUJEITO S-07</div>
+              <div class="vdoc-doc-title">Guia_Cripto.txt — Gateway Externo V-Mail</div>
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-                Filtro Espectral RGB // Interferência Multicanal Detectada
+                Departamento de Segurança da Informação · VanceOS v4.2
               </div>
             </div>
-            <span class="vdoc-doc-stamp">CANAL RGB</span>
+            <span class="vdoc-doc-stamp">MANUAL TI</span>
+          </div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[POLÍTICA DE TRANSPORTE — GATEWAY AEGIS]
+
+1. Toda correspondência enviada para domínios externos (@aegis-sec.mil) tem o campo
+   ASSUNTO (Subject) codificado automaticamente em Base64 antes de sair do Setor 04.
+
+2. Para auditar um assunto codificado em Base64 no terminal do navegador, utilize
+   a função padrão JavaScript no Console:
+
+   atob("TEXTO_EM_BASE64")
+
+3. Exemplo de auditoria:
+   Entrada:  U0VUT1IgMDQ=
+   Comando:  atob("U0VUT1IgMDQ=")
+   Saída:    SETOR 04</div>
+        `;
+      },
+    },
+
+    // FASE 13: Ressonancia_S07.img (Canal Azul -> HIPOCAMPO)
+    {
+      id: 'ressonancia-s07',
+      label: 'Ressonancia_S07.img',
+      pathName: 'Ressonancia_S07.img',
+      render(paper) {
+        paper.innerHTML = `
+          <div class="vdoc-doc-header">
+            <div>
+              <div class="vdoc-doc-title">Ressonancia_S07.img — Mapeamento Cerebral Axial</div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
+                Visualizador Espectral RGB // Sujeito S-07 (Lucas)
+              </div>
+            </div>
+            <span class="vdoc-doc-stamp">IMAGEM RGB</span>
           </div>
 
           <div class="imaging-workbench">
@@ -385,10 +421,7 @@ export function registerAct2Extensions(engine) {
                 <div class="slider-head"><span style="color:#38bdf8;">AZUL (B)</span><span id="mri-b-val">100%</span></div>
                 <input id="mri-b" type="range" min="0" max="100" value="100" />
               </div>
-              <button class="app-btn" id="mri-reset-btn" type="button">↺ Restaurar RGB</button>
-              <div style="font-size:10px; color:var(--os-text-muted); line-height:1.45;">
-                Isole o canal de frequência limpa removendo o ruído das outras cores.
-              </div>
+              <button class="app-btn" id="mri-reset-btn" type="button">↺ Restaurar Canais</button>
             </div>
           </div>
         `;
@@ -398,7 +431,6 @@ export function registerAct2Extensions(engine) {
         const W = canvas.width;
         const H = canvas.height;
 
-        // 1. Gera máscara limpa da camada AZUL (cérebro + texto HIPOCAMPO) em um canvas auxiliar
         const blueCanvas = document.createElement('canvas');
         blueCanvas.width = W;
         blueCanvas.height = H;
@@ -406,7 +438,6 @@ export function registerAct2Extensions(engine) {
         bCtx.fillStyle = '#000000';
         bCtx.fillRect(0, 0, W, H);
 
-        // Silhueta estilizada da tomografia cerebral
         bCtx.strokeStyle = '#60a5fa';
         bCtx.lineWidth = 3;
         bCtx.beginPath();
@@ -422,7 +453,6 @@ export function registerAct2Extensions(engine) {
         bCtx.ellipse(W / 2 + 42, H / 2, 62, 82, 0.1, 0, Math.PI * 2);
         bCtx.stroke();
 
-        // Alvo destacado no centro do cérebro
         bCtx.fillStyle = 'rgba(180, 225, 255, 0.28)';
         bCtx.fillRect(58, H / 2 - 30, W - 116, 60);
         bCtx.strokeStyle = '#ffffff';
@@ -432,25 +462,22 @@ export function registerAct2Extensions(engine) {
         bCtx.fillStyle = '#ffffff';
         bCtx.font = 'bold 11px "JetBrains Mono", monospace';
         bCtx.textAlign = 'center';
-        bCtx.fillText('ÁREA AFETADA — LESÃO ATIVA:', W / 2, H / 2 - 11);
+        bCtx.fillText('REGIÃO CEREBRAL ATINGIDA:', W / 2, H / 2 - 11);
 
         bCtx.font = 'bold 30px "JetBrains Mono", monospace';
         bCtx.fillText('HIPOCAMPO', W / 2, H / 2 + 20);
 
         const blueMaskData = bCtx.getImageData(0, 0, W, H).data;
-
-        // 2. Pré-calcula imagem base RGB com ruído denso nos canais R e G e sinal limpo no canal B
         const basePixels = new Uint8ClampedArray(W * H * 4);
         for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
             const idx = (y * W + x) * 4;
             const waveR = Math.sin(x * 0.17 + y * 0.09) * 90 + Math.random() * 165;
             const waveG = Math.cos(x * 0.11 - y * 0.21) * 95 + Math.random() * 160;
-            const decoyGrid = (x % 9 < 2 || y % 9 < 2) ? 75 : 0;
+            const decoyGrid = x % 9 < 2 || y % 9 < 2 ? 75 : 0;
 
-            basePixels[idx] = Math.min(255, Math.max(25, Math.floor(waveR + decoyGrid))); // Red noise
-            basePixels[idx + 1] = Math.min(255, Math.max(20, Math.floor(waveG + decoyGrid))); // Green noise
-            // Blue channel = sinal real da tomografia + leve grão de fundo
+            basePixels[idx] = Math.min(255, Math.max(25, Math.floor(waveR + decoyGrid)));
+            basePixels[idx + 1] = Math.min(255, Math.max(20, Math.floor(waveG + decoyGrid)));
             const blueSignal = blueMaskData[idx + 2];
             basePixels[idx + 2] = Math.min(255, blueSignal > 10 ? blueSignal : Math.floor(Math.random() * 24));
             basePixels[idx + 3] = 255;
@@ -486,7 +513,7 @@ export function registerAct2Extensions(engine) {
           if (rScale <= 0.12 && gScale <= 0.12 && bScale >= 0.7) {
             terminal.reactOnce(
               'l13-blue-isolated',
-              'Isso!! A camada azul ficou cristalina! Olha o nome da região cerebral lesionada ali no meio!'
+              'O exame ficou nítido! Dá pra ler exatamente qual parte do cérebro do Lucas foi atingida.'
             );
           }
         };
@@ -503,40 +530,61 @@ export function registerAct2Extensions(engine) {
       },
     },
 
-    // FASE 16: FÓRMULA QUÍMICA (line-height: 0.2 -> SOMNIX)
+    // FASE 14 (Pista diegética): chat_daemon.log
     {
-      id: 'formula-quimica',
-      label: 'FORMULA_QUIMICA',
-      pathName: 'FORMULA_QUIMICA_07',
+      id: 'chat-daemon-log',
+      label: 'chat_daemon.log',
+      pathName: 'chat_daemon.log',
       render(paper) {
-        const formulaText = `MANUAL FARMACOLÓGICO RESTRITO — SETOR 04 (SALA BRANCA)\nComposto sedativo experimental de supressão REM e bloqueio sináptico: SOMNIX (C18H21NO4).\nAdministração contínua via nebulização aérea na concentração de 12mg/L.\nAntídoto: Corte imediato da válvula 04 + oxigenação acima de 40%.`;
+        paper.innerHTML = `
+          <div class="vdoc-doc-header">
+            <div>
+              <div class="vdoc-doc-title">chat_daemon.log — Serviço de Moderação V-Chat</div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
+                /var/log/vanceos/chat_daemon.log
+              </div>
+            </div>
+            <span class="vdoc-doc-stamp">SYSTEM LOG</span>
+          </div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:00:11] [DAEMON] V-Chat moderation daemon v4.2 iniciado no Setor 04.
+[03:01:44] [MOD] Canal #diretoria-privado sinalizado por violação de sigilo.
+[03:02:09] [MOD] 3 mensagens ocultadas na camada visual do cliente.
+<span class="log-warn">[03:02:10] [INFO] Mensagens moderadas permanecem no atributo DOM data-msg</span>
+[03:04:52] [DAEMON] Retenção de auditoria ativa; purga física desabilitada.</div>
+        `;
+      },
+    },
+
+    // FASE 16: Formula_X.doc (line-height: 0.2 -> SOMNIX)
+    {
+      id: 'formula-x',
+      label: 'Formula_X.doc',
+      pathName: 'Formula_X.doc',
+      render(paper) {
+        const formulaText = `MANUAL FARMACOLÓGICO RESTRITO — SETOR 04 (SALA BRANCA)\nNome comercial do composto sedativo usado nos testes: SOMNIX (C18H21NO4).\nAdministração contínua via nebulização aérea na concentração de 12mg/L.\nEfeito primário: Supressão REM e bloqueio de consolidação sináptica.`;
 
         paper.innerHTML = `
           <div class="vdoc-doc-header">
             <div>
-              <div class="vdoc-doc-title">MANUAL TÉCNICO — FÓRMULA SEDATIVA #07</div>
+              <div class="vdoc-doc-title">Formula_X.doc — Ficha do Composto Sedativo</div>
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-                Erro de renderização tipográfica detectado (line-height: 0.2)
+                Lote Experimental #07 // Erro de Formatação
               </div>
             </div>
-            <span class="vdoc-doc-stamp">CORROMPIDO</span>
+            <span class="vdoc-doc-stamp">FORMATAÇÃO</span>
           </div>
-
-          <p style="font-size:12px; color:var(--os-text-muted);">
-            O parágrafo abaixo está com as linhas comprimidas uma sobre a outra. Selecione e copie o texto (ou cole no bloco de notas abaixo) para lê-lo limpo:
-          </p>
 
           <div id="crushed-formula-paragraph" class="crushed-formula-box" style="line-height: 0.2; white-space: pre-line;">${formulaText}</div>
 
           <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-            <button class="app-btn phosphor" id="copy-formula-btn" type="button">📋 Copiar Parágrafo Sobreposto</button>
+            <button class="app-btn phosphor" id="copy-formula-btn" type="button">📋 Copiar Parágrafo</button>
             <span id="copy-formula-status" style="font-family:var(--font-mono); font-size:11px; color:#4ade80;"></span>
           </div>
 
           <label for="formula-paste-notes" style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-            Bloco de Notas Limpo (Cole aqui com Ctrl+V):
+            Campo de Texto Limpo (Cole aqui):
           </label>
-          <textarea id="formula-paste-notes" class="formula-paste-area" placeholder="Cole o parágrafo copiado aqui para ler as linhas separadas..."></textarea>
+          <textarea id="formula-paste-notes" class="formula-paste-area" placeholder="Cole o texto aqui para leitura limpa..."></textarea>
         `;
 
         const copyBtn = paper.querySelector('#copy-formula-btn');
@@ -546,12 +594,12 @@ export function registerAct2Extensions(engine) {
         copyBtn?.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(formulaText);
-            statusEl.textContent = '✓ Copiado! Agora cole no bloco abaixo (Ctrl+V).';
+            statusEl.textContent = '✓ Copiado! Cole no campo de texto abaixo (Ctrl+V).';
             audio.playKeyClick(180);
             pasteBox?.focus();
           } catch {
             pasteBox.value = formulaText;
-            statusEl.textContent = '✓ Transferido para o bloco de notas abaixo.';
+            statusEl.textContent = '✓ Texto transferido para o campo abaixo.';
           }
         });
 
@@ -561,7 +609,7 @@ export function registerAct2Extensions(engine) {
               audio.playSuccessChime();
               terminal.reactOnce(
                 'l16-pasted',
-                'Aí está! Sem o line-height esmagado dá pra ler perfeitamente o nome do sedativo: SOMNIX!'
+                'Agora dá pra ler o nome comercial do sedativo claramente! Envie essa chave no terminal.'
               );
             }
           }, 50);
@@ -569,36 +617,36 @@ export function registerAct2Extensions(engine) {
       },
     },
 
-    // FASE 18: PLANILHA DE REPASSES AEGIS (Filtro > 00:00 -> ECLIPSE)
+    // FASE 18: Repasses_2026.csv (Filtro > 00:00 -> ECLIPSE)
     {
-      id: 'planilha-repasses',
-      label: 'PLANILHA_AEGIS',
-      pathName: 'PLANILHA_REPASSES_AEGIS',
+      id: 'repasses-2026',
+      label: 'Repasses_2026.csv',
+      pathName: 'Repasses_2026.csv',
       render(paper) {
         const rows = [
-          { date: '15/04', time: '09:12', origin: 'Vance Corporate', amount: '$42,000', codename: 'MANUTENCAO-LAB', clandestine: false },
-          { date: '15/04', time: '14:35', origin: 'BioSupply SA', amount: '$18,500', codename: 'REAGENTES-04', clandestine: false },
-          { date: '16/04', time: '00:18', origin: 'AEGIS Black Budget', amount: '$640,000', codename: 'ECLIPSE', clandestine: true },
-          { date: '16/04', time: '11:04', origin: 'Vance Corporate', amount: '$29,200', codename: 'CRIOGENIA-BASE', clandestine: false },
-          { date: '17/04', time: '16:50', origin: 'MedTech Logistics', amount: '$12,900', codename: 'INSUMOS-S04', clandestine: false },
-          { date: '18/04', time: '01:44', origin: 'AEGIS Defesa Div. 9', amount: '$1,250,000', codename: 'ECLIPSE', clandestine: true },
-          { date: '18/04', time: '19:20', origin: 'Vance Corporate', amount: '$55,000', codename: 'SEGURANCA-EXT', clandestine: false },
-          { date: '19/04', time: '03:33', origin: 'AEGIS Comando Central', amount: '$890,000', codename: 'ECLIPSE', clandestine: true },
+          { date: '15/04/2026', time: '09:12', origin: 'Vance Corporate', amount: '$42,000', codename: 'MANUTENCAO-LAB', clandestine: false },
+          { date: '15/04/2026', time: '14:35', origin: 'BioSupply SA', amount: '$18,500', codename: 'REAGENTES-04', clandestine: false },
+          { date: '16/04/2026', time: '00:18', origin: 'AEGIS Black Budget', amount: '$640,000', codename: 'ECLIPSE', clandestine: true },
+          { date: '16/04/2026', time: '11:04', origin: 'Vance Corporate', amount: '$29,200', codename: 'CRIOGENIA-BASE', clandestine: false },
+          { date: '17/04/2026', time: '16:50', origin: 'MedTech Logistics', amount: '$12,900', codename: 'INSUMOS-S04', clandestine: false },
+          { date: '18/04/2026', time: '01:44', origin: 'AEGIS Defesa Div. 9', amount: '$1,250,000', codename: 'ECLIPSE', clandestine: true },
+          { date: '18/04/2026', time: '19:20', origin: 'Vance Corporate', amount: '$55,000', codename: 'SEGURANCA-EXT', clandestine: false },
+          { date: '19/04/2026', time: '03:33', origin: 'AEGIS Comando Central', amount: '$890,000', codename: 'ECLIPSE', clandestine: true },
         ];
 
         paper.innerHTML = `
           <div class="vdoc-doc-header">
             <div>
-              <div class="vdoc-doc-title">PLANILHA DE REPASSES FINANCEIROS — AEGIS / VANCE</div>
+              <div class="vdoc-doc-title">Repasses_2026.csv — Movimentações do Setor 04</div>
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-                Auditoria Bancária Subterrânea // Exercício Abril
+                Auditoria Financeira // Exercício 2026
               </div>
             </div>
-            <span class="vdoc-doc-stamp">FINANCEIRO</span>
+            <span class="vdoc-doc-stamp">CSV</span>
           </div>
 
           <div class="finance-filter-bar">
-            <span>FILTRAR POR HORÁRIO DO REPASSE:</span>
+            <span>FILTRAR POR HORÁRIO:</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="app-btn primary" data-fin-filter="all" type="button">Todos (8)</button>
               <button class="app-btn" data-fin-filter="day" type="button">Diurno (06:00–23:59)</button>
@@ -613,7 +661,7 @@ export function registerAct2Extensions(engine) {
                 <th>HORÁRIO</th>
                 <th>ORIGEM</th>
                 <th>VALOR</th>
-                <th>CODINOME</th>
+                <th>OPERAÇÃO</th>
               </tr>
             </thead>
             <tbody id="finance-tbody"></tbody>
@@ -644,7 +692,7 @@ export function registerAct2Extensions(engine) {
                     highlight
                       ? `<span class="finance-codename-badge">★ ${r.codename}</span>`
                       : r.clandestine
-                      ? `<span style="color:var(--os-text-dim);">[OCULTO — FILTRE APÓS 00:00]</span>`
+                      ? `<span style="color:var(--os-text-dim);">[RESTRITO]</span>`
                       : r.codename
                   }</td>
                 </tr>
@@ -656,7 +704,7 @@ export function registerAct2Extensions(engine) {
             audio.playSuccessChime();
             terminal.reactOnce(
               'l18-midnight',
-              'Olha os valores milionários da AEGIS depois da meia-noite! O codinome militar apareceu destacado: ECLIPSE!'
+              'Olha os repasses milionários da AEGIS depois da meia-noite! Esse é o codinome da operação militar.'
             );
           }
         };
@@ -674,33 +722,57 @@ export function registerAct2Extensions(engine) {
       },
     },
 
-    // FASE 20: ORDEM DE SILÊNCIO (@media print -> VANCE 01)
+    // FASE 20 (Pista diegética): print_spooler.log
     {
-      id: 'ordem-silencio',
-      label: 'ORDEM_DE_SILENCIO',
-      pathName: 'ORDEM_DE_SILENCIO',
+      id: 'print-spooler-log',
+      label: 'print_spooler.log',
+      pathName: 'print_spooler.log',
       render(paper) {
         paper.innerHTML = `
           <div class="vdoc-doc-header">
             <div>
-              <div class="vdoc-doc-title">ORDEM DE SILÊNCIO #001 — DIRETIVA FINAL</div>
+              <div class="vdoc-doc-title">print_spooler.log — Fila de Impressão Corporativa</div>
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-                Proteção de Tela Ativa // Modo Somente Impressão (@media print)
+                /var/log/vanceos/print_spooler.log
               </div>
             </div>
-            <span class="vdoc-doc-stamp">RESTRITO</span>
+            <span class="vdoc-doc-stamp">SPOOLER LOG</span>
+          </div>
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:31:02] [SPOOL] Serviço de impressão segura inicializado.
+[03:31:18] [DRM] Arquivo Ordem_Silencio.doc bloqueado em saída de vídeo (@media screen).
+<span class="log-warn">[03:31:19] [READY] Documento liberado apenas na folha de impressão (@media print)</span>
+[03:31:20] [INFO] Acione Ctrl + P com Ordem_Silencio.doc aberto para gerar a folha física.</div>
+        `;
+      },
+    },
+
+    // FASE 20: Ordem_Silencio.doc (@media print -> VANCE 01)
+    {
+      id: 'ordem-silencio',
+      label: 'Ordem_Silencio.doc',
+      pathName: 'Ordem_Silencio.doc',
+      render(paper) {
+        paper.innerHTML = `
+          <div class="vdoc-doc-header">
+            <div>
+              <div class="vdoc-doc-title">Ordem_Silencio.doc — Diretiva Final de Contenção</div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
+                Classificação: Restrito // Bloqueio de Tela Ativo
+              </div>
+            </div>
+            <span class="vdoc-doc-stamp">BLOQUEADO</span>
           </div>
 
           <div class="print-blocker-screen" id="ordem-screen-blocker">
             <div class="print-blocker-icon">⛔</div>
-            <div class="print-blocker-title">Visualização proibida. Apenas impressão.</div>
+            <div class="print-blocker-title">Visualização proibida em monitor.</div>
             <p style="font-size:12px; color:var(--os-text-muted); margin-bottom:16px; line-height:1.6;">
-              Este documento corporativo está bloqueado para leitura direta no monitor pelo protocolo <code>@media screen</code>.<br/>
-              Acione <strong>Ctrl + P</strong> ou clique abaixo para visualizar a folha de impressão (<code>@media print</code>).
+              Este documento corporativo está bloqueado para leitura direta na tela.<br/>
+              Verifique a fila de impressão para emissão física autorizada.
             </p>
             <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
               <button class="app-btn primary" id="btn-trigger-print" type="button">🖨 Imprimir Documento (Ctrl + P)</button>
-              <button class="app-btn phosphor" id="btn-sim-print-preview" type="button">👁 Simular Folha @media print</button>
+              <button class="app-btn phosphor" id="btn-sim-print-preview" type="button">👁 Prévia da Folha de Impressão</button>
             </div>
             <div id="print-sim-slot"></div>
           </div>
@@ -728,7 +800,7 @@ export function registerAct2Extensions(engine) {
           slot.innerHTML = `
             <div class="print-preview-modal">
               <div style="font-size:10px; color:#15803d; font-weight:700; margin-bottom:6px;">
-                [PRÉ-VISUALIZAÇÃO @media print ATIVA]
+                [FOLHA DE IMPRESSÃO GERADA]
               </div>
               <div style="font-size:13px; font-weight:700; border-bottom:1px solid #000; padding-bottom:5px; margin-bottom:8px;">
                 VANCE BIOTECH — ORDEM DE SILÊNCIO #001
@@ -743,7 +815,7 @@ export function registerAct2Extensions(engine) {
           `;
           terminal.reactOnce(
             'l20-printed',
-            'Funcionou!! A folha @media print revelou a assinatura de comando: VANCE 01! Envie essa chave para abrirmos o elevador do Cofre Leste!'
+            'A folha de impressão revelou a assinatura de comando do Julian! Mande esse código para fecharmos 100% do backup!'
           );
         };
 
@@ -758,7 +830,6 @@ export function registerAct2Extensions(engine) {
           showInlinePrintPreview();
         });
 
-        // Listener global limpo automaticamente via engine.cleanup()
         engine.addLevelListener(window, 'beforeprint', () => {
           showInlinePrintPreview();
         });
@@ -767,24 +838,52 @@ export function registerAct2Extensions(engine) {
   );
 
   // --------------------------------------------------------------------------
-  // V-MAIL: Pasta "Interceptados" (Fases 12, 15, 19)
+  // V-MAIL: Pasta "Backup S-04" (E-mails das Fases 11, 12, 15, 16, 17, 18, 19)
   // --------------------------------------------------------------------------
   engine.appExtensions.mailFolders.push({
-    id: 'interceptados',
-    label: 'Interceptados',
+    id: 'backup-s04',
+    label: 'Backup S-04',
     badgeClass: 'alert',
     mails: [
-      // FASE 12: Base64 Q09CQUlBIDA3 -> COBAIA 07
+      // FASE 11 (Pista diegética): Neurologia
       {
-        id: 'mail-base64-12',
+        id: 'mail-neurologia-11',
+        sender: 'Dra. Clara Rezende — Neurologia <neuro@vancebiotech.corp>',
+        subject: 'Neurologia // Divergências em Prontuario_S07.doc',
+        date: '19/04 02:41',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">Neurologia // Divergências em Prontuario_S07.doc</div>
+              <div class="vmail-headers">
+                <span>De: Dra. Clara Rezende &lt;neuro@vancebiotech.corp&gt;</span>
+                <span>Para: Dra. Amanda Salles &lt;a.salles@vancebiotech.corp&gt;</span>
+                <span>Data: 19/04 02:41</span>
+              </div>
+            </div>
+            <div class="vmail-body">Amanda,
+
+Cruzei os dois laudos em Prontuario_S07.doc; há 7 contradições que formam as iniciais da sequela.
+
+Não deixe o Julian perceber que você acessou o exame real da Sala Branca.
+
+— Dra. Clara (Neurologia)</div>
+          `;
+        },
+      },
+
+      // FASE 12: Diretoria_AEGIS.eml (Q09CQUlBIDA3 -> COBAIA 07)
+      {
+        id: 'mail-diretoria-aegis-12',
         sender: 'Dr. Julian Vance <j.vance@vancebiotech.corp>',
-        subject: 'INTERCEPTADO // Diretoria AEGIS — Sujeito Prioritário',
+        subject: 'Diretoria_AEGIS.eml — Assunto: Q09CQUlBIDA3',
         date: '19/04 02:55',
         render(readerEl) {
           readerEl.innerHTML = `
             <div class="vmail-meta">
-              <div class="vmail-subject">INTERCEPTADO // Diretoria AEGIS — Sujeito Prioritário</div>
+              <div class="vmail-subject">Q09CQUlBIDA3</div>
               <div class="vmail-headers">
+                <span>Arquivo: Diretoria_AEGIS.eml</span>
                 <span>De: Dr. Julian Vance &lt;j.vance@vancebiotech.corp&gt;</span>
                 <span>Para: Conselho Diretor AEGIS &lt;board@aegis-sec.mil&gt;</span>
                 <span>Data: 19/04 02:55</span>
@@ -792,15 +891,11 @@ export function registerAct2Extensions(engine) {
             </div>
             <div class="vmail-body">Senhores,
 
-A transferência para a Sala Branca foi concluída antes da invasão da Dra. Amanda. Para evitar vazamento nos logs em texto plano, o identificador do sujeito prioritário foi codificado em Base64 abaixo:</div>
+A transferência para a Sala Branca foi concluída antes da invasão da Dra. Amanda. Conforme norma do gateway externo (Guia_Cripto.txt), o assunto deste comunicado foi transmitido codificado:</div>
 
             <div class="base64-block">
               <code id="base64-secret-str">Q09CQUlBIDA3</code>
-              <button class="app-btn primary" id="btn-copy-b64" type="button">📋 Copiar Base64</button>
-            </div>
-
-            <div style="font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted); margin-top:4px;">
-              Dica técnica: Execute <code>atob("Q09CQUlBIDA3")</code> no Console do navegador (F12) ou no Console embutido do painel <strong>[ ? F12 / DIAGNÓSTICO ]</strong>.
+              <button class="app-btn primary" id="btn-copy-b64" type="button">📋 Copiar Assunto</button>
             </div>
           `;
 
@@ -809,24 +904,23 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             try {
               await navigator.clipboard.writeText('Q09CQUlBIDA3');
             } catch {}
-            diagnostics.log('Base64 copiado. Experimente digitar: atob("Q09CQUlBIDA3")', 'info');
           });
         },
       },
 
-      // FASE 15: Foto Estourada da Câmara Criogênica (Exposição + Contraste -> CRIO 02)
+      // FASE 15: Manutencao_Sub.jpg (Exposição + Contraste -> CRIO 02)
       {
-        id: 'mail-foto-camara-15',
-        sender: 'Sensor Câmera Subsolo <cam02@vancebiotech.corp>',
-        subject: 'ANEXO: FOTO_CAMARA_SUBSOLO.raw (Exposição Estourada)',
+        id: 'mail-manutencao-sub-15',
+        sender: 'Manutenção Subsolo <manutencao@vancebiotech.corp>',
+        subject: 'ANEXO: Manutencao_Sub.jpg (Flash Estourado)',
         date: '19/04 03:04',
         render(readerEl) {
           readerEl.innerHTML = `
             <div class="vmail-meta">
-              <div class="vmail-subject">ANEXO: FOTO_CAMARA_SUBSOLO.raw</div>
+              <div class="vmail-subject">ANEXO: Manutencao_Sub.jpg</div>
               <div class="vmail-headers">
-                <span>De: Câmera Automática — Ala Criogênica</span>
-                <span>Status do Sensor: Superexposição severa detectada (+2.8 EV)</span>
+                <span>De: Manutenção Subsolo &lt;manutencao@vancebiotech.corp&gt;</span>
+                <span>Status da Captura: Superexposição (+2.8 EV)</span>
               </div>
             </div>
 
@@ -836,15 +930,12 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
               </div>
               <div class="slider-panel">
                 <div class="slider-group">
-                  <div class="slider-head"><span>EXPOSIÇÃO</span><span id="crio-exp-val">+100%</span></div>
+                  <div class="slider-head"><span>EXPOSIÇÃO</span><span id="crio-exp-val">+96%</span></div>
                   <input id="crio-exp" type="range" min="-100" max="100" value="96" />
                 </div>
                 <div class="slider-group">
                   <div class="slider-head"><span>CONTRASTE</span><span id="crio-con-val">15%</span></div>
                   <input id="crio-con" type="range" min="10" max="300" value="15" />
-                </div>
-                <div style="font-size:10px; color:var(--os-text-muted); line-height:1.45;">
-                  Reduza a exposição e aumente o contraste para recuperar a etiqueta gravada na câmara.
                 </div>
               </div>
             </div>
@@ -855,7 +946,6 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
           const W = canvas.width;
           const H = canvas.height;
 
-          // Desenha cena real da câmara criogênica em offscreen
           const scene = document.createElement('canvas');
           scene.width = W;
           scene.height = H;
@@ -864,21 +954,18 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
           sCtx.fillStyle = '#0c131c';
           sCtx.fillRect(0, 0, W, H);
 
-          // Estrutura metálica da câmara
           sCtx.fillStyle = '#182433';
           sCtx.fillRect(28, 18, W - 56, H - 36);
           sCtx.strokeStyle = '#475569';
           sCtx.lineWidth = 3;
           sCtx.strokeRect(28, 18, W - 56, H - 36);
 
-          // Visor de vidro congelado
           sCtx.fillStyle = '#1e3a5f';
           sCtx.fillRect(62, 42, W - 124, 72);
           sCtx.strokeStyle = '#93c5fd';
           sCtx.lineWidth = 2;
           sCtx.strokeRect(62, 42, W - 124, 72);
 
-          // Placa metálica com etiqueta CRIO 02
           sCtx.fillStyle = '#0f172a';
           sCtx.fillRect(72, 130, W - 144, 62);
           sCtx.strokeStyle = '#38bdf8';
@@ -903,13 +990,12 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
           const conVal = readerEl.querySelector('#crio-con-val');
 
           const renderPhoto = () => {
-            const exp = Number(expSlider.value); // -100..100 (96 = estourado branco)
-            const con = Number(conSlider.value) / 100; // 0.1..3.0
+            const exp = Number(expSlider.value);
+            const con = Number(conSlider.value) / 100;
 
             expVal.textContent = `${exp >= 0 ? '+' : ''}${exp}%`;
             conVal.textContent = `${conSlider.value}%`;
 
-            // Offset de brilho de superexposição
             const brightShift = exp * 2.55;
             const out = outImg.data;
 
@@ -926,7 +1012,7 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             if (exp <= 18 && con >= 0.9) {
               terminal.reactOnce(
                 'l15-crio-revealed',
-                'A foto apareceu!! É a etiqueta da unidade de estase: CRIO 02!'
+                'A foto finalmente ficou legível! Olha a placa metálica na porta da câmara!'
               );
             }
           };
@@ -937,11 +1023,89 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
         },
       },
 
-      // FASE 19: Gravação de Voz Invertida (AudioBuffer.reverse() -> PROTOCOLO)
+      // FASE 16 (Pista diegética): Fornecedor
       {
-        id: 'mail-fita-voz-19',
+        id: 'mail-fornecedor-16',
+        sender: 'Fornecedor Químico <pedidos@biosupply-ind.com>',
+        subject: 'Fornecedor // Erro de formatação em Formula_X.doc',
+        date: '19/04 03:09',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">Fornecedor // Erro de formatação em Formula_X.doc</div>
+              <div class="vmail-headers">
+                <span>De: BioSupply Industrial &lt;pedidos@biosupply-ind.com&gt;</span>
+                <span>Para: Laboratório Setor 04 &lt;lab04@vancebiotech.corp&gt;</span>
+                <span>Data: 19/04 03:09</span>
+              </div>
+            </div>
+            <div class="vmail-body">Prezados,
+
+O arquivo Formula_X.doc veio com erro de espaçamento (line-height: 0.2); copie o parágrafo e cole num campo de texto para ler.
+
+Atenciosamente,
+Logística Farmacológica BioSupply</div>
+          `;
+        },
+      },
+
+      // FASE 17 (Pista diegética): Tiago -> Amanda
+      {
+        id: 'mail-tiago-amanda-17',
+        sender: 'Tiago Mendes <t.mendes@vancebiotech.corp>',
+        subject: 'Tiago -> Amanda // Sobre suas notas no Log_0333',
+        date: '19/04 03:16',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">Tiago -&gt; Amanda // Sobre suas notas no Log_0333</div>
+              <div class="vmail-headers">
+                <span>De: Tiago Mendes &lt;t.mendes@vancebiotech.corp&gt;</span>
+                <span>Para: Dra. Amanda Salles &lt;a.salles@vancebiotech.corp&gt;</span>
+                <span>Data: 19/04 03:16</span>
+              </div>
+            </div>
+            <div class="vmail-body">Amanda,
+
+Eu sei que você continua usando inversão horizontal (scaleX(-1)) nas mensagens do Log_0333 para burlar os bots de leitura da diretoria.
+
+Se alguém de fora precisar ler onde ficaram os discos físicos, basta inverter de volta ou remover o scaleX(-1) no estilo do bloco.
+
+— Tiago</div>
+          `;
+        },
+      },
+
+      // FASE 18 (Pista diegética): Auditoria
+      {
+        id: 'mail-auditoria-18',
+        sender: 'Auditoria Interna <auditoria@vancebiotech.corp>',
+        subject: 'Auditoria // Anomalia em Repasses_2026.csv',
+        date: '19/04 03:22',
+        render(readerEl) {
+          readerEl.innerHTML = `
+            <div class="vmail-meta">
+              <div class="vmail-subject">Auditoria // Anomalia em Repasses_2026.csv</div>
+              <div class="vmail-headers">
+                <span>De: Auditoria Interna &lt;auditoria@vancebiotech.corp&gt;</span>
+                <span>Para: Compliance &lt;compliance@vancebiotech.corp&gt;</span>
+                <span>Data: 19/04 03:22</span>
+              </div>
+            </div>
+            <div class="vmail-body">Relatório Preliminar:
+
+Todos os pagamentos clandestinos em Repasses_2026.csv foram lançados após as 00:00.
+
+Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrugada e identificar o codinome da operação financiadora.</div>
+          `;
+        },
+      },
+
+      // FASE 19: Audio_Vance.wav (Deck Reversível -> PROTOCOLO)
+      {
+        id: 'mail-audio-vance-19',
         sender: 'Dr. Julian Vance <j.vance@vancebiotech.corp>',
-        subject: 'GRAVAÇÃO DE VOZ — DR. JULIAN VANCE (Fita Magnética)',
+        subject: 'ANEXO: Audio_Vance.wav (Gravação Sala de Controle)',
         date: '19/04 03:27',
         render(readerEl, { registerCleanup }) {
           let isReversed = true;
@@ -962,19 +1126,17 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
 
           readerEl.innerHTML = `
             <div class="vmail-meta">
-              <div class="vmail-subject">GRAVAÇÃO DE VOZ — DR. JULIAN VANCE</div>
+              <div class="vmail-subject">ANEXO: Audio_Vance.wav</div>
               <div class="vmail-headers">
                 <span>De: Gravador Pessoal — Sala de Controle</span>
-                <span>Arquivo: VANCE_MEMO_0327.tape (Codificação: Buffer Reverso)</span>
+                <span>Arquivo: Audio_Vance.wav</span>
               </div>
             </div>
 
-            <div class="vmail-body">Gravação anexada pelo Dr. Julian Vance minutos antes do selamento total. O sinal foi gravado com a fita invertida.</div>
-
             <div class="tape-deck-card">
               <div class="tape-deck-header">
-                <span>📼 DECK MAGNÉTICO — WEB AUDIO BUFFER</span>
-                <span id="tape-dir-pill" class="tape-direction-pill rev">◄◄ FITA INVERTIDA (REVERSO)</span>
+                <span>📼 DECK DE ÁUDIO — Audio_Vance.wav</span>
+                <span id="tape-dir-pill" class="tape-direction-pill rev">◄◄ ROTAÇÃO INVERTIDA</span>
               </div>
 
               <canvas id="tape-wave-canvas" class="tape-waveform-canvas" width="420" height="76"></canvas>
@@ -985,7 +1147,7 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
               </div>
 
               <div class="tape-transcript-box" id="tape-transcript">
-                Pronto para reprodução. (Modo atual: áudio de trás para frente)
+                Pronto para reprodução.
               </div>
             </div>
           `;
@@ -1003,7 +1165,6 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             wCtx.fillStyle = '#03060a';
             wCtx.fillRect(0, 0, W, H);
 
-            // Desenha 4 envelopes silábicos (invertidos ou normais)
             const bars = 68;
             for (let i = 0; i < bars; i++) {
               const norm = i / bars;
@@ -1033,14 +1194,14 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             if (isReversed) {
               transcriptEl.style.color = '#fbbf24';
               transcriptEl.textContent =
-                '◄◄ [AUDIO REVERSO]: "...OLOCOTORP ...o raicini .ecnaV nailuJ .rD..." (Incompreensível — tente inverter a fita!)';
+                '◄◄ [ÁUDIO REVERSO]: "...OLOCOTORP ...o raicini .ecnaV nailuJ .rD..."';
             } else {
               transcriptEl.style.color = '#4ade80';
               transcriptEl.textContent =
-                '►► [FITA INVERTIDA — ÁUDIO NORMAL]: "Dr. Julian Vance. Selar o Setor 04 imediatamente. Iniciar o... PROTOCOLO."';
+                '►► [ÁUDIO NORMAL]: "Dr. Julian Vance. Selar o Setor 04 imediatamente. Iniciar o... PROTOCOLO."';
               terminal.reactOnce(
                 'l19-reversed',
-                'Agora sim deu pra ouvir claramente!! A palavra ditada pelo Julian no final da fita é: PROTOCOLO!'
+                'Agora sim deu pra entender o que o Julian disse no final da gravação! Mande essa palavra no terminal.'
               );
             }
 
@@ -1078,9 +1239,7 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             stopTape();
             isReversed = !isReversed;
             audio.playKeyClick(isReversed ? -120 : 180);
-            dirPill.textContent = isReversed
-              ? '◄◄ FITA INVERTIDA (REVERSO)'
-              : '►► FITA REVERTIDA (NORMAL)';
+            dirPill.textContent = isReversed ? '◄◄ ROTAÇÃO INVERTIDA' : '►► ROTAÇÃO NORMAL';
             dirPill.className = `tape-direction-pill ${isReversed ? 'rev' : 'fwd'}`;
             startPlayback();
           });
@@ -1090,21 +1249,41 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
   });
 
   // --------------------------------------------------------------------------
-  // V-CHAT: Canais do Ato II (Fases 14 e 17)
+  // V-CHAT: Canais do Ato II (#lab-neuro, #diretoria-privado, #manutencao, #log-0333, #seguranca)
   // --------------------------------------------------------------------------
   engine.appExtensions.chatChannels.push(
-    // FASE 14: Mensagens Removidas com atributo real data-msg -> APAGAMENTO
+    // FASE 13 (Pista diegética): #lab-neuro
     {
-      id: 'removidas',
-      label: '# arquivo-deletado',
+      id: 'lab-neuro',
+      label: '# lab-neuro',
+      badge: 'RGB',
+      title: '# lab-neuro — Equipe de Neuroimagem',
+      render(box) {
+        box.innerHTML = `
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Dr. Henrique (Neuroimagem)</span><span class="chat-time">02:58</span></div>
+            <div class="chat-text">Pessoal, o scanner da Sala Branca voltou a jogar interferência pesada na Ressonancia_S07.img.</div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Dra. Paula (Lab Neuro)</span><span class="chat-time">02:59</span></div>
+            <div class="chat-text">O mapeamento limpo fica só no canal Azul (B); zere Vermelho e Verde nos sliders RGB do visualizador.</div>
+          </div>
+        `;
+      },
+    },
+
+    // FASE 14: #diretoria-privado (data-msg -> APAGAMENTO)
+    {
+      id: 'diretoria-privado',
+      label: '# diretoria-privado',
       badge: 'DEL',
       badgeClass: 'alert',
-      title: '# arquivo-deletado — Log Censurado (S-07)',
+      title: '# diretoria-privado — Canal Moderado',
       render(box) {
         box.innerHTML = `
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Sistema de Moderação</span><span class="chat-time">03:01</span></div>
-            <div class="chat-text">3 mensagens violaram a Diretiva de Confidencialidade e foram ocultadas visualmente pelo Administrador.</div>
+            <div class="chat-text">3 mensagens violaram a Diretiva de Confidencialidade e foram ocultadas visualmente.</div>
           </div>
 
           <div class="chat-msg removed-msg" id="deleted-msg-1" data-msg="Amanda: Tiago, eu vi os exames do Lucas na Sala Branca. Não é terapia.">
@@ -1121,35 +1300,64 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             <div class="chat-msg-head"><span class="chat-author" style="color:#f87171;">Dra. Amanda Salles</span><span class="chat-time">03:04</span></div>
             <div class="removed-placeholder" data-msg="Amanda: É um procedimento de APAGAMENTO neural total. Chave do protocolo: APAGAMENTO">[Removida pelo Administrador]</div>
           </div>
-
-          <div style="margin-top:6px;">
-            <button class="app-btn" id="vchat-inspect-del" type="button">🛠 Inspecionar Atributos DOM (F12)</button>
-          </div>
         `;
-
-        box.querySelector('#vchat-inspect-del')?.addEventListener('click', () => {
-          diagnostics.toggle(true);
-        });
       },
     },
 
-    // FASE 17: Log das 03:33 com transform: scaleX(-1) -> COFRE LESTE
+    // FASE 15 (Pista diegética): #manutencao
+    {
+      id: 'manutencao',
+      label: '# manutencao',
+      badge: 'CAM',
+      title: '# manutencao — Equipe Técnica Subsolo',
+      render(box) {
+        box.innerHTML = `
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Marcos (Manutenção)</span><span class="chat-time">03:05</span></div>
+            <div class="chat-text">A foto Manutencao_Sub.jpg que subiu pro V-Mail saiu toda estourada de branco por causa do flash do corredor.</div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Renato (Técnico)</span><span class="chat-time">03:06</span></div>
+            <div class="chat-text">Tranquilo — se baixar a exposição e subir o contraste no visualizador, dá pra ler a placa.</div>
+          </div>
+        `;
+      },
+    },
+
+    // FASE 17: #log-0333 (scaleX(-1) -> COFRE LESTE)
     {
       id: 'log-0333',
       label: '# log-0333',
       badge: '03:33',
-      title: '# log-0333 — Transmissão Espelhada',
+      title: '# log-0333 — Anotação de Backup',
       render(box) {
         box.innerHTML = `
           <div class="chat-msg">
-            <div class="chat-msg-head"><span class="chat-author">Daemon de Backup S-04</span><span class="chat-time">03:33</span></div>
-            <div class="chat-text">Pacote de saída corrompido durante inversão de matriz gráfica (<code>transform: scaleX(-1)</code>):</div>
+            <div class="chat-msg-head"><span class="chat-author">Dra. Amanda Salles</span><span class="chat-time">03:33</span></div>
+            <div class="chat-text">Registro salvo no Log_0333:</div>
             <div id="mirrored-log-0333" class="mirrored-message-box" style="transform: scaleX(-1);">
               DISCOS FÍSICOS DO PROJETO SINAPSE TRANCADOS POR VANCE NO: COFRE LESTE
             </div>
           </div>
-          <div style="margin-top:4px; font-family:var(--font-mono); font-size:11px; color:var(--os-text-muted);">
-            Dica: Você pode ler no espelho ou abrir o Inspetor F12 e trocar <code>transform: scaleX(-1)</code> por <code>none</code>.
+        `;
+      },
+    },
+
+    // FASE 19 (Pista diegética): #seguranca
+    {
+      id: 'seguranca',
+      label: '# seguranca',
+      badge: 'WAV',
+      title: '# seguranca — Turno da Sala de Controle',
+      render(box) {
+        box.innerHTML = `
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Guarda Freitas</span><span class="chat-time">03:28</span></div>
+            <div class="chat-text">Ouviu o arquivo Audio_Vance.wav que caiu no V-Mail? Parece chiado ao contrário.</div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-msg-head"><span class="chat-author">Guarda Lima</span><span class="chat-time">03:29</span></div>
+            <div class="chat-text">O gravador pessoal do Dr. Vance sempre salva com rotação invertida por segurança. É só acionar "Inverter Fita" no deck que toca normal.</div>
           </div>
         `;
       },
@@ -1157,19 +1365,20 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
   );
 
   // --------------------------------------------------------------------------
-  // EXPLORADOR: Atalhos dos Arquivos do Ato II
+  // EXPLORADOR: Atalhos de todos os arquivos e logs do Ato II
   // --------------------------------------------------------------------------
   engine.appExtensions.explorerItems.push(
-    { name: 'PRONTUARIO_S07.vdoc', icon: '🩺', meta: 'Ato II · Fase 11', open: () => wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true }) },
-    { name: 'BASE64_AEGIS.msg', icon: '🔐', meta: 'Ato II · Fase 12', open: () => wm.launchApp('vmail', { folder: 'interceptados', mailId: 'mail-base64-12', recreate: true }) },
-    { name: 'TOMOGRAFIA_S07.vdoc', icon: '🧠', meta: 'Ato II · Fase 13', open: () => wm.launchApp('vdocs', { docId: 'tomografia-s07', recreate: true }) },
-    { name: 'CHAT_DELETADO.log', icon: '🗑', meta: 'Ato II · Fase 14', open: () => wm.launchApp('vchat', { channel: 'removidas', recreate: true }) },
-    { name: 'FOTO_CAMARA.raw', icon: '📷', meta: 'Ato II · Fase 15', open: () => wm.launchApp('vmail', { folder: 'interceptados', mailId: 'mail-foto-camara-15', recreate: true }) },
-    { name: 'FORMULA_07.vdoc', icon: '⚗', meta: 'Ato II · Fase 16', open: () => wm.launchApp('vdocs', { docId: 'formula-quimica', recreate: true }) },
-    { name: 'LOG_0333.chat', icon: '🪞', meta: 'Ato II · Fase 17', open: () => wm.launchApp('vchat', { channel: 'log-0333', recreate: true }) },
-    { name: 'REPASSES_AEGIS.vdoc', icon: '💰', meta: 'Ato II · Fase 18', open: () => wm.launchApp('vdocs', { docId: 'planilha-repasses', recreate: true }) },
-    { name: 'FITA_VANCE.tape', icon: '📼', meta: 'Ato II · Fase 19', open: () => wm.launchApp('vmail', { folder: 'interceptados', mailId: 'mail-fita-voz-19', recreate: true }) },
-    { name: 'ORDEM_SILENCIO.vdoc', icon: '🖨', meta: 'Ato II · Fase 20', open: () => wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true }) }
+    { name: 'Prontuario_S07.doc', icon: '🩺', meta: 'V-Docs · Fase 11', open: () => wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true }) },
+    { name: 'Diretoria_AEGIS.eml', icon: '🔐', meta: 'V-Mail · Fase 12', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-diretoria-aegis-12', recreate: true }) },
+    { name: 'Guia_Cripto.txt', icon: '📘', meta: 'V-Docs · Cripto', open: () => wm.launchApp('vdocs', { docId: 'guia-cripto', recreate: true }) },
+    { name: 'Ressonancia_S07.img', icon: '🧠', meta: 'V-Docs · Fase 13', open: () => wm.launchApp('vdocs', { docId: 'ressonancia-s07', recreate: true }) },
+    { name: 'chat_daemon.log', icon: '🗒', meta: 'Log · V-Chat', open: () => wm.launchApp('vdocs', { docId: 'chat-daemon-log', recreate: true }) },
+    { name: 'Manutencao_Sub.jpg', icon: '📷', meta: 'V-Mail · Fase 15', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-manutencao-sub-15', recreate: true }) },
+    { name: 'Formula_X.doc', icon: '⚗', meta: 'V-Docs · Fase 16', open: () => wm.launchApp('vdocs', { docId: 'formula-x', recreate: true }) },
+    { name: 'Log_0333.chat', icon: '🪞', meta: 'V-Chat · Fase 17', open: () => wm.launchApp('vchat', { channel: 'log-0333', recreate: true }) },
+    { name: 'Repasses_2026.csv', icon: '💰', meta: 'V-Docs · Fase 18', open: () => wm.launchApp('vdocs', { docId: 'repasses-2026', recreate: true }) },
+    { name: 'Audio_Vance.wav', icon: '📼', meta: 'V-Mail · Fase 19', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-audio-vance-19', recreate: true }) },
+    { name: 'print_spooler.log', icon: '🗒', meta: 'Log · Impressão', open: () => wm.launchApp('vdocs', { docId: 'print-spooler-log', recreate: true }) },
+    { name: 'Ordem_Silencio.doc', icon: '🖨', meta: 'V-Docs · Fase 20', open: () => wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true }) }
   );
 }
-

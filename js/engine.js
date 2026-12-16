@@ -11,6 +11,9 @@ import { AmandaTerminal, normalizeKey } from './terminal.js';
 import { runPrologue } from './levels/intro.js';
 import { ACT1_LEVELS, registerBaseApps } from './levels/act1.js';
 import { ACT2_LEVELS, registerAct2Extensions } from './levels/act2.js';
+import { ACT3_LEVELS, registerAct3Extensions } from './levels/act3.js';
+import { ACT4_LEVELS, registerAct4Extensions } from './levels/act4.js';
+import { ACT5_LEVELS, registerAct5Extensions } from './levels/act5.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
 const DEFAULT_TITLE = 'VanceOS v4.2 — Terminal Corporativo [SETOR 04]';
@@ -19,7 +22,9 @@ class ProtocoloAmandaEngine {
   constructor() {
     this.totalLevels = 50;
     this.levels = new Map();
-    [...ACT1_LEVELS, ...ACT2_LEVELS].forEach((lvl) => this.levels.set(lvl.id, lvl));
+    [...ACT1_LEVELS, ...ACT2_LEVELS, ...ACT3_LEVELS, ...ACT4_LEVELS, ...ACT5_LEVELS].forEach((lvl) =>
+      this.levels.set(lvl.id, lvl)
+    );
     this.maxImplementedLevel = Math.max(...this.levels.keys());
 
     // Registro modular de extensões de aplicativos (Atos II–V)
@@ -83,6 +88,9 @@ class ProtocoloAmandaEngine {
     this.wm.applySavedTheme();
     registerBaseApps(this);
     registerAct2Extensions(this);
+    registerAct3Extensions(this);
+    registerAct4Extensions(this);
+    registerAct5Extensions(this);
     this._bindGlobalShortcuts();
   }
 
@@ -136,9 +144,13 @@ class ProtocoloAmandaEngine {
       audio.playGlitchStatic(180);
     }
 
+    if (!this.saveData.startedAt) {
+      this.saveData.startedAt = Date.now();
+    }
+    this.saveData.attempts = this.saveData.attempts || 0;
     const targetLevel = Math.max(1, this.saveData.currentLevel || 1);
-    if (this.saveData.act2Completed || targetLevel > this.maxImplementedLevel) {
-      this._showAct2CompleteState();
+    if (this.saveData.act5Completed || targetLevel > this.maxImplementedLevel) {
+      this._showGameFinaleState();
     } else {
       this.loadLevel(targetLevel);
     }
@@ -237,13 +249,30 @@ class ProtocoloAmandaEngine {
 
     if (levelNum === 11) {
       this.terminal.addMessage(
-        '=== ATO II DESBLOQUEADO: "OS ARQUIVOS DO PROJETO SINAPSE" (FASES 11–20) ===',
+        '=== ATO II DESBLOQUEADO: "COLETANDO AS PROVAS DO BACKUP" (FASES 11–20) ===',
+        'system'
+      );
+    } else if (levelNum === 21) {
+      this.terminal.addMessage(
+        '=== ATO III DESBLOQUEADO: "O CERCO E A SABOTAGEM" (FASES 21–30) ===',
+        'system'
+      );
+    } else if (levelNum === 31) {
+      this.terminal.addMessage(
+        '=== ATO IV DESBLOQUEADO: "O RESET DE FÁBRICA" (FASES 31–40) ===',
+        'system'
+      );
+    } else if (levelNum === 41) {
+      this.terminal.addMessage(
+        '=== ATO V DESBLOQUEADO: "OXIGÊNIO E LIBERDADE" (FASES 41–50) ===',
         'system'
       );
     }
 
+    const actRoman =
+      level.act === 5 ? 'V' : level.act === 4 ? 'IV' : level.act === 3 ? 'III' : level.act === 2 ? 'II' : 'I';
     this.terminal.addMessage(
-      `[ATO ${level.act === 2 ? 'II' : 'I'} · FASE ${String(levelNum).padStart(2, '0')} — ${level.title.toUpperCase()}]`,
+      `[ATO ${actRoman} · FASE ${String(levelNum).padStart(2, '0')} — ${level.title.toUpperCase()}]`,
       'system'
     );
     this.terminal.addMessage(level.introMessage, 'amanda');
@@ -266,7 +295,7 @@ class ProtocoloAmandaEngine {
 
   _syncProtocolAndTelemetry(levelNum) {
     if (levelNum <= 10) {
-      const backupPct = Math.round(((levelNum - 1) / 10) * 50); // 0% -> 45% durante Ato I
+      const backupPct = Math.round(((levelNum - 1) / 10) * 20); // 0% -> 18% durante Ato I (20% ao concluir Fase 10)
       this.terminal.updateProtocolStatus({
         backupPct,
         factoryReset: 'BLOQUEADO',
@@ -275,21 +304,52 @@ class ProtocoloAmandaEngine {
       const o2 = Math.max(29, 34 - Math.floor((levelNum - 1) / 3));
       this.wm.updateTelemetry({ o2, o2Tag: 'BAIXO', doors: 'SELADAS', psi: 75, clock: '03:33' });
     } else if (levelNum <= 20) {
-      const backupPct = 50 + Math.round(((levelNum - 11) / 10) * 50); // 50% -> 95% durante Ato II
+      const backupPct = 20 + Math.round(((levelNum - 11) / 10) * 80); // 20% -> 92% durante Ato II (100% ao concluir Fase 20)
       this.terminal.updateProtocolStatus({
         backupPct,
-        factoryReset: 'EM CURSO',
-        oxygenDoors: 'PARCIAL',
+        factoryReset: 'BLOQUEADO',
+        oxygenDoors: 'CRÍTICO',
       });
       const o2 = Math.max(36, 41 - Math.floor((levelNum - 11) / 3));
       this.wm.updateTelemetry({ o2, o2Tag: 'BAIXO', doors: 'CELA ABERTA', psi: 62, clock: '03:33' });
+    } else if (levelNum <= 30) {
+      this.terminal.updateProtocolStatus({
+        backupPct: 100,
+        factoryReset: 'EM CURSO',
+        oxygenDoors: 'PARCIAL',
+      });
+      const o2 = Math.max(38, 48 - Math.floor((levelNum - 21) / 3));
+      this.wm.updateTelemetry({ o2, o2Tag: 'INSTÁVEL', doors: 'CERCO ATIVO', psi: 58, clock: '03:34' });
+    } else if (levelNum <= 40) {
+      this.terminal.updateProtocolStatus({
+        backupPct: 100,
+        factoryReset: 'EM CURSO',
+        oxygenDoors: 'PARCIAL',
+      });
+      const o2 = Math.max(46, 56 - Math.floor((levelNum - 31) / 4));
+      this.wm.updateTelemetry({ o2, o2Tag: 'ESTÁVEL', doors: 'RESET ATIVO', psi: 50, clock: '03:38' });
+    } else if (levelNum <= 50) {
+      this.terminal.updateProtocolStatus({
+        backupPct: 100,
+        factoryReset: 'EXECUTADO',
+        oxygenDoors: levelNum >= 49 ? 'NORMALIZADO' : 'PARCIAL',
+      });
+      if (levelNum > 41 && levelNum < 50) {
+        this.wm.updateTelemetry({
+          o2: '21.0',
+          o2Tag: 'NORMAL',
+          doors: levelNum >= 49 ? 'ABERTAS' : 'COMPORTAS',
+          psi: 75,
+          clock: '05:45',
+        });
+      }
     } else {
       this.terminal.updateProtocolStatus({
         backupPct: 100,
         factoryReset: 'EXECUTADO',
         oxygenDoors: 'NORMALIZADO',
       });
-      this.wm.updateTelemetry({ o2: 78, o2Tag: 'NORMAL', doors: 'DESTRAVADAS', psi: 38, clock: '03:35' });
+      this.wm.updateTelemetry({ o2: '21.0', o2Tag: 'NORMAL', doors: 'ABERTAS', psi: 75, clock: '06:02' });
     }
   }
 
@@ -305,6 +365,9 @@ class ProtocoloAmandaEngine {
     const level = this.levels.get(this.currentLevel);
     if (!level) return;
 
+    this.saveData.attempts = (this.saveData.attempts || 0) + 1;
+    this._persistSave();
+
     const normalized = normalizeKey(rawInput);
     const validAnswers = level.answers.map(normalizeKey);
 
@@ -319,28 +382,65 @@ class ProtocoloAmandaEngine {
       this.diagnostics.log(`Chave aceita na Fase ${String(level.id).padStart(2, '0')}: ${normalized}`, 'success');
 
       if (level.id === 10) {
-        // Transição cinematográfica do Ato I -> Ato II
+        // Transição cinematográfica do Ato I -> Ato II (Backup atinge 20%)
         this.saveData.act1Completed = true;
         this.saveData.currentLevel = 11;
         this._persistSave();
         audio.playHydraulicPiston();
         this.terminal.updateProtocolStatus({
-          backupPct: 50,
-          factoryReset: 'EM CURSO',
-          oxygenDoors: 'PARCIAL',
+          backupPct: 20,
+          factoryReset: 'BLOQUEADO',
+          oxygenDoors: 'CRÍTICO',
         });
         this.wm.updateTelemetry({ o2: 41, o2Tag: 'ESTÁVEL', doors: 'CELA ABERTA', psi: 62, clock: '03:33' });
         this.addLevelTimeout(() => {
           this.loadLevel(11);
         }, 1600);
       } else if (level.id === 20) {
-        // Encerramento do Ato II
+        // Transição do Ato II -> Ato III (Backup 100% -> Vance detecta e ativa o cerco!)
         this.saveData.act2Completed = true;
         this.saveData.currentLevel = 21;
         this._persistSave();
+        audio.playHydraulicPiston();
+        this.terminal.updateProtocolStatus({
+          backupPct: 100,
+          factoryReset: 'EM CURSO',
+          oxygenDoors: 'PARCIAL',
+        });
         this.addLevelTimeout(() => {
-          this._triggerAct2Finale();
-        }, 1000);
+          this.loadLevel(21);
+        }, 1600);
+      } else if (level.id === 30) {
+        // Transição do Ato III -> Ato IV
+        this.saveData.act3Completed = true;
+        this.saveData.currentLevel = 31;
+        this._persistSave();
+        audio.playHydraulicPiston();
+        this.addLevelTimeout(() => {
+          this.loadLevel(31);
+        }, 1500);
+      } else if (level.id === 40) {
+        // Transição do Ato IV -> Ato V ([2] RESET DE FÁBRICA: EXECUTADO)
+        this.saveData.act4Completed = true;
+        this.saveData.currentLevel = 41;
+        this._persistSave();
+        audio.playHydraulicPiston();
+        this.terminal.updateProtocolStatus({
+          backupPct: 100,
+          factoryReset: 'EXECUTADO',
+          oxygenDoors: 'PARCIAL',
+        });
+        this.addLevelTimeout(() => {
+          this.loadLevel(41);
+        }, 1500);
+      } else if (level.id === 50) {
+        // Encerramento definitivo do jogo (50/50 — LIVRE)
+        this.saveData.act5Completed = true;
+        this.saveData.currentLevel = 51;
+        this._persistSave();
+        this.addLevelTimeout(() => {
+          this._triggerGameFinale();
+        }, 900);
       } else {
         this.addLevelTimeout(() => {
           this.loadLevel(level.id + 1);
@@ -369,6 +469,163 @@ class ProtocoloAmandaEngine {
     this.hintIndex = Math.min(this.hintIndex + 1, level.hints.length - 1);
   }
 
+  _triggerGameFinale() {
+    this.cleanup();
+    audio.playCalmEnding();
+    this._syncProtocolAndTelemetry(51);
+    this._showGameFinaleState();
+  }
+
+  _showGameFinaleState() {
+    this.currentLevel = 51;
+    this.terminal.setLevelBadge(50, this.totalLevels);
+    this._syncProtocolAndTelemetry(51);
+    document.body.classList.add('daylight-finale');
+    this.terminal.el?.classList.add('finale-centered');
+    this.wm.getAllWindows().forEach((w) => this.wm.closeWindow(w.id));
+
+    const elapsedSec = Math.max(1, Math.floor((Date.now() - (this.saveData.startedAt || Date.now())) / 1000));
+    const mins = Math.floor(elapsedSec / 60);
+    const secs = elapsedSec % 60;
+    const formattedTime = mins > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s` : `${secs}s`;
+    const attempts = this.saveData.attempts || 50;
+
+    this.terminal.addMessage(
+      `=== PROTOCOLO AMANDA CONCLUÍDO (50/50 FASES) ===\n• BACKUP: 100% ENVIADO\n• VANCEOS: RESTAURADO\n• OXIGÊNIO: 21.0% NORMAL\n• PORTAS: ABERTAS\n\nTempo total: ${formattedTime} | Tentativas: ${attempts}\nObrigada por não desistir. — Dra. Amanda Salles`,
+      'system'
+    );
+
+    const existing = document.getElementById('game-finale-credits');
+    if (existing) existing.remove();
+
+    const credits = document.createElement('div');
+    credits.id = 'game-finale-credits';
+    credits.className = 'finale-credits-overlay';
+    credits.innerHTML = `
+      <div class="finale-credits-card">
+        <div class="finale-eyebrow">SUPERFÍCIE // AMANHECER — 06:02</div>
+        <h2 class="finale-title">PROTOCOLO AMANDA</h2>
+        <p class="finale-quote">
+          "Obrigada por ficar comigo da primeira até a última linha de código. Estamos livres."
+        </p>
+
+        <div class="finale-status-list">
+          <span>✓ BACKUP: 100% ENVIADO</span>
+          <span>✓ VANCEOS: RESTAURADO</span>
+          <span>✓ OXIGÊNIO: 21.0% NORMAL</span>
+          <span>✓ PORTAS: ABERTAS</span>
+        </div>
+
+        <div class="finale-stats-grid">
+          <div class="finale-stat">
+            <strong>${formattedTime}</strong>
+            <span>TEMPO TOTAL</span>
+          </div>
+          <div class="finale-stat">
+            <strong>${attempts}</strong>
+            <span>TENTATIVAS</span>
+          </div>
+          <div class="finale-stat">
+            <strong>50 / 50</strong>
+            <span>FASES CONCLUÍDAS</span>
+          </div>
+        </div>
+
+        <button id="btn-finale-restart" class="app-btn phosphor" type="button" style="margin-top:16px; padding:10px 22px;">
+          ↺ Reiniciar Protocolo Amanda
+        </button>
+      </div>
+    `;
+    document.body.appendChild(credits);
+
+    credits.querySelector('#btn-finale-restart')?.addEventListener('click', () => {
+      document.body.classList.remove('daylight-finale');
+      this.terminal.el?.classList.remove('finale-centered');
+      credits.remove();
+      this.resetProgress();
+    });
+  }
+
+  _triggerAct4Finale() {
+    this.cleanup();
+    audio.playHydraulicPiston();
+    setTimeout(() => audio.playCalmEnding(), 750);
+    this._syncProtocolAndTelemetry(41);
+    this._showAct4CompleteState();
+  }
+
+  _showAct4CompleteState() {
+    this.currentLevel = 41;
+    this.terminal.setLevelBadge(40, this.totalLevels);
+    this._syncProtocolAndTelemetry(41);
+    this.terminal.addMessage(
+      '=== ATO IV CONCLUÍDO: "O RESET DE FÁBRICA" (40/50 FASES) ===\nvanceos --factory-reset EXECUTADO! Privilégios do Dr. Julian Vance revogados.\nPronto para o grande final no Ato V (Fases 41–50).',
+      'system'
+    );
+
+    this.wm.createWindow({
+      id: 'act4-complete',
+      title: 'PROTOCOLO AMANDA — Ato IV Concluído',
+      icon: '❖',
+      width: 540,
+      height: 310,
+      content: `
+        <div style="padding:20px; font-family:var(--font-mono); line-height:1.65;">
+          <div style="color:#22c55e; font-size:15px; font-weight:700; margin-bottom:10px;">
+            ✓ RESET DE FÁBRICA EXECUTADO — DOSSIÊ ENVIADO (40/50)
+          </div>
+          <p style="font-size:12px; color:var(--os-text-muted); margin-bottom:14px;">
+            [1] BACKUP DE ARQUIVOS: 100%<br/>
+            [2] RESET DE FÁBRICA: EXECUTADO<br/>
+            [3] OXIGÊNIO &amp; PORTAS: PRONTO PARA LIBERAÇÃO NO ATO V
+          </p>
+          <p style="font-size:11.5px; color:var(--os-text-dim);">
+            A arquitetura modular está pronta para acoplar <code>js/levels/act5.js</code> (Fases 41–50).
+          </p>
+        </div>
+      `,
+    });
+  }
+
+  _triggerAct3Finale() {
+    this.cleanup();
+    audio.playHydraulicPiston();
+    setTimeout(() => audio.playCalmEnding(), 750);
+    this._syncProtocolAndTelemetry(31);
+    this._showAct3CompleteState();
+  }
+
+  _showAct3CompleteState() {
+    this.currentLevel = 31;
+    this.terminal.setLevelBadge(30, this.totalLevels);
+    this._syncProtocolAndTelemetry(31);
+    this.terminal.addMessage(
+      '=== ATO III CONCLUÍDO: "O CERCO E A SABOTAGEM" (30/50 FASES) ===\nBarramento reiniciado e cerco do Dr. Julian Vance rompido! Reset de Fábrica pronto para a fase final.\nPronto para expandir para o Ato IV (Fases 31–40).',
+      'system'
+    );
+
+    this.wm.createWindow({
+      id: 'act3-complete',
+      title: 'PROTOCOLO AMANDA — Ato III Concluído',
+      icon: '❖',
+      width: 540,
+      height: 310,
+      content: `
+        <div style="padding:20px; font-family:var(--font-mono); line-height:1.65;">
+          <div style="color:#22c55e; font-size:15px; font-weight:700; margin-bottom:10px;">
+            ✓ CERCO ROMPIDO — BARRAMENTO ELÉTRICO REINICIADO (30/50)
+          </div>
+          <p style="font-size:12px; color:var(--os-text-muted); margin-bottom:14px;">
+            Backup em 100% e sabotagem do núcleo concluída. Todas as 30 fases dos Atos I, II e III foram superadas com sucesso.
+          </p>
+          <p style="font-size:11.5px; color:var(--os-text-dim);">
+            A arquitetura modular de VanceOS está pronta para acoplar <code>js/levels/act4.js</code> (Fases 31–40).
+          </p>
+        </div>
+      `,
+    });
+  }
+
   _triggerAct2Finale() {
     this.cleanup();
     audio.playHydraulicPiston();
@@ -382,7 +639,7 @@ class ProtocoloAmandaEngine {
     this.terminal.setLevelBadge(20, this.totalLevels);
     this._syncProtocolAndTelemetry(21);
     this.terminal.addMessage(
-      '=== ATO II CONCLUÍDO: "OS ARQUIVOS DO PROJETO SINAPSE" (20/50 FASES) ===\nAssinatura VANCE 01 aceita! Elevador do Cofre Leste liberado com Lucas a salvo.\nPronto para expandir para o Ato III (Fases 21–30).',
+      '=== ATO II CONCLUÍDO: "COLETANDO AS PROVAS DO BACKUP" (20/50 FASES — BACKUP 100%) ===\nAssinatura VANCE 01 aceita! Todas as provas foram copiadas e o elevador do Cofre Leste foi liberado.\nPronto para expandir para o Ato III (Fases 21–30).',
       'system'
     );
 
