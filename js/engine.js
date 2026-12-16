@@ -14,6 +14,7 @@ import { ACT2_LEVELS, registerAct2Extensions } from './levels/act2.js';
 import { ACT3_LEVELS, registerAct3Extensions } from './levels/act3.js';
 import { ACT4_LEVELS, registerAct4Extensions } from './levels/act4.js';
 import { ACT5_LEVELS, registerAct5Extensions } from './levels/act5.js';
+import { registerDistractorNoise } from './levels/distractors.js';
 import {
   isAuthReady,
   onOperatorAuthChange,
@@ -97,6 +98,7 @@ class ProtocoloAmandaEngine {
 
     this.wm.applySavedTheme();
     registerBaseApps(this);
+    registerDistractorNoise(this);
     registerAct2Extensions(this);
     registerAct3Extensions(this);
     registerAct4Extensions(this);
@@ -367,16 +369,25 @@ class ProtocoloAmandaEngine {
     this.terminal.addMessage(level.introMessage, 'amanda');
 
     this.diagnostics.log(
-      `Fase ${String(levelNum).padStart(2, '0')} carregada: "${level.title}". App: ${level.appHint}`,
+      `Fase ${String(levelNum).padStart(2, '0')} iniciada: "${level.title}". Explore os aplicativos e registros do VanceOS.`,
       'info'
     );
 
-    // Abre ou atualiza automaticamente o aplicativo correspondente à fase
+    // Modo Hardcore Investigation: NÃO abre automaticamente o app/arquivo da pista.
+    // Executa apenas efeitos de ambiente (ex: telemetria, <meta>, overlays de bloqueio) sem abrir o app da resposta.
     if (typeof level.onEnter === 'function') {
       level.onEnter(this);
-    } else if (levelNum === 1) {
-      this.wm.launchApp('aviso-s04');
     }
+
+    // Bloqueia o botão [PISTA] pelos primeiros 3 minutos (180s) de cada fase
+    const HINT_LOCK_MS = 180000;
+    this.hintUnlockAt = Date.now() + HINT_LOCK_MS;
+    const syncHintTimer = () => {
+      const remSec = Math.max(0, Math.ceil((this.hintUnlockAt - Date.now()) / 1000));
+      this.terminal.setHintCooldown(remSec);
+    };
+    syncHintTimer();
+    this.addLevelInterval(syncHintTimer, 1000);
 
     // Atualiza Painel de Status dos 3 Estágios do Vance Protocol + Telemetria
     this._syncProtocolAndTelemetry(levelNum);
@@ -554,9 +565,20 @@ class ProtocoloAmandaEngine {
   }
 
   giveProgressiveHint() {
+    const remSec = Math.max(0, Math.ceil(((this.hintUnlockAt || 0) - Date.now()) / 1000));
+    if (remSec > 0) {
+      const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const s = String(remSec % 60).padStart(2, '0');
+      this.terminal.addMessage(
+        `A interferência ainda está forte demais... aguarde ${m}:${s} antes de tentar recuperar um fragmento de memória.`,
+        'system'
+      );
+      return;
+    }
+
     const level = this.levels.get(this.currentLevel);
     if (!level || !level.hints?.length) {
-      this.terminal.addMessage('Não me lembro de mais nada sobre esse arquivo... Tente revisar os logs do VanceOS.', 'amanda');
+      this.terminal.addMessage('Minha mente está turva... tente cruzar os registros antigos espalhados pelo sistema.', 'amanda');
       return;
     }
 

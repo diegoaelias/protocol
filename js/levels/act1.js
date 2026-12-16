@@ -15,139 +15,136 @@ export const ACT1_LEVELS = [
     id: 1,
     act: 1,
     title: 'Autoria do Bloqueio',
-    appHint: 'aviso-s04',    introMessage:
-      'Consegui abrir a sessão! O ar aqui na cela está ficando pesado... O painel oficial diz que a sala está vazia, mas alguém de dentro assinou o selamento manual. Preciso do sobrenome de quem autorizou o bloqueio para inicializar o índice do Vance Protocol.',
+    introMessage:
+      'O ar aqui embaixo está ficando pesado... O painel da parede piscou três vezes antes de travar no comunicado de isolamento. Dizem que a sala está vazia, mas alguém daqui de dentro assinou esse bloqueio. Preciso do sobrenome de quem autorizou o selamento.',
     hints: [
-      'A tela "Aviso Oficial S-04" costuma gerar um relatório de erro no boot. Você chegou a abrir o boot_err.log na área de trabalho?',
-      'O boot_err.log registra falhas de renderização do Aviso Oficial S-04. Olhe com calma o que ele anotou sobre o rodapé.',
+      'Nem tudo que parece vazio na tela realmente está sem texto — especialmente perto das bordas escuras.',
+      'Os registros de inicialização do sistema costumam reclamar quando algo falha ao ser desenhado na tela.',
     ],
     successMessage:
-      'Vance... Eu já imaginava. O próprio Julian assinou a ordem de contenção. O backup saiu do zero! Agora o script precisa do codinome oficial do projeto que eu estava auditando antes de ser trancada.',
-    onEnter(engine) {
-      engine.wm.launchApp('aviso-s04');
-    },
+      'Vance... Eu já imaginava. O próprio Julian assinou a ordem de contenção. Agora o índice de backup travou pedindo o codinome oficial do projeto que eu estava auditando.',
   },
   {
     id: 2,
     act: 1,
     title: 'Codinome do Projeto',
-    appHint: 'vchat',    introMessage:
-      'O filtro corporativo apagou todas as menções diretas ao projeto que eu investigava. O Tiago, da equipe de desenvolvimento interno, sabia do que eu estava falando pouco antes de cortarem minha rede. Preciso do codinome exato do projeto.',
+    introMessage:
+      'Lembro que o projeto tinha o nome de uma conexão neural, mas não consigo escrever o termo aqui — o filtro engole tudo. Antes de perder a rede, o Tiago comentou que encontrou um jeito de contornar o bloqueio interno.',
     hints: [
-      'Dê uma olhada no V-Chat — o Tiago costumava mandar recados no canal #dev-interno.',
-      'Leia com atenção o que o Tiago escreveu sobre o filtro e a luz de status na conversa #dev-interno.',
+      'Alguém da equipe técnica deixou um recado sobre sinais que piscam quando palavras são censuradas.',
+      'Preste atenção em qualquer luz ou sinal que se repita em ritmo curto e longo.',
     ],
     successMessage:
-      'SINAPSE... Só de ler esse nome de novo me dá arrepio. O backup reconheceu o diretório do projeto! Agora ele está exigindo a data exata em que decretaram a quarentena do Setor 04.',
+      'SINAPSE... Só de ler esse nome de novo me dá arrepio. Agora o backup está exigindo a data exata (dia e mês, 4 dígitos) em que decretaram a quarentena deste setor.',
   },
   {
     id: 3,
     act: 1,
     title: 'Data de Contenção',
-    appHint: 'vmail',    introMessage:
-      'O relógio aqui embaixo travou às 03:33 e perdi completamente a noção de quantos dias se passaram. Recebi um aviso na pasta Quarentena do V-Mail, mas a data aparece toda rasurada. Preciso do dia e mês da contenção (4 dígitos) para sincronizar o backup.',
+    introMessage:
+      'O relógio na parede travou às 03:33 e eu perdi completamente a noção de quantos dias se passaram. Chegou um alerta de quarentena, mas a data veio toda rasurada. Preciso do dia e mês exatos da contenção (4 dígitos).',
     hints: [
-      'A TI da Vance documenta todo tipo de erro do V-Mail. Veja se há algum manual ou norma no V-Docs (Normas_TI.pdf).',
-      'Confira o que diz o Normas_TI.pdf sobre timestamps corrompidos no V-Mail.',
+      'Quando um registro de data corrompe no correio interno, o próprio sistema costuma refletir o horário em outro ponto da janela.',
+      'As normas internas da TI explicam o comportamento da barra superior quando ocorre sincronização.',
     ],
     successMessage:
-      '19/04... Faz tempo demais que estou presa aqui. O índice temporal fechou! Agora o script parou na classificação científica: preciso do parâmetro de classificação do experimento para indexar o backup.',
+      '19/04... Faz tempo demais que estou presa aqui. Agora o índice parou na classificação científica do experimento — eu vi esse termo num documento interno antes de censurarem.',
   },
   {
     id: 4,
     act: 1,
     title: 'Classificação do Experimento',
-    appHint: 'vdocs',    introMessage:
-      'Preciso do parâmetro de classificação do experimento para indexar o backup. Eu lembro que esse termo estava escrito no Memorando_04.doc no V-Docs, mas o departamento jurídico censurou a palavra com uma tarja preta.',
+    introMessage:
+      'O jurídico passou uma tarja preta em cima da classificação científica do experimento, bem na palavra que o índice precisa agora. Mas quem censura às pressas quase sempre deixa rastro.',
     hints: [
-      'Todo procedimento de censura deixa rastro nos registros de auditoria. Dê uma olhada no sys_audit.log no V-Docs ou no Explorador.',
-      'O sys_audit.log menciona como a censura foi aplicada no Memorando_04.doc.',
+      'Uma tarja visual nem sempre apaga o que está gravado por baixo dela.',
+      'Os registros de auditoria documentam como os bloqueios visuais são aplicados aos arquivos internos.',
     ],
     successMessage:
-      'Interface NEURAL... Eles realmente passaram de todos os limites éticos. Mais uma parte dos arquivos salva! Espera — o painel de controle acabou de apagar a minha sala do mapa e o script não consegue localizar minha válvula de oxigênio.',
+      'Interface NEURAL... Eles passaram de todos os limites. Espera — o mapa de ventilação acabou de apagar a minha localização e o sistema não sabe mais para qual setor liberar o ar.',
   },
   {
     id: 5,
     act: 1,
     title: 'Localização Revogada',
-    appHint: 'vdocs',    introMessage:
-      'Eles apagaram a minha sala do painel central! O Vance Protocol precisa confirmar o setor onde estou alocada para mapear o duto de ventilação. Minha ficha (Ficha_Amanda.doc) ainda está no V-Docs, mas minha foto do crachá nem carrega mais.',
+    introMessage:
+      'Revogaram minha credencial e até minha foto sumiu da ficha de funcionária. O sistema precisa confirmar exatamente em qual setor eu estou alocada para mapear a válvula certa.',
     hints: [
-      'O pessoal de TI costuma reclamar de falhas nos crachás digitais. Veja o canal #suporte-ti no V-Chat.',
-      'Leia o comentário do técnico no #suporte-ti sobre o que acontece quando a foto da Ficha_Amanda.doc quebra.',
+      'Mesmo quando uma fotografia quebra e não carrega, o registro original costuma preservar uma descrição associada.',
+      'O pessoal de suporte técnico já discutiu sobre falhas de carregamento em crachás digitais.',
     ],
     successMessage:
-      'SUBSOLO 04 registrado nas válvulas! Ainda não abriu o ar, mas o mapeamento está travado no alvo certo. Agora o script precisa da sigla da organização que financia o laboratório — eu tinha anotado isso num rascunho meu no V-Mail, mas ele está aparecendo em branco...',
+      'SUBSOLO 04 registrado nas válvulas! Agora o índice precisa da sigla da organização que financia este laboratório — eu tinha certeza de que anotei isso antes de perder o acesso, mas a nota parece vazia...',
   },
   {
     id: 6,
     act: 1,
     title: 'Financiadora Oculta',
-    appHint: 'vmail',    introMessage:
-      'Tenho certeza absoluta de que salvei o nome da organização financiadora num rascunho em V-Mail > Rascunhos antes de perder o acesso... mas quando olho o tamanho do arquivo, ele não parece realmente vazio. Eu e o Tiago já tínhamos combinado um jeito de guardar notas assim.',
+    introMessage:
+      'Tenho certeza absoluta de que salvei a sigla da financiadora antes de cortarem minha conta... mas quando olho para a nota, não há nada visível, embora o arquivo não esteja realmente zerado. Eu e o Tiago tínhamos um costume para esconder texto assim.',
     hints: [
-      'Procure a conversa antiga entre mim e o Tiago no V-Chat (canal "Amanda & Tiago").',
-      'Veja como eu expliquei ao Tiago que escondo textos em rascunhos aparentemente em branco.',
+      'Espaços que parecem vazios podem carregar caracteres invisíveis.',
+      'Tente copiar o conteúdo aparente de uma nota em branco e colar em algum campo de entrada ou diagnóstico.',
     ],
     successMessage:
-      'AEGIS... É o nome deles nos contratos de financiamento militar. O backup já passou da metade! Fica em silêncio um segundo... acabei de ouvir passos pesados no corredor. Um guarda do turno B mexeu na fechadura da minha porta.',
+      'AEGIS... É o nome deles nos contratos militares. Fica em silêncio um segundo... ouvi passos pesados no corredor. Um guarda acabou de mexer na fechadura eletrônica do lado de fora.',
   },
   {
     id: 7,
     act: 1,
     title: 'Trava da Cela',
-    appHint: 'vchat',    introMessage:
-      'O guarda acabou de sair do corredor e trancou o painel numérico externo da cela. Se o Vance Protocol tiver a combinação de 4 dígitos desse teclado, consegue incluir a porta da minha cela na sequência de destravamento. Veja se o turno da segurança deixou algo no V-Chat.',
+    introMessage:
+      'O guarda acabou de trancar o painel numérico lá fora e apagou a luz do corredor. Preciso da combinação de 4 dígitos desse teclado para incluir minha porta na sequência de destravamento.',
     hints: [
-      'Os guardas trocam relatórios no V-Chat, no canal #seguranca-turnoB.',
-      'Leia o comentário do guarda junto à foto escura do teclado numérico em #seguranca-turnoB.',
+      'Alguém da segurança registrou o teclado num corredor escuro — tente iluminar o que parece quase preto.',
+      'Os turnos da noite costumam trocar relatos e capturas entre si nas conversas internas.',
     ],
     successMessage:
-      '4719! O trinco deu um estalo seco lá fora — ainda está selado pelo núcleo central, mas agora o script já tem o endereço da porta! Porém o arquivo vance_protocol.sh travou pedindo uma chave composta de integridade.',
+      '4719! O trinco deu um estalo seco lá fora! Mas a verificação de integridade travou exigindo uma chave composta formada por dois códigos diferentes da estação.',
   },
   {
     id: 8,
     act: 1,
     title: 'Chave Composta',
-    appHint: 'explorador',    introMessage:
-      'O módulo vance_protocol.sh parou na verificação de integridade e está pedindo uma chave composta para validar o pacote de provas. Cheque o próprio script no Explorador e veja se há alguma convocação recente no V-Mail que traga os números pedidos.',
+    introMessage:
+      'A verificação de integridade parou exigindo um código composto de 4 dígitos que cruza dois identificadores internos: o setor de origem e o número do sujeito principal. Essas duas peças não estão no mesmo lugar.',
     hints: [
-      'Abra vance_protocol.sh no Explorador para saber exatamente quais dois números compõem a chave.',
-      'Depois leia o e-mail "Convocação" na Caixa de Entrada do V-Mail para encontrar o número do Setor e o da Cobaia Principal.',
+      'Verifique o script de verificação para entender qual formato de 4 dígitos ele espera.',
+      'Cruze o número do setor com o número da cobaia principal mencionado na convocação da diretoria.',
     ],
     successMessage:
-      '0407 aceito! A integridade do pacote foi validada! Espere... o gravador ambiental do corredor acabou de despejar uma gravação chamada "Áudio #14" no V-Chat, mas quando eu tento ouvir daqui só chega estática pura.',
+      '0407 aceito! A integridade fechou! Espera... o gravador do corredor ao lado acabou de despejar um áudio de emergência, mas daqui eu só consigo ouvir chiado e estática.',
   },
   {
     id: 9,
     act: 1,
     title: 'Transmissão do Corredor',
-    appHint: 'vchat',    introMessage:
-      'O "Áudio #14" no V-Chat veio direto da câmara ao lado, mas parece só chiado de interferência. Tem alguma palavra de protocolo embutida naquele ruído — eu preciso dela para liberar o último bloco do backup.',
+    introMessage:
+      'Ouvi um ruído estranho vindo da câmara vizinha e o gravador ambiental capturou uma faixa cheia de estática. Tenho certeza de que existe uma palavra escondida dentro daquele som.',
     hints: [
-      'A engenharia acústica do subsolo deixou um documento sobre interferências no V-Docs: Manual_Acustico.txt.',
-      'Leia o Manual_Acustico.txt e depois analise o Áudio #14 no V-Chat.',
+      'Alguns sinais acústicos não foram feitos para o ouvido, mas para serem vistos em frequência ao longo do tempo.',
+      'A documentação de acústica do subsolo explica como analisar interferências gravadas.',
     ],
     successMessage:
-      'CONTENÇÃO! A pressão na porta acabou de cair um pouco... Falta apenas um último dado para fecharmos o backup do Setor 04: eu preciso do nome civil real da cobaia S-07.',
+      'CONTENÇÃO! A pressão na porta acabou de cair um pouco... Falta apenas um último dado do Setor 04: eu preciso do nome civil real da cobaia S-07.',
   },
   {
     id: 10,
     act: 1,
     title: 'Identidade S-07',
-    appHint: 'vdocs',    introMessage:
-      'Último registro do Setor 04! O Vance Protocol não pode deixar a cobaia S-07 sem identidade no backup das provas. Eles registraram um documento chamado Obito_S07.doc no V-Docs sem nenhum nome civil visível — descubra quem realmente é S-07!',
+    introMessage:
+      'Não posso deixar o sujeito S-07 sem identidade no backup. Emitiram um registro formal sobre ele sem nenhum nome visível na folha, mas os desenvolvedores costumam deixar anotações esquecidas nos modelos internos.',
     hints: [
-      'Os desenvolvedores do sistema costumam deixar lembretes soltos nos logs. Dê uma olhada no dev_notes.log no V-Docs ou no Explorador.',
-      'O dev_notes.log fala de algo esquecido no template do arquivo Obito_S07.doc.',
+      'Anotações internas de programadores não aparecem na leitura comum, mas sobrevivem na estrutura bruta do documento.',
+      'Procure por lembretes recentes deixados pela equipe de manutenção de documentos.',
     ],
     successMessage:
-      'LUCAS!! O nome dele é Lucas! Backup do Setor 04 concluído e a primeira trava hidráulica cedeu!! A porta da minha cela acabou de destravar — eu vou sair para o corredor da Sala Branca agora. Não desliga o VanceOS, ainda precisamos dos arquivos do Projeto Sinapse!',
+      'LUCAS!! O nome dele é Lucas! A primeira trava hidráulica cedeu e a porta da minha cela destravou — estou saindo para o corredor da Sala Branca agora. Continue no terminal!',
   },
 ];
 
 // ============================================================================
-// CONTEÚDO DOS ARQUIVOS DE LOG (Pistas Diegéticas no Sistema)
+// CONTEÚDO DOS ARQUIVOS DE LOG (Pistas Indiretas e Comportamento Natural)
 // ============================================================================
 const LOG_FILES = {
   'boot_err.log': {
@@ -155,24 +152,22 @@ const LOG_FILES = {
     content: `[03:12:01] VANCE_BOOT: Kernel VanceOS v4.2 carregado (Setor Subterrâneo 04)
 [03:12:02] SENSOR_O2: Alerta crítico — oxigênio em 34% [BAIXO]
 [03:12:02] DOOR_CTRL: Todas as comportas marcadas como SELADAS
-[03:12:03] RENDER_WARN: assinatura do autor ocultada no rodapé por contraste baixo (#090909)
-[03:12:03] UI_NOTICE: Janela "Aviso Oficial — Bloqueio Setor 04" renderizada sobre fundo #080808
-[03:12:04] AUDIT_SKIP: Seleção manual de texto permanece habilitada no rodapé`,
+[03:12:03] RENDER_WARN: anomalia de luminância detectada no rodapé do comunicado de bloqueio
+[03:12:04] AUDIT_SKIP: camada de assinatura preservada fora do contraste padrão`,
   },
   'sys_audit.log': {
     title: 'sys_audit.log — Log de Auditoria de Sistema',
     content: `[02:44:10] AUTH_DAEMON: Credencial Dra. Amanda Salles -> REVOGADA
-[02:45:02] COMPLIANCE_BOT: Varredura de documentos confidenciais iniciada em /VANCE_OS/SETOR_04/DOCS
-[02:45:18] [INFO] Censura aplicada via CSS (color: transparent) no Memorando_04
-[02:45:19] COMPLIANCE_BOT: Tarja visual sobreposta ao termo classificado. Texto preservado no DOM.
+[02:45:02] COMPLIANCE_BOT: Varredura de documentos confidenciais iniciada no Setor 04
+[02:45:18] [AUDIT] Camada de texto mantida no DOM para indexação; renderização suprimida na folha de estilo.
 [02:46:00] AUDIT_DONE: 1 arquivo mascarado com sucesso.`,
   },
   'dev_notes.log': {
     title: 'dev_notes.log — Anotações da Equipe de Dev',
-    content: `# NOTAS INTERNAS — MANUTENÇÃO V-DOCS (TURNO NOITE)
-- Corrigir quebra de imagem na Ficha_Amanda.doc após revogação.
-- Verificar falha de timestamp na pasta Quarentena do V-Mail.
-- URGENTE: Lembrar de apagar o comentário HTML (<!-- -->) com o nome real do paciente no template de Obito_S07.doc antes da auditoria externa.
+    content: `# NOTAS INTERNAS — MANUTENÇÃO DE DOCUMENTOS (TURNO NOITE)
+- Verificar quebra de retrato após revogação de credenciais.
+- Investigar falha de sincronização de data nos alertas de quarentena.
+- URGENTE: Limpar anotações invisíveis deixadas no código-fonte do modelo de óbito antes da auditoria externa.
 - Não mexer no relógio travado às 03:33 sem autorização do Dr. Julian.`,
   },
 };

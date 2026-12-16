@@ -68,11 +68,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'VIGILÂNCIA... Ele ativou a vigilância ativa sobre a minha cela! Abri o feed da câmera no canal #cam-cela04 do V-Chat, mas toda vez que eu tento escrever, a câmera corta a transmissão enquanto você está olhando para esta tela.',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'cerco-s04',
-        mailId: 'mail-rastreio-22',
-        recreate: true,
-      });
     },
   },
   {
@@ -90,7 +85,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'PONTO CEGO! Consegui sair do alcance da lente! Agora preciso cortar os cabos de redundância que travam o reset de fábrica — abri a planta Planta_S04.svg no V-Docs, mas a galeria de cabos sumiu do mapa. Veja o e-mail da Engenharia no V-Mail.',
     onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'cam-cela04', recreate: true });
     },
   },
   {
@@ -108,7 +102,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'DUTO 09! Encontrei a caixa de junção dos cabos! Mas o núcleo de energia jogou uma interferência pesada no Osciloscópio do LabSys. Preciso estabilizar a onda portadora — veja o manual Calibracao.doc no V-Docs.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'planta-s04', recreate: true });
     },
   },
   {
@@ -126,7 +119,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'FREQUÊNCIA travada! O sinal do núcleo estabilizou! Agora abri o arquivo Reset_Config.sys no V-Docs para preparar o reset de fábrica, mas o sistema recusou minha conta dizendo que exige privilégio de diretoria.',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-osciloscopio', { recreate: true });
     },
   },
   {
@@ -144,7 +136,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'DIRETORIA liberada! O Reset_Config.sys aceitou a elevação de privilégio! Mas o sistema embaralhou todos os registros de auditoria no canal #logs-misturados do V-Chat. Preciso colocar os 4 eventos na ordem certa para validar a linha do tempo.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'reset-config-sys', recreate: true });
     },
   },
   {
@@ -162,7 +153,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'MADRUGADA confirmada! Espera — disparou um alerta de rastreamento de IP no V-Mail (Alerta_IP)! O Julian está triangulando a sua conexão agora mesmo! Veja o Protocolo_Rede.txt no V-Docs para descobrir como abortar o rastreio!',
     onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'logs-misturados', recreate: true });
     },
   },
   {
@@ -180,11 +170,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'FANTASMA ativado! O rastreador perdeu seu sinal! Você já pode religar a rede se quiser. Acabei de receber um e-mail urgente do Tiago (Tiago_Emergencia.eml) no V-Mail, mas ele escreveu uma palavra cifrada que não consigo decifrar sozinha.',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'cerco-s04',
-        mailId: 'mail-alerta-ip-28',
-        recreate: true,
-      });
     },
   },
   {
@@ -202,11 +187,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'TRAIÇÃO... Alguém da própria equipe entregou meu esconderijo ao Julian! Não temos mais tempo: abri o painel de Disjuntores no LabSys para derrubar o bloqueio físico, mas os botões gráficos estão completamente travados. Veja o hardware_api.log!',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'cerco-s04',
-        mailId: 'mail-tiago-emergencia-29',
-        recreate: true,
-      });
     },
   },
   {
@@ -224,7 +204,6 @@ AWAITING_EMERGENCY_BYPASS_KEY...</pre>
     successMessage:
       'BARRAMENTO reiniciado!! As luzes de emergência do Setor 04 acenderam e o Reset de Fábrica entrou em execução! Conseguimos furar o cerco do Julian — você completou o Ato III!',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-disjuntores', { recreate: true });
     },
   },
 ];

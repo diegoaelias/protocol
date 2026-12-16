@@ -27,7 +27,6 @@ export const ACT4_LEVELS = [
     successMessage:
       '12/03... Eu achei que tinha sido só uma queda de pressão naquele dia. Eles me sedaram dentro do próprio laboratório! Preciso saber o primeiro nome de quem assinou minha internação — abri a gravação CCTV_Corredor no LabSys, mas a imagem está escura demais.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'diario-amanda', recreate: true });
     },
   },
   {
@@ -45,7 +44,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'JULIAN... Ele olhou nos meus olhos no dia seguinte como se nada tivesse acontecido. Encontrei um arquivo estranho na lixeira do V-Mail (Lixeira.hex) cheio de pares de números e letras. Preciso decifrar qual era o alvo real do experimento.',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-cctv', { recreate: true });
     },
   },
   {
@@ -63,11 +61,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'MEMÓRIA... Era isso desde o primeiro dia: apagar e reescrever memórias sob encomenda da AEGIS. Espera — o teclado do painel externo travou e só sobrou um discador numérico no V-Chat (#discador-emergencia) com os dígitos 7-3-7-4-2-8-3!',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'reset-s04',
-        mailId: 'mail-lixeira-hex-33',
-        recreate: true,
-      });
     },
   },
   {
@@ -85,7 +78,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'RESGATE! Canal de transmissão de emergência aberto! Agora preciso energizar a antena externa na Placa_Logica do LabSys para conseguir mandar o dossiê para a superfície. Veja o Esquema_Portas.pdf no V-Docs.',
     onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'discador-emergencia', recreate: true });
     },
   },
   {
@@ -103,7 +95,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'TRANSMISSOR energizado!! A antena da superfície respondeu ao pulso! Mas ela precisa das coordenadas do setor de saída na superfície. Abri a Foto_Saida.jpg no V-Mail — veja se o exif_reader.log registrou onde fica o setor.',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-placa-logica', { recreate: true });
     },
   },
   {
@@ -121,11 +112,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'NORTE 04 travado na antena! Sinal externo em 98%! Agora chegou o e-mail Kernel_Key.eml no V-Mail com a chave cifrada "GYTDSOY" para assinar o pacote do kernel. Veja o Cifra_Vigenere.txt no V-Docs para decifrar!',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'reset-s04',
-        mailId: 'mail-foto-saida-36',
-        recreate: true,
-      });
     },
   },
   {
@@ -143,11 +129,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'VERDADE! Chave do kernel aceita! Mas a janela de confirmação Layout_Bug abriu toda embaralhada na tela e não consigo ler o código de validação. Veja se o css_debug.log explica por que o layout quebrou.',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'reset-s04',
-        mailId: 'mail-kernel-key-37',
-        recreate: true,
-      });
     },
   },
   {
@@ -165,7 +146,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'BRECHA confirmada! O túnel de saída está aberto! Agora abra o Empacotador_Backup.exe no V-Docs — ele pede os 3 pilares que descobrimos durante toda a investigação para disparar o dossiê completo para fora da estação!',
     onEnter(engine) {
-      engine.wm.launchApp('layout-bug', { recreate: true });
     },
   },
   {
@@ -183,7 +163,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'DOSSIÊ TRANSMITIDO PARA A SUPERFÍCIE!! As provas saíram do alcance do Julian para sempre! Agora falta apenas o golpe final: abra o factory_reset.html no Explorador e execute o reset de fábrica do VanceOS para revogar o controle dele!',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'empacotador-backup', recreate: true });
     },
   },
   {
@@ -201,7 +180,6 @@ export const ACT4_LEVELS = [
     successMessage:
       'RESTAURADO!! vanceos --factory-reset executado com sucesso!! O controle do Dr. Julian Vance foi revogado e o estágio [2] RESET DE FÁBRICA foi concluído! Agora só falta o último estágio: oxigênio e abertura das portas físicas no Ato V!',
     onEnter(engine) {
-      engine.wm.launchApp('factory-reset-html', { recreate: true });
     },
   },
 ];

@@ -15,193 +15,131 @@ export const ACT2_LEVELS = [
     id: 11,
     act: 2,
     title: 'Prontuário S-07',
-    appHint: 'vdocs',
     introMessage:
-      'Consegui acessar os arquivos clínicos da Sala Branca... O Lucas está sedado, mas vivo. Preciso registrar no backup a sequela neurológica real que o exame dele acusou. Veja se a equipe de Neurologia mandou algo no V-Mail sobre o Prontuario_S07.doc.',
+      'Entrei na Sala Branca... O Lucas está sedado na maca, mas vivo. Ele tentou falar comigo e não reconheceu o próprio rosto no reflexo do vidro. Preciso registrar no backup qual é a sequela neurológica real que estão provocando nele.',
     hints: [
-      'Confira o e-mail da equipe de Neurologia na pasta "Backup S-04" do V-Mail.',
-      'A médica comparou os dois laudos em Prontuario_S07.doc no V-Docs e marcou 7 contradições entre eles.',
-      'Clique nas 7 linhas contraditórias dentro de Prontuario_S07.doc para formar as iniciais da sequela.',
+      'Alguém da equipe médica comparou o laudo oficial com o exame real do paciente.',
+      'As contradições entre os dois relatos escondem um padrão nas letras iniciais.',
     ],
     successMessage:
-      'AMNÉSIA... Eles estão apagando a memória dele em camadas! Prova arquivada no backup. Espera — acabei de interceptar um e-mail da diretoria (Diretoria_AEGIS.eml) no V-Mail, mas o assunto veio completamente embaralhado.',
-    onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true });
-    },
+      'AMNÉSIA... Eles estão apagando a memória dele em camadas! Prova arquivada. Espera — o terminal interceptou uma correspondência externa da diretoria, mas o assunto veio totalmente embaralhado.',
   },
   {
     id: 12,
     act: 2,
     title: 'Assunto Codificado',
-    appHint: 'vmail',
     introMessage:
-      'O e-mail Diretoria_AEGIS.eml chegou no V-Mail com o assunto "Q09CQUlBIDA3". Preciso do assunto real decifrado para indexar a comunicação da diretoria no backup. Acho que deixei um guia de criptografia da rede no V-Docs.',
+      'Passou um comunicado externo do Dr. Vance para o conselho financiador, mas o assunto parece uma sequência de letras e números sem sentido. Preciso do assunto real decifrado para indexar essa ligação no backup.',
     hints: [
-      'Abra o arquivo Guia_Cripto.txt no V-Docs para saber como o gateway externo codifica os assuntos.',
-      'Veja o assunto de Diretoria_AEGIS.eml no V-Mail: "Q09CQUlBIDA3".',
-      'Siga a instrução descrita no Guia_Cripto.txt para revelar a identificação do sujeito.',
+      'A política do gateway de saída usa uma codificação clássica de transporte com alfabeto de 64 caracteres.',
+      'Procure as normas de criptografia arquivadas pela equipe de infraestrutura.',
     ],
     successMessage:
-      'COBAIA 07... É assim que o Julian chama o Lucas nos relatórios para a diretoria. Mais uma prova salva! Agora preciso saber exatamente qual região cerebral foi atingida na Ressonancia_S07.img, mas o exame no V-Docs está todo poluído.',
-    onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'backup-s04',
-        mailId: 'mail-diretoria-aegis-12',
-        recreate: true,
-      });
-    },
+      'COBAIA 07... É assim que o Julian chama o Lucas nos relatórios externos. Mais uma prova salva! Agora preciso confirmar qual região exata do cérebro dele foi atingida nos exames de imagem.',
   },
   {
     id: 13,
     act: 2,
     title: 'Ressonância S-07',
-    appHint: 'vdocs',
     introMessage:
-      'Abri a Ressonancia_S07.img no V-Docs, mas a imagem do exame do Lucas está coberta de ruído colorido e não consigo ler qual região cerebral foi atingida. Veja se alguém do laboratório comentou sobre esse visualizador no V-Chat.',
+      'Os exames de imagem da Sala Branca estão cobertos por ruído colorido e não consigo distinguir qual região cerebral do Lucas sofreu a lesão. Preciso desse nome exato para o laudo do backup.',
     hints: [
-      'Dê uma olhada no canal #lab-neuro no V-Chat — o pessoal de neuroimagem costuma falar sobre os ruídos desse aparelho.',
-      'Siga a orientação do pesquisador no #lab-neuro nos controles da Ressonancia_S07.img.',
-      'Quando o mapeamento ficar limpo, leia o nome da região cerebral destacada no centro.',
+      'O pessoal de neuroimagem já comentou sobre o espectro em que o aparelho antigo grava sem interferência.',
+      'Tente isolar apenas o espectro frio no visualizador de exames.',
     ],
     successMessage:
-      'HIPOCAMPO... É o centro da consolidação de memórias. Isso é monstruoso. Prova adicionada ao backup! Agora preciso recuperar o que a diretoria tentou esconder no canal #diretoria-privado do V-Chat — as mensagens aparecem apagadas.',
-    onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'ressonancia-s07', recreate: true });
-    },
+      'HIPOCAMPO... O centro da consolidação de memórias. Isso é monstruoso. Agora preciso recuperar o que a diretoria tentou esconder nas conversas privadas — eles apagaram as mensagens mais graves.',
   },
   {
     id: 14,
     act: 2,
     title: 'Mensagens Moderadas',
-    appHint: 'vchat',
     introMessage:
-      'Encontrei o canal #diretoria-privado no V-Chat, mas alguém moderou e apagou as mensagens sobre o procedimento no Lucas. Talvez o log do serviço de chat tenha registrado onde o sistema guarda as mensagens moderadas.',
+      'Eu tinha certeza de que deixei registrado o nome do procedimento num canal privado antes de me trancarem, mas quando abri agora só aparecem avisos de remoção pela moderação. Nada nesse sistema desaparece de verdade.',
     hints: [
-      'Procure o arquivo chat_daemon.log no V-Docs ou no Explorador de Arquivos.',
-      'Leia a linha [INFO] no chat_daemon.log sobre onde permanecem as mensagens moderadas do V-Chat.',
-      'Consulte as mensagens moderadas no canal #diretoria-privado seguindo a pista do chat_daemon.log.',
+      'Verifique como o serviço de moderação registra mensagens ocultadas nos logs do servidor.',
+      'Inspecione a estrutura das mensagens removidas além do texto que aparece na tela.',
     ],
     successMessage:
-      'APAGAMENTO... Ele planejou apagar tudo o que o Lucas testemunhou! Salvei no backup. Acabou de entrar uma foto no V-Mail (Manutencao_Sub.jpg) mostrando uma das câmaras do subsolo, mas a imagem veio toda estourada de branco.',
-    onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'diretoria-privado', recreate: true });
-    },
+      'APAGAMENTO... Ele planejou apagar tudo o que o Lucas testemunhou! Salvei no backup. Acabou de entrar uma fotografia tirada no subsolo criogênico, mas o flash deixou a imagem quase toda branca.',
   },
   {
     id: 15,
     act: 2,
     title: 'Foto da Câmara',
-    appHint: 'vmail',
     introMessage:
-      'Preciso da identificação da câmara fotografada em Manutencao_Sub.jpg no V-Mail para mapear onde mantêm os outros sujeitos. A foto está completamente branca de tão estourada — veja se o pessoal da manutenção falou algo sobre a câmera no V-Chat.',
+      'Preciso da identificação da câmara de estase fotografada no subsolo para mapear onde mantêm os outros sujeitos. A foto saiu estourada de luz e não consigo ler a placa na porta.',
     hints: [
-      'Verifique o canal #manutencao no V-Chat para ver o que o técnico comentou sobre fotos estouradas.',
-      'Ajuste os controles do visualizador de Manutencao_Sub.jpg no V-Mail conforme o técnico sugeriu.',
-      'A placa revelada na porta da câmara traz uma palavra seguida de dois dígitos.',
+      'Os técnicos de manutenção comentaram sobre fotos superexpostas do corredor.',
+      'Compense a luz excessiva e acentue a definição no visualizador da imagem.',
     ],
     successMessage:
-      'CRIO 02! Agora temos a localização exata da ala criogênica no backup. Preciso também do nome comercial do sedativo usado nos testes da Sala Branca — chegou um e-mail de um fornecedor no V-Mail falando da Formula_X.doc.',
-    onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'backup-s04',
-        mailId: 'mail-manutencao-sub-15',
-        recreate: true,
-      });
-    },
+      'CRIO 02! Agora temos a localização da ala criogênica no backup. Preciso também do nome comercial do sedativo que está entrando pela ventilação da Sala Branca — o cheiro é muito forte.',
   },
   {
     id: 16,
     act: 2,
     title: 'Fórmula do Sedativo',
-    appHint: 'vdocs',
     introMessage:
-      'Preciso do nome comercial do sedativo usado nos testes para anexar o laudo toxicológico ao backup. O documento Formula_X.doc no V-Docs abriu todo esmagado e ilegível — veja o e-mail do Fornecedor no V-Mail.',
+      'O ar da Sala Branca tem cheiro de sedativo experimental e preciso do nome comercial dele para o laudo toxicológico. A ficha que o fornecedor mandou abriu com as linhas todas esmagadas umas em cima das outras.',
     hints: [
-      'Leia o e-mail do Fornecedor na pasta "Backup S-04" do V-Mail.',
-      'O fornecedor explica como ler o parágrafo esmagado de Formula_X.doc sem perder o texto.',
-      'Copie o parágrafo sobreposto de Formula_X.doc e cole no campo limpo abaixo para ler o nome do sedativo.',
+      'O fornecedor enviou um aviso comentando sobre o erro de formatação daquele lote.',
+      'Retirar o texto da formatação original permite ler as linhas separadas.',
     ],
     successMessage:
-      'SOMNIX! Composto registrado no backup. Agora precisamos dos discos físicos que o Julian escondeu. Eu mesma anotei onde eles ficam no canal #log-0333 do V-Chat, mas espelhei o texto na pressa para os robôs de auditoria não lerem.',
-    onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'formula-x', recreate: true });
-    },
+      'SOMNIX! Composto registrado no backup. Agora precisamos dos discos físicos que o Julian escondeu. Eu mesma anotei onde eles ficam de madrugada, mas inverti a escrita na pressa para os robôs não lerem.',
   },
   {
     id: 17,
     act: 2,
     title: 'Discos Físicos',
-    appHint: 'vchat',
     introMessage:
-      'Eu anotei onde estão os discos físicos no canal #log-0333 do V-Chat, mas o texto ficou todo espelhado e não consigo ler daqui pelo meu terminal reduzido. O Tiago sabia exatamente o truque que eu usava — veja o e-mail dele para mim no V-Mail.',
+      'Eu deixei anotado às 03:33 onde os discos físicos foram trancados, mas usei o meu truque de escrita invertida para enganar os leitores automáticos da diretoria. Preciso do local exato para o backup.',
     hints: [
-      'Abra o e-mail "Tiago -> Amanda" na pasta "Backup S-04" do V-Mail.',
-      'O canal #log-0333 no V-Chat contém a frase espelhada com o local dos discos físicos.',
-      'Leia a mensagem desespelhada para encontrar o local de duas palavras onde os discos foram trancados.',
+      'O Tiago já comentou em correspondência antiga como Amanda costuma inverter suas anotações.',
+      'Procure o registro das 03:33 nas conversas internas e leia ou desfaça o espelhamento.',
     ],
     successMessage:
-      'COFRE LESTE! Endereço físico salvo no backup. Falta pouco para fecharmos o dossiê completo — preciso do codinome da operação militar que financia o Setor 04. A Auditoria mandou um alerta no V-Mail sobre a planilha Repasses_2026.csv.',
-    onEnter(engine) {
-      engine.wm.launchApp('vchat', { channel: 'log-0333', recreate: true });
-    },
+      'COFRE LESTE! Endereço salvo no backup. Agora preciso do codinome da operação militar que financia este setor — há dezenas de repasses comuns misturados na planilha financeira.',
   },
   {
     id: 18,
     act: 2,
     title: 'Repasses Clandestinos',
-    appHint: 'vdocs',
     introMessage:
-      'Preciso do codinome da operação militar que financia o Setor 04. A planilha Repasses_2026.csv no V-Docs está cheia de lançamentos comuns para disfarçar — confira o e-mail da Auditoria no V-Mail para saber quais linhas importam.',
+      'Os relatórios financeiros da estação misturam compras comuns de laboratório com verbas militares clandestinas. Preciso do codinome da operação que financia o Setor 04.',
     hints: [
-      'Leia o e-mail da Auditoria na pasta "Backup S-04" do V-Mail.',
-      'Abra Repasses_2026.csv no V-Docs e use o filtro de horário indicado pela Auditoria.',
-      'Os repasses clandestinos após a meia-noite revelam o codinome da operação militar.',
+      'A auditoria interna observou um padrão de horário nos pagamentos fora de curva.',
+      'Separe os lançamentos feitos fora do horário comercial na planilha financeira.',
     ],
     successMessage:
-      'ECLIPSE... A operação militar da AEGIS está por trás de tudo! Mais um bloco salvo no backup. Acabei de puxar um e-mail com o anexo Audio_Vance.wav no V-Mail, mas a gravação está tocando toda ao contrário!',
-    onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'repasses-2026', recreate: true });
-    },
+      'ECLIPSE... A operação militar por trás de tudo! Acabei de interceptar uma gravação de voz do próprio Julian antes do selamento, mas o áudio sai todo embaralhado e ao contrário.',
   },
   {
     id: 19,
     act: 2,
     title: 'Áudio de Vance',
-    appHint: 'vmail',
     introMessage:
-      'O anexo Audio_Vance.wav no V-Mail é a última gravação do Julian antes de selar o setor, mas a voz dele sai completamente de trás para frente. Veja se os guardas no canal #seguranca do V-Chat comentaram sobre o gravador dele.',
+      'O Julian gravou um memorando de voz minutos antes de selar as portas, mas quando tento escutar só saem sílabas ao contrário. Preciso da palavra-chave que ele dita no final da gravação.',
     hints: [
-      'Confira a conversa dos guardas no canal #seguranca do V-Chat.',
-      'No e-mail Audio_Vance.wav no V-Mail, use o controle "⇄ Inverter Fita" no deck de áudio.',
-      'Reproduza a fita invertida para descobrir a palavra final ditada pelo Dr. Vance.',
+      'Os guardas da sala de controle conhecem a mania do gravador pessoal do Dr. Vance.',
+      'Reverta o sentido de reprodução da fita no deck de áudio.',
     ],
     successMessage:
-      'PROTOCOLO... Ele gravou a própria confissão! Falta apenas um último arquivo para completar 100% do backup: preciso do código de assinatura de Ordem_Silencio.doc no V-Docs, mas o documento está bloqueado na tela.',
-    onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'backup-s04',
-        mailId: 'mail-audio-vance-19',
-        recreate: true,
-      });
-    },
+      'PROTOCOLO... Ele gravou a própria confissão! Falta apenas um último arquivo para fecharmos 100% do backup: preciso do código de assinatura da diretiva final, mas a tela bloqueia a visualização.',
   },
   {
     id: 20,
     act: 2,
     title: 'Ordem de Silêncio',
-    appHint: 'vdocs',
     introMessage:
-      'Última prova para fecharmos 100% do backup! Preciso do código de assinatura de Ordem_Silencio.doc no V-Docs, mas o monitor exibe um bloqueio de visualização. Veja se o spooler de impressão deixou algum registro no sistema.',
+      'Última prova para completarmos 100% do backup! A diretiva final de contenção está bloqueada para exibição no monitor. Preciso do código de assinatura que autorizou o selamento definitivo.',
     hints: [
-      'Procure o arquivo print_spooler.log no V-Docs ou no Explorador de Arquivos.',
-      'Leia a linha [READY] no print_spooler.log sobre como o documento Ordem_Silencio.doc é liberado.',
-      'Acione a impressão do documento (Ctrl + P ou botão de imprimir) para ler o código de assinatura.',
+      'O serviço de fila de impressão registrou um comportamento especial para documentos bloqueados em tela.',
+      'Tente enviar o documento para a saída física de papel.',
     ],
     successMessage:
-      'VANCE 01!! Backup de arquivos em 100%!! Todas as provas do Projeto Sinapse e da Operação Eclipse estão salvas e replicadas fora do alcance do Julian. O elevador do Cofre Leste acabou de destravar — conseguimos completar o Ato II!',
-    onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true });
-    },
+      'VANCE 01!! Backup de arquivos em 100%!! Todas as provas foram replicadas fora do alcance do Julian. O elevador do Cofre Leste destravou — completamos o Ato II!',
   },
 ];
 
@@ -359,20 +297,14 @@ export function registerAct2Extensions(engine) {
             </div>
             <span class="vdoc-doc-stamp">MANUAL TI</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[POLÍTICA DE TRANSPORTE — GATEWAY AEGIS]
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[POLÍTICA DE TRANSPORTE — GATEWAY EXTERNO]
 
-1. Toda correspondência enviada para domínios externos (@aegis-sec.mil) tem o campo
-   ASSUNTO (Subject) codificado automaticamente em Base64 antes de sair do Setor 04.
+1. Toda correspondência enviada para domínios externos tem o campo ASSUNTO
+   encapsulado automaticamente segundo o padrão RFC 4648 (alfabeto de 64 símbolos
+   com preenchimento "=") antes de deixar a rede interna do Setor 04.
 
-2. Para auditar um assunto codificado em Base64 no terminal do navegador, utilize
-   a função padrão JavaScript no Console:
-
-   atob("TEXTO_EM_BASE64")
-
-3. Exemplo de auditoria:
-   Entrada:  U0VUT1IgMDQ=
-   Comando:  atob("U0VUT1IgMDQ=")
-   Saída:    SETOR 04</div>
+2. Operadores de auditoria devem decodificar o cabeçalho externamente ou via
+   ferramentas padrão do terminal antes de indexar o assunto.</div>
         `;
       },
     },
@@ -536,10 +468,10 @@ export function registerAct2Extensions(engine) {
             </div>
             <span class="vdoc-doc-stamp">SYSTEM LOG</span>
           </div>
-          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:00:11] [DAEMON] V-Chat moderation daemon v4.2 iniciado no Setor 04.
+          <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:00:11] [DAEMON] Serviço de moderação V-Chat iniciado no Setor 04.
 [03:01:44] [MOD] Canal #diretoria-privado sinalizado por violação de sigilo.
 [03:02:09] [MOD] 3 mensagens ocultadas na camada visual do cliente.
-<span class="log-warn">[03:02:10] [INFO] Mensagens moderadas permanecem no atributo DOM data-msg</span>
+<span class="log-warn">[03:02:10] [INFO] Mensagens moderadas têm apenas a exibição substituída; o conteúdo original permanece anexado como metadado nos elementos do histórico.</span>
 [03:04:52] [DAEMON] Retenção de auditoria ativa; purga física desabilitada.</div>
         `;
       },
@@ -729,9 +661,8 @@ export function registerAct2Extensions(engine) {
             <span class="vdoc-doc-stamp">SPOOLER LOG</span>
           </div>
           <div class="log-viewer-box" style="white-space:pre-wrap; line-height:1.7;">[03:31:02] [SPOOL] Serviço de impressão segura inicializado.
-[03:31:18] [DRM] Arquivo Ordem_Silencio.doc bloqueado em saída de vídeo (@media screen).
-<span class="log-warn">[03:31:19] [READY] Documento liberado apenas na folha de impressão (@media print)</span>
-[03:31:20] [INFO] Acione Ctrl + P com Ordem_Silencio.doc aberto para gerar a folha física.</div>
+[03:31:18] [DRM] Diretiva de contenção bloqueada em saída de vídeo.
+<span class="log-warn">[03:31:19] [READY] Restrição de exibição em monitor ativa; conteúdo íntegro liberado exclusivamente na fila de saída física para papel.</span></div>
         `;
       },
     },
@@ -1031,7 +962,7 @@ A transferência para a Sala Branca foi concluída antes da invasão da Dra. Ama
             </div>
             <div class="vmail-body">Prezados,
 
-O arquivo Formula_X.doc veio com erro de espaçamento (line-height: 0.2); copie o parágrafo e cole num campo de texto para ler.
+O exportador de documentos comprimiu o entrelinhamento desse lote e empilhou as frases umas sobre as outras. Fora da formatação original o texto continua perfeitamente íntegro.
 
 Atenciosamente,
 Logística Farmacológica BioSupply</div>
@@ -1057,9 +988,9 @@ Logística Farmacológica BioSupply</div>
             </div>
             <div class="vmail-body">Amanda,
 
-Eu sei que você continua usando inversão horizontal (scaleX(-1)) nas mensagens do Log_0333 para burlar os bots de leitura da diretoria.
+Sei que você continua escrevendo suas anotações de backup como se precisassem ser lidas num espelho para enganar os leitores automáticos da diretoria.
 
-Se alguém de fora precisar ler onde ficaram os discos físicos, basta inverter de volta ou remover o scaleX(-1) no estilo do bloco.
+Se alguém de fora precisar conferir onde ficaram os discos físicos, vai ter que inverter a leitura de volta.
 
 — Tiago</div>
           `;
@@ -1084,9 +1015,7 @@ Se alguém de fora precisar ler onde ficaram os discos físicos, basta inverter 
             </div>
             <div class="vmail-body">Relatório Preliminar:
 
-Todos os pagamentos clandestinos em Repasses_2026.csv foram lançados após as 00:00.
-
-Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrugada e identificar o codinome da operação financiadora.</div>
+Nenhuma movimentação irregular passa em horário comercial; todos os repasses fora de curva registrados na auditoria ocorreram depois da virada do relógio.</div>
           `;
         },
       },
@@ -1256,7 +1185,7 @@ Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrug
           </div>
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Dra. Paula (Lab Neuro)</span><span class="chat-time">02:59</span></div>
-            <div class="chat-text">O mapeamento limpo fica só no canal Azul (B); zere Vermelho e Verde nos sliders RGB do visualizador.</div>
+            <div class="chat-text">O equipamento antigo da Sala Branca só grava o espectro frio sem interferência térmica.</div>
           </div>
         `;
       },
@@ -1308,7 +1237,7 @@ Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrug
           </div>
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Renato (Técnico)</span><span class="chat-time">03:06</span></div>
-            <div class="chat-text">Tranquilo — se baixar a exposição e subir o contraste no visualizador, dá pra ler a placa.</div>
+            <div class="chat-text">Aquele flash do corredor estoura a luz inteira da foto, mas a captura bruta ainda guarda a placa se você compensar a luz e acentuar a definição.</div>
           </div>
         `;
       },
@@ -1347,7 +1276,7 @@ Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrug
           </div>
           <div class="chat-msg">
             <div class="chat-msg-head"><span class="chat-author">Guarda Lima</span><span class="chat-time">03:29</span></div>
-            <div class="chat-text">O gravador pessoal do Dr. Vance sempre salva com rotação invertida por segurança. É só acionar "Inverter Fita" no deck que toca normal.</div>
+            <div class="chat-text">Aquele gravador pessoal do Dr. Vance enrola a fita no sentido oposto por paranóia — quem toca direto só ouve ruído ao contrário.</div>
           </div>
         `;
       },
@@ -1358,17 +1287,17 @@ Use o filtro de horário na planilha no V-Docs para isolar os repasses da madrug
   // EXPLORADOR: Atalhos de todos os arquivos e logs do Ato II
   // --------------------------------------------------------------------------
   engine.appExtensions.explorerItems.push(
-    { name: 'Prontuario_S07.doc', icon: '🩺', meta: 'V-Docs · Fase 11', open: () => wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true }) },
-    { name: 'Diretoria_AEGIS.eml', icon: '🔐', meta: 'V-Mail · Fase 12', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-diretoria-aegis-12', recreate: true }) },
-    { name: 'Guia_Cripto.txt', icon: '📘', meta: 'V-Docs · Cripto', open: () => wm.launchApp('vdocs', { docId: 'guia-cripto', recreate: true }) },
-    { name: 'Ressonancia_S07.img', icon: '🧠', meta: 'V-Docs · Fase 13', open: () => wm.launchApp('vdocs', { docId: 'ressonancia-s07', recreate: true }) },
-    { name: 'chat_daemon.log', icon: '🗒', meta: 'Log · V-Chat', open: () => wm.launchApp('vdocs', { docId: 'chat-daemon-log', recreate: true }) },
-    { name: 'Manutencao_Sub.jpg', icon: '📷', meta: 'V-Mail · Fase 15', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-manutencao-sub-15', recreate: true }) },
-    { name: 'Formula_X.doc', icon: '⚗', meta: 'V-Docs · Fase 16', open: () => wm.launchApp('vdocs', { docId: 'formula-x', recreate: true }) },
-    { name: 'Log_0333.chat', icon: '🪞', meta: 'V-Chat · Fase 17', open: () => wm.launchApp('vchat', { channel: 'log-0333', recreate: true }) },
-    { name: 'Repasses_2026.csv', icon: '💰', meta: 'V-Docs · Fase 18', open: () => wm.launchApp('vdocs', { docId: 'repasses-2026', recreate: true }) },
-    { name: 'Audio_Vance.wav', icon: '📼', meta: 'V-Mail · Fase 19', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-audio-vance-19', recreate: true }) },
-    { name: 'print_spooler.log', icon: '🗒', meta: 'Log · Impressão', open: () => wm.launchApp('vdocs', { docId: 'print-spooler-log', recreate: true }) },
-    { name: 'Ordem_Silencio.doc', icon: '🖨', meta: 'V-Docs · Fase 20', open: () => wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true }) }
+    { name: 'Prontuario_S07.doc', icon: '🩺', meta: 'V-Docs · Clínica', open: () => wm.launchApp('vdocs', { docId: 'prontuario-s07', recreate: true }) },
+    { name: 'Diretoria_AEGIS.eml', icon: '🔐', meta: 'V-Mail · Externo', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-diretoria-aegis-12', recreate: true }) },
+    { name: 'Guia_Cripto.txt', icon: '📘', meta: 'V-Docs · Infra', open: () => wm.launchApp('vdocs', { docId: 'guia-cripto', recreate: true }) },
+    { name: 'Ressonancia_S07.img', icon: '🧠', meta: 'V-Docs · Exame', open: () => wm.launchApp('vdocs', { docId: 'ressonancia-s07', recreate: true }) },
+    { name: 'chat_daemon.log', icon: '🗒', meta: 'Log · Daemon', open: () => wm.launchApp('vdocs', { docId: 'chat-daemon-log', recreate: true }) },
+    { name: 'Manutencao_Sub.jpg', icon: '📷', meta: 'V-Mail · Anexo', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-manutencao-sub-15', recreate: true }) },
+    { name: 'Formula_X.doc', icon: '⚗', meta: 'V-Docs · Lote', open: () => wm.launchApp('vdocs', { docId: 'formula-x', recreate: true }) },
+    { name: 'Log_0333.chat', icon: '🪞', meta: 'V-Chat · Registro', open: () => wm.launchApp('vchat', { channel: 'log-0333', recreate: true }) },
+    { name: 'Repasses_2026.csv', icon: '💰', meta: 'V-Docs · Planilha', open: () => wm.launchApp('vdocs', { docId: 'repasses-2026', recreate: true }) },
+    { name: 'Audio_Vance.wav', icon: '📼', meta: 'V-Mail · Áudio', open: () => wm.launchApp('vmail', { folder: 'backup-s04', mailId: 'mail-audio-vance-19', recreate: true }) },
+    { name: 'print_spooler.log', icon: '🗒', meta: 'Log · Spooler', open: () => wm.launchApp('vdocs', { docId: 'print-spooler-log', recreate: true }) },
+    { name: 'Ordem_Silencio.doc', icon: '🖨', meta: 'V-Docs · Diretiva', open: () => wm.launchApp('vdocs', { docId: 'ordem-silencio', recreate: true }) }
   );
 }

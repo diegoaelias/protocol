@@ -55,6 +55,25 @@ export class AmandaTerminal {
   }
 
   /**
+   * Controla o bloqueio de 3 minutos do botão [PISTA] no modo Hardcore Investigation
+   */
+  setHintCooldown(remainingSec = 0) {
+    if (!this.hintBtn) return;
+    const sec = Math.max(0, Math.ceil(remainingSec));
+    if (sec > 0) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      this.hintBtn.disabled = true;
+      this.hintBtn.textContent = `PISTA ${m}:${s}`;
+      this.hintBtn.title = `Sinal de memória indisponível — aguarde ${m}:${s}`;
+    } else {
+      this.hintBtn.disabled = false;
+      this.hintBtn.textContent = 'PISTA';
+      this.hintBtn.title = 'Solicitar um fragmento de memória (vago)';
+    }
+  }
+
+  /**
    * Atualiza o Painel de Status dos 3 estágios do Vance Protocol:
    * [1] BACKUP DE ARQUIVOS (0% -> 100%)
    * [2] RESET DE FÁBRICA (BLOQUEADO -> EXECUTADO)

@@ -32,7 +32,6 @@ export const ACT5_LEVELS = [
         psi: 42,
         clock: '03:44',
       });
-      engine.wm.launchApp('labsys-misturador', { recreate: true });
     },
   },
   {
@@ -50,7 +49,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'CORREDOR conectado! As 3 comportas blindadas apareceram no LabSys! A primeira — Comporta_01 — está pedindo o número serial de fábrica. Veja o e-mail Nota_Blindagem.eml na pasta "Liberdade S-04" do V-Mail.',
     onEnter(engine) {
-      engine.wm.launchApp('vdocs', { docId: 'rotas-os', recreate: true });
     },
   },
   {
@@ -73,7 +71,6 @@ export const ACT5_LEVELS = [
       meta.content = 'TR-884';
       document.head.appendChild(meta);
       engine.addLevelTempNode(meta);
-      engine.wm.launchApp('labsys-comporta-01', { recreate: true });
     },
   },
   {
@@ -91,7 +88,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'ESMERALDA confirmada! Comporta 02 destravada! Só falta a Comporta_03 no corredor — ela usa um pino acústico circular. Veja o arquivo Trava_Mecanica.txt no V-Docs para saber o ritmo exato de batidas.',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-comporta-02', { recreate: true });
     },
   },
   {
@@ -109,7 +105,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'ABRIR!! As três comportas internas estão abertas! Espera... acabou de chegar um último e-mail do Julian (Vance_Final.eml) no V-Mail. Não acredite em nada do que ele escrever — ele vai tentar te confundir!',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-comporta-03', { recreate: true });
     },
   },
   {
@@ -127,11 +122,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'MENTIROSO! Nenhuma palavra dele vai nos parar agora! Cheguei diante da comporta principal da saída — abri o Pistao_Hidraulico no LabSys, mas ela pesa toneladas! Veja o Hidraulica.pdf no V-Docs.',
     onEnter(engine) {
-      engine.wm.launchApp('vmail', {
-        folder: 'liberdade-s04',
-        mailId: 'mail-vance-final-46',
-        recreate: true,
-      });
     },
   },
   {
@@ -149,7 +139,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'COMPORTA levantada!! A passagem para a escadaria da superfície está logo ali! Cuidado — disparou uma tela de erro fatal travando tudo! Veja o sys_cleanup.log para limpar esse bloqueio residual!',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-pistao', { recreate: true });
     },
   },
   {
@@ -183,7 +172,6 @@ export const ACT5_LEVELS = [
       document.getElementById('vance-desktop')?.appendChild(overlay);
       engine.addLevelTempNode(overlay);
       audio.playGlitchStatic(200);
-      engine.wm.launchApp('labsys-alavanca', { recreate: true });
     },
   },
   {
@@ -201,7 +189,6 @@ export const ACT5_LEVELS = [
     successMessage:
       'SILÊNCIO absoluto... Passamos pelo sonar!! As portas da superfície se abriram de par em par! Estou vendo a luz do sol!!',
     onEnter(engine) {
-      engine.wm.launchApp('labsys-sonar', { recreate: true });
     },
   },
   {
