@@ -509,6 +509,11 @@
   cursor: text;
 }
 
+.aviso-footer-camo p::selection {
+  background: #22c55e;
+  color: #050505;
+}
+
 /* --------------------------------------------------------------------------
    V-MAIL (Fases 03, 06, 08)
    -------------------------------------------------------------------------- */
@@ -2338,16 +2343,19 @@ body.daylight-finale .desktop-icons {
 .auth-logo-wrap {
   display: flex;
   justify-content: center;
-  margin: 0 auto 14px;
+  margin: -10px auto 6px;
+  overflow: hidden;
 }
 
 .auth-hero-logo {
   width: 100%;
-  max-width: 440px;
+  max-width: 450px;
   height: auto;
   display: block;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.35));
+  mix-blend-mode: lighten;
+  filter: contrast(1.28) brightness(1.08) drop-shadow(0 0 18px rgba(34, 197, 94, 0.42));
+  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 60%, transparent 98%);
+  mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 60%, transparent 98%);
 }
 
 .auth-hero-title {
