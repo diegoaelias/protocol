@@ -600,6 +600,11 @@ export class WindowManager {
       this.callbacks.onOpenRanking?.();
     });
 
+    document.getElementById('start-edit-nickname')?.addEventListener('click', () => {
+      this.closeMenus();
+      this.callbacks.onEditNickname?.();
+    });
+
     document.getElementById('taskbar-ranking-btn')?.addEventListener('click', () => {
       audio.playKeyClick(160);
       this.closeMenus();

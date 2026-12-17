@@ -30,6 +30,7 @@ import {
   subscribeHintBalance,
   getOperatorIdToken,
   syncRemoteSurvivalState,
+  saveRemoteNickname,
 } from './firebaseClient.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
@@ -115,6 +116,7 @@ class ProtocoloAmandaEngine {
       onResetGame: () => this.resetProgress(),
       onReportBug: () => this._openBugReportModal(),
       onOpenRanking: () => this._openRankingModal(),
+      onEditNickname: () => this._promptNicknameModal({ required: false }),
     });
 
     this.diagnostics = new DiagnosticsPanel(this.wm, {
@@ -187,8 +189,17 @@ class ProtocoloAmandaEngine {
         };
         this.hintCredits = typeof remote.hintCredits === 'number' ? remote.hintCredits : 5;
         this.unlimitedHints = Boolean(remote.unlimitedHints);
+        this.operatorNickname = String(remote.nickname || '').trim();
         this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
         this._watchHintBalance();
+
+        if (authGate) authGate.classList.add('hidden');
+
+        // Exige escolha de codinome (nick) na primeira entrada para privacidade no Ranking
+        if (!this.operatorNickname) {
+          await this._promptNicknameModal({ required: true });
+        }
+        this._syncOperatorNicknameUI();
 
         // Reconcilia o timer de sobrevivência com o Firestore (prioriza a nuvem contra limpeza de cache/troca de domínio)
         if (remote.survival && typeof remote.survival.secondsRemaining === 'number') {
@@ -209,8 +220,6 @@ class ProtocoloAmandaEngine {
           // Primeira sessão na nuvem com timer: grava estado inicial no Firestore
           this._syncSurvivalToCloud(true);
         }
-
-        if (authGate) authGate.classList.add('hidden');
 
         if (this.saveData.prologueDone) {
           this._enterDesktop({
@@ -1225,6 +1234,118 @@ class ProtocoloAmandaEngine {
 
     overlay.querySelector('#rm-refresh-btn')?.addEventListener('click', loadData);
     loadData();
+  }
+
+  _syncOperatorNicknameUI() {
+    const lbl = document.getElementById('start-user-label');
+    if (lbl && this.operatorNickname) {
+      lbl.textContent = `OPERADOR: ${this.operatorNickname.toUpperCase()} // S-04`;
+    }
+  }
+
+  _promptNicknameModal({ required = false } = {}) {
+    return new Promise((resolve) => {
+      const existing = document.getElementById('nickname-modal-overlay');
+      if (existing) existing.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'nickname-modal-overlay';
+      overlay.className = 'hint-store-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = `
+        <div class="hint-store-card" style="width:min(460px, 100%);">
+          <div class="hint-store-header">
+            <div>
+              <div class="hint-store-eyebrow">VANCE_OS // IDENTIDADE DO OPERADOR</div>
+              <h2 class="hint-store-title">${required ? 'Escolha seu Codinome (Nick)' : 'Alterar Codinome (Nick)'}</h2>
+            </div>
+            ${required ? '' : '<button id="nick-modal-close" class="hint-store-close" type="button" title="Fechar">✕</button>'}
+          </div>
+
+          <p class="hint-store-sub" style="margin-bottom:14px;">
+            Este codinome será exibido no <strong>Hall da Fama (Ranking)</strong> — seu nome real e e-mail do Google nunca ficam públicos.
+          </p>
+
+          <form id="nickname-form" class="bug-report-form" autocomplete="off">
+            <label class="bug-field-label" for="nickname-input">Codinome (3 a 20 caracteres)</label>
+            <input
+              id="nickname-input"
+              class="bug-field-input"
+              type="text"
+              minlength="3"
+              maxlength="20"
+              placeholder="Ex: GHOST_S04, NEO, AMANDA_FAN..."
+              value="${(this.operatorNickname || '').replace(/"/g, '&quot;')}"
+              required
+            />
+            <div id="nickname-status" class="hint-store-status" style="margin:4px 0 8px;"></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              ${required ? '' : '<button id="nick-cancel-btn" class="hint-pack-btn" type="button" style="width:auto; padding:8px 14px;">Cancelar</button>'}
+              <button id="nick-save-btn" class="hint-pack-btn primary" type="submit" style="width:auto; padding:9px 18px;">Confirmar Codinome</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      const input = overlay.querySelector('#nickname-input');
+      const statusEl = overlay.querySelector('#nickname-status');
+      const saveBtn = overlay.querySelector('#nick-save-btn');
+      setTimeout(() => input?.focus(), 60);
+
+      const closeModal = (savedNick = null) => {
+        overlay.remove();
+        resolve(savedNick);
+      };
+
+      if (!required) {
+        overlay.querySelector('#nick-modal-close')?.addEventListener('click', () => closeModal(null));
+        overlay.querySelector('#nick-cancel-btn')?.addEventListener('click', () => closeModal(null));
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeModal(null);
+        });
+      }
+
+      overlay.querySelector('#nickname-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const raw = (input?.value || '').trim();
+        if (raw.length < 3 || raw.length > 20) {
+          if (statusEl) {
+            statusEl.style.color = '#fbbf24';
+            statusEl.textContent = 'Use entre 3 e 20 caracteres (letras, números, _ ou -).';
+          }
+          return;
+        }
+        if (raw.includes('@')) {
+          if (statusEl) {
+            statusEl.style.color = '#fbbf24';
+            statusEl.textContent = 'Não use e-mail como codinome.';
+          }
+          return;
+        }
+
+        if (saveBtn) saveBtn.disabled = true;
+        if (statusEl) {
+          statusEl.style.color = '#38bdf8';
+          statusEl.textContent = 'Registrando codinome no servidor...';
+        }
+
+        try {
+          const saved = await saveRemoteNickname(raw);
+          this.operatorNickname = saved;
+          this._syncOperatorNicknameUI();
+          audio.playSuccessChime();
+          closeModal(saved);
+        } catch (err) {
+          if (saveBtn) saveBtn.disabled = false;
+          if (statusEl) {
+            statusEl.style.color = '#f87171';
+            statusEl.textContent = err.message || 'Erro ao salvar codinome.';
+          }
+        }
+      });
+    });
   }
 
   _triggerGameFinale() {

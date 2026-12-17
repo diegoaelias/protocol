@@ -105,6 +105,7 @@ export async function initRemoteSession() {
   if (!snap.exists()) {
     const initial = {
       ...profile,
+      nickname: '',
       currentLevel: 1,
       solvedLevels: [],
       prologueDone: false,
@@ -139,6 +140,7 @@ export async function initRemoteSession() {
   return {
     ...data,
     ...profile,
+    nickname: String(data.nickname || '').trim(),
     hintCredits: typeof data.hintCredits === 'number' ? data.hintCredits : 5,
     unlimitedHints: Boolean(data.unlimitedHints),
     visits: (data.visits || 0) + 1,
@@ -296,9 +298,11 @@ export async function validateKeyOnServer(level, rawKey, activeSeconds = null) {
         }
       } catch {}
 
+      const safeNick = String(player.nickname || '').trim() || `OPERADOR_${user.uid.slice(0, 4).toUpperCase()}`;
       await setDoc(lbRef, {
-        displayName: player.displayName || user.displayName || 'Operador',
-        photoURL: player.photoURL || user.photoURL || '',
+        nickname: safeNick,
+        displayName: safeNick,
+        photoURL: '',
         attempts: nextAttempts,
         durationSec: bestDuration,
         completionsCount: prevCompletions + 1,
@@ -332,6 +336,26 @@ export async function validateKeyOnServer(level, rawKey, activeSeconds = null) {
     }
     throw err;
   }
+}
+
+/**
+ * Salva ou atualiza o codinome (nick) público do operador via backend seguro.
+ */
+export async function saveRemoteNickname(nickname) {
+  const token = await getOperatorIdToken();
+  const resp = await fetch('/api/update-nickname', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ nickname }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data.ok) {
+    throw new Error(data.error || 'Não foi possível salvar o codinome.');
+  }
+  return data.nickname;
 }
 
 /**
