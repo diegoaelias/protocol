@@ -595,6 +595,17 @@ export class WindowManager {
       this.callbacks.onReportBug?.();
     });
 
+    document.getElementById('start-open-ranking')?.addEventListener('click', () => {
+      this.closeMenus();
+      this.callbacks.onOpenRanking?.();
+    });
+
+    document.getElementById('taskbar-ranking-btn')?.addEventListener('click', () => {
+      audio.playKeyClick(160);
+      this.closeMenus();
+      this.callbacks.onOpenRanking?.();
+    });
+
     document.getElementById('taskbar-bug-btn')?.addEventListener('click', () => {
       audio.playKeyClick(140);
       this.closeMenus();

@@ -241,7 +241,7 @@ export async function markRemotePrologueDone() {
  * Se a chave bater com `phase_secrets/{level}`, o Firestore autoriza `currentLevel + 1`.
  * Se estiver errada, o Firestore rejeita com `permission-denied` (zero vazamento no F12).
  */
-export async function validateKeyOnServer(level, rawKey) {
+export async function validateKeyOnServer(level, rawKey, activeSeconds = null) {
   const user = requireCurrentUser();
   const ref = doc(db, 'players', user.uid);
   const snap = await getDoc(ref);
@@ -278,12 +278,30 @@ export async function validateKeyOnServer(level, rawKey) {
 
     // Se concluiu a Fase 50 (LIVRE), grava no Hall da Fama (autorizado pela Rule `currentLevel == 51`)
     if (isFinal) {
-      const durationSec = Math.max(1, Math.floor((now - (player.startedAt || now)) / 1000));
-      await setDoc(doc(db, 'leaderboard', user.uid), {
+      const computedSec =
+        typeof activeSeconds === 'number' && activeSeconds > 0
+          ? Math.floor(activeSeconds)
+          : Math.max(1, Math.floor((now - (player.startedAt || now)) / 1000));
+      const lbRef = doc(db, 'leaderboard', user.uid);
+      let prevCompletions = 0;
+      let bestDuration = computedSec;
+      try {
+        const lbSnap = await getDoc(lbRef);
+        if (lbSnap.exists()) {
+          const prev = lbSnap.data();
+          prevCompletions = Number(prev.completionsCount) || 1;
+          if (typeof prev.durationSec === 'number' && prev.durationSec > 0) {
+            bestDuration = Math.min(prev.durationSec, computedSec);
+          }
+        }
+      } catch {}
+
+      await setDoc(lbRef, {
         displayName: player.displayName || user.displayName || 'Operador',
         photoURL: player.photoURL || user.photoURL || '',
         attempts: nextAttempts,
-        durationSec,
+        durationSec: bestDuration,
+        completionsCount: prevCompletions + 1,
         completedAt: now,
       });
     }

@@ -114,6 +114,7 @@ class ProtocoloAmandaEngine {
       },
       onResetGame: () => this.resetProgress(),
       onReportBug: () => this._openBugReportModal(),
+      onOpenRanking: () => this._openRankingModal(),
     });
 
     this.diagnostics = new DiagnosticsPanel(this.wm, {
@@ -143,6 +144,12 @@ class ProtocoloAmandaEngine {
     const btnGoogle = document.getElementById('btn-google-login');
     const authStatus = document.getElementById('auth-gate-status');
     const bootScreen = document.getElementById('boot-screen');
+
+    // Carrega contador público de finalizações na página principal e vincula botão de Ranking
+    this._hydrateLandingRankingCount();
+    document.getElementById('btn-open-ranking-gate')?.addEventListener('click', () => {
+      this._openRankingModal();
+    });
 
     if (!isAuthReady()) {
       if (authStatus) {
@@ -590,7 +597,7 @@ class ProtocoloAmandaEngine {
 
     let result;
     try {
-      result = await validateKeyOnServer(level.id, rawInput);
+      result = await validateKeyOnServer(level.id, rawInput, this.survival?.totalActiveSeconds || null);
     } catch (err) {
       this._validating = false;
       audio.playErrorBuzz();
@@ -1076,6 +1083,150 @@ class ProtocoloAmandaEngine {
     });
   }
 
+  async _hydrateLandingRankingCount() {
+    const countEl = document.getElementById('auth-completions-count');
+    if (!countEl) return;
+    try {
+      const resp = await fetch('/api/ranking');
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        countEl.textContent = String(data.totalCompletions ?? 0);
+      }
+    } catch {
+      countEl.textContent = '0';
+    }
+  }
+
+  _openRankingModal() {
+    const existing = document.getElementById('ranking-modal-overlay');
+    if (existing) existing.remove();
+
+    const esc = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const fmtDur = (totalSec) => {
+      const sec = Math.max(1, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`
+        : `${m}m ${String(s).padStart(2, '0')}s`;
+    };
+
+    const overlay = document.createElement('div');
+    overlay.id = 'ranking-modal-overlay';
+    overlay.className = 'hint-store-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="hint-store-card" style="width:min(760px, 100%); max-height:88dvh; display:flex; flex-direction:column;">
+        <div class="hint-store-header">
+          <div>
+            <div class="hint-store-eyebrow">VANCE PROTOCOL // HALL DA FAMA OFICIAL</div>
+            <h2 class="hint-store-title">🏆 Ranking de Operadores</h2>
+          </div>
+          <button id="ranking-modal-close" class="hint-store-close" type="button" title="Fechar">✕</button>
+        </div>
+
+        <div class="ranking-modal-stats">
+          <div class="ranking-stat-pill">
+            <strong id="rm-completions">—</strong>
+            <span>VEZES FINALIZADO</span>
+          </div>
+          <div class="ranking-stat-pill">
+            <strong id="rm-finishers">—</strong>
+            <span>OPERADORES NO HALL</span>
+          </div>
+        </div>
+
+        <div class="ranking-table-scroll">
+          <table class="ranking-modal-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Operador</th>
+                <th>Tempo Líquido</th>
+                <th>Tentativas</th>
+                <th>Finalizações</th>
+              </tr>
+            </thead>
+            <tbody id="rm-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:22px; color:#94a3b8;">Carregando ranking...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint-store-footer" style="margin-top:12px;">
+          <button id="rm-refresh-btn" class="hint-refresh-btn" type="button">↻ Atualizar</button>
+          <a href="/ranking" target="_blank" rel="noopener noreferrer" class="hint-refresh-btn" style="text-decoration:none;">
+            ↗ Abrir página completa (/ranking)
+          </a>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const closeModal = () => overlay.remove();
+    overlay.querySelector('#ranking-modal-close')?.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    const loadData = async () => {
+      const tbody = overlay.querySelector('#rm-tbody');
+      const compEl = overlay.querySelector('#rm-completions');
+      const finEl = overlay.querySelector('#rm-finishers');
+      try {
+        const resp = await fetch('/api/ranking');
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Erro ao carregar.');
+
+        if (compEl) compEl.textContent = String(data.totalCompletions ?? 0);
+        if (finEl) finEl.textContent = String(data.uniqueFinishers ?? 0);
+
+        const landingCount = document.getElementById('auth-completions-count');
+        if (landingCount) landingCount.textContent = String(data.totalCompletions ?? 0);
+
+        const entries = data.entries || [];
+        if (!entries.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center; padding:24px; color:#94a3b8;">Nenhum operador completou as 50 fases ainda. Seja o primeiro a salvar a Dra. Amanda!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = entries
+          .map((e) => {
+            const medal = e.rank === 1 ? '🥇' : e.rank === 2 ? '🥈' : e.rank === 3 ? '🥉' : `#${e.rank}`;
+            return `
+              <tr>
+                <td style="font-weight:700;">${medal}</td>
+                <td>${esc(e.displayName)}</td>
+                <td style="color:#4ade80; font-weight:700;">${fmtDur(e.durationSec)}</td>
+                <td>${e.attempts}</td>
+                <td>${e.completionsCount}x</td>
+              </tr>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#f87171;">${esc(
+            err.message || 'Falha ao buscar ranking.'
+          )}</td></tr>`;
+        }
+      }
+    };
+
+    overlay.querySelector('#rm-refresh-btn')?.addEventListener('click', loadData);
+    loadData();
+  }
+
   _triggerGameFinale() {
     this.cleanup();
     audio.playCalmEnding();
@@ -1147,12 +1298,21 @@ class ProtocoloAmandaEngine {
           </div>
         </div>
 
-        <button id="btn-finale-restart" class="app-btn phosphor" type="button" style="margin-top:16px; padding:10px 22px;">
-          ↺ Reiniciar Vance Protocol
-        </button>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+          <button id="btn-finale-ranking" class="app-btn primary" type="button" style="padding:10px 18px;">
+            🏆 Ver Hall da Fama (Ranking)
+          </button>
+          <button id="btn-finale-restart" class="app-btn phosphor" type="button" style="padding:10px 22px;">
+            ↺ Reiniciar Vance Protocol
+          </button>
+        </div>
       </div>
     `;
     document.body.appendChild(credits);
+
+    credits.querySelector('#btn-finale-ranking')?.addEventListener('click', () => {
+      this._openRankingModal();
+    });
 
     credits.querySelector('#btn-finale-restart')?.addEventListener('click', () => {
       document.body.classList.remove('daylight-finale');

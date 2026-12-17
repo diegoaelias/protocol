@@ -77,6 +77,15 @@
         <span>ENTRAR COM GOOGLE E SALVAR AMANDA</span>
       </button>
 
+      <div class="auth-ranking-row">
+        <span class="auth-completions-badge">
+          🏆 <strong id="auth-completions-count">—</strong> finalização(ões) registrada(s)
+        </span>
+        <button id="btn-open-ranking-gate" class="auth-ranking-btn" type="button">
+          VER RANKING
+        </button>
+      </div>
+
       <div id="auth-gate-status" class="auth-gate-status"></div>
 
       <div class="auth-footer-tip">
@@ -338,6 +347,7 @@
         <button class="start-item" id="start-toggle-diag"><span>🛠</span> Painel F12 / Diagnóstico</button>
         <button class="start-item" id="start-toggle-theme"><span>◐</span> Alternar Tema (Escuro / Claro)</button>
         <button class="start-item" id="start-toggle-crt"><span>▤</span> Alternar Efeito CRT</button>
+        <button class="start-item" id="start-open-ranking"><span>🏆</span> Hall da Fama (Ranking)</button>
         <button class="start-item" id="start-report-bug"><span>🐞</span> Reportar Bug / Anomalia</button>
         <div class="start-divider"></div>
         <button class="start-item danger" id="start-reset-game"><span>↺</span> Reiniciar Protocolo (Zerar Save)</button>
@@ -367,6 +377,9 @@
       <div class="taskbar-right">
         <button id="taskbar-amanda-btn" class="taskbar-amanda-btn" type="button" title="Abrir / Recolher Terminal de Amanda">
           ▸ AMANDA
+        </button>
+        <button id="taskbar-ranking-btn" class="taskbar-ranking-btn" type="button" title="Ver Ranking e quantidade de finalizações">
+          🏆 RANKING
         </button>
         <button id="taskbar-bug-btn" class="taskbar-bug-btn" type="button" title="Reportar um bug ou problema encontrado no jogo">
           🐞 BUG

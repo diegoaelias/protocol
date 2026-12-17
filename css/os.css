@@ -2017,7 +2017,127 @@ body.purge-critical .os-window {
   color: #64748b;
 }
 
-/* Botão e Modal de Reportar Bug */
+/* Botão e Modal de Reportar Bug + Ranking */
+.auth-ranking-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: rgba(15, 23, 36, 0.72);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #cbd5e1;
+  flex-wrap: wrap;
+}
+
+.auth-completions-badge strong {
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.auth-ranking-btn {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #4ade80;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.auth-ranking-btn:hover {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.taskbar-ranking-btn {
+  height: 30px;
+  padding: 0 9px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.taskbar-ranking-btn:hover {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.ranking-modal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ranking-stat-pill {
+  background: rgba(15, 23, 36, 0.85);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 6px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.ranking-stat-pill strong {
+  display: block;
+  font-size: 24px;
+  color: #4ade80;
+  line-height: 1.1;
+}
+
+.ranking-stat-pill span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.ranking-table-scroll {
+  flex: 1;
+  min-height: 140px;
+  max-height: 46dvh;
+  overflow: auto;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 6px;
+}
+
+.ranking-modal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ranking-modal-table th,
+.ranking-modal-table td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.ranking-modal-table th {
+  position: sticky;
+  top: 0;
+  background: #0f172a;
+  color: #94a3b8;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .taskbar-bug-btn {
   height: 30px;
   padding: 0 9px;
@@ -2231,6 +2351,11 @@ body.purge-critical .os-window {
     display: inline-flex;
     align-items: center;
     height: 32px;
+  }
+  .taskbar-ranking-btn {
+    height: 32px;
+    padding: 0 7px;
+    font-size: 10.5px;
   }
   .taskbar-bug-btn {
     height: 32px;
