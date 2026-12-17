@@ -98,6 +98,8 @@ class ProtocoloAmandaEngine {
       },
       onToggleDiagnostics: (force) => this.diagnostics?.toggle(force),
       onFocusAmanda: () => this.terminal?.focus(),
+      onToggleAmanda: () => this.terminal?.toggleMinimize(),
+      onMobileAppLaunched: () => this.terminal?.minimize(),
       onNetworkChange: (online) => {
         this.diagnostics?.log(
           `Estado da rede do Setor 04 alterado para: ${online ? 'ATIVA' : 'OFFLINE'}`,

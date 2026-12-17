@@ -63,6 +63,9 @@ export class WindowManager {
     if (launcher) {
       const win = launcher(options);
       this.callbacks.onAppOpened?.(appId, options);
+      if (window.innerWidth <= 768) {
+        this.callbacks.onMobileAppLaunched?.(appId);
+      }
       return win;
     }
     return null;
@@ -596,6 +599,12 @@ export class WindowManager {
       audio.playKeyClick(140);
       this.closeMenus();
       this.callbacks.onReportBug?.();
+    });
+
+    document.getElementById('taskbar-amanda-btn')?.addEventListener('click', () => {
+      audio.playKeyClick(120);
+      this.closeMenus();
+      this.callbacks.onToggleAmanda?.();
     });
 
     // System tray buttons

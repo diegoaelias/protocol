@@ -2473,3 +2473,144 @@ body.daylight-finale .desktop-icons {
   font-size: 11px;
   color: #7c8f83;
 }
+
+/* Botões de toque sem seleção de texto acidental (Morse / Pistão) */
+.acoustic-circle-btn,
+.pist-hold-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* Controle de teclado virtual da Fase 22 (apenas em dispositivos touch) */
+.touch-kbd-bar {
+  display: none;
+  margin-top: 8px;
+  gap: 8px;
+  justify-content: center;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .touch-kbd-bar {
+    display: flex;
+  }
+}
+
+/* ==========================================================================
+   MODO MOBILE RESPONSIVO (<= 768px) — TERMINAL AMANDA & APPS INTERNOS
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Terminal de Amanda: gaveta recolhível sobreposta sem tampar o desktop */
+  .amanda-terminal {
+    left: 6px !important;
+    right: 6px !important;
+    bottom: 54px !important;
+    width: auto !important;
+    height: min(72dvh, 500px) !important;
+    max-height: calc(100dvh - 106px) !important;
+    z-index: 4050 !important;
+  }
+
+  .amanda-terminal.minimized {
+    height: 40px !important;
+  }
+
+  .amanda-terminal.finale-centered {
+    top: 52px !important;
+    bottom: 54px !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .amanda-term-header {
+    cursor: pointer;
+    padding: 0 8px !important;
+  }
+
+  .amanda-term-title {
+    font-size: 10.5px !important;
+  }
+
+  .amanda-input-bar input,
+  .diag-console-form input,
+  .diag-storage-bar input,
+  .bug-field-input {
+    font-size: 16px !important; /* evita auto-zoom no iOS Safari */
+  }
+
+  /* Apps com sidebar (V-Mail, V-Chat, V-Docs) empilhados verticalmente */
+  .app-split {
+    flex-direction: column !important;
+    display: flex !important;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-sidebar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: 148px !important;
+    overflow-y: auto !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--os-border) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app-main {
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .vmail-split,
+  .vmail-layout {
+    flex-direction: column !important;
+    display: flex !important;
+    height: 100%;
+  }
+
+  .vmail-list {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 145px !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--os-border) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .vmail-reader,
+  .vdoc-paper {
+    padding: 12px !important;
+    font-size: 13px !important;
+  }
+
+  .labsys-grid {
+    grid-template-columns: 1fr !important;
+    padding: 10px !important;
+  }
+
+  .explorer-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .sortable-log-item {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .finale-credits-card {
+    padding: 20px 16px !important;
+  }
+  .finale-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+

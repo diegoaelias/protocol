@@ -47,7 +47,24 @@ export class AmandaTerminal {
 
   focus() {
     this.el?.classList.remove('minimized');
+    if (this.minimizeBtn) this.minimizeBtn.textContent = '_';
+    document.getElementById('taskbar-amanda-btn')?.classList.remove('has-unread');
     this.inputEl?.focus();
+  }
+
+  minimize() {
+    if (!this.el) return;
+    this.el.classList.add('minimized');
+    if (this.minimizeBtn) this.minimizeBtn.textContent = '▴';
+  }
+
+  toggleMinimize() {
+    if (!this.el) return;
+    const isMin = this.el.classList.toggle('minimized');
+    if (this.minimizeBtn) this.minimizeBtn.textContent = isMin ? '▴' : '_';
+    if (!isMin) {
+      document.getElementById('taskbar-amanda-btn')?.classList.remove('has-unread');
+    }
   }
 
   setLevelBadge(levelNum, total = 50) {
@@ -210,6 +227,9 @@ export class AmandaTerminal {
 
     if (type === 'amanda') {
       audio.playNotificationPing();
+      if (this.el?.classList.contains('minimized')) {
+        document.getElementById('taskbar-amanda-btn')?.classList.add('has-unread');
+      }
     }
   }
 
@@ -230,10 +250,18 @@ export class AmandaTerminal {
   }
 
   _bindEvents() {
-    this.minimizeBtn?.addEventListener('click', () => {
+    this.minimizeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
       audio.playKeyClick(100);
-      this.el.classList.toggle('minimized');
-      this.minimizeBtn.textContent = this.el.classList.contains('minimized') ? '▴' : '_';
+      this.toggleMinimize();
+    });
+
+    this.el?.querySelector('.amanda-term-header')?.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (window.innerWidth <= 768 || this.el.classList.contains('minimized')) {
+        audio.playKeyClick(100);
+        this.toggleMinimize();
+      }
     });
 
     this.hintBtn?.addEventListener('click', () => {

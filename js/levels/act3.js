@@ -692,6 +692,10 @@ Amostra D (512 Hz): saturação de filtro passa-faixa.</div>
                 📎 Abrir Anexo (status_vigilancia.dat)
               </button>
             </div>
+            <div class="touch-kbd-bar">
+              <button id="touch-tab-btn" class="app-btn" type="button">⇥ TAB</button>
+              <button id="touch-enter-btn" class="app-btn phosphor" type="button">↵ ENTER</button>
+            </div>
             <div id="rastreio-result" style="margin-top:10px;"></div>
           `;
 
@@ -742,6 +746,24 @@ Amostra D (512 Hz): saturação de filtro passa-faixa.</div>
           btn.addEventListener('mouseover', onMouseOver);
           btn.addEventListener('mousedown', onMouseDown);
           btn.addEventListener('click', onClick);
+
+          // Suporte a teclado virtual Tab + Enter em telas touch (mobile)
+          let kbdFocused = false;
+          readerEl.querySelector('#touch-tab-btn')?.addEventListener('click', () => {
+            if (opened) return;
+            kbdFocused = true;
+            btn.focus();
+            btn.style.outline = '2px solid #22c55e';
+            audio.playKeyClick(160);
+          });
+          readerEl.querySelector('#touch-enter-btn')?.addEventListener('click', () => {
+            if (opened) return;
+            if (kbdFocused || document.activeElement === btn) {
+              openAttachment();
+            } else {
+              audio.playErrorBuzz();
+            }
+          });
 
           engine.addLevelCleanup(() => {
             btn.removeEventListener('mouseover', onMouseOver);

@@ -2068,6 +2068,252 @@ body.purge-critical .os-window {
   border-color: #22c55e;
 }
 
+/* ==========================================================================
+   MODO MOBILE RESPONSIVO (<= 768px) — VANCEOS, HUD, JANELAS E TASKBAR
+   ========================================================================== */
+
+.taskbar-amanda-btn {
+  display: none;
+  height: 30px;
+  padding: 0 9px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.65);
+  color: #4ade80;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.taskbar-amanda-btn.has-unread {
+  animation: trayCriticalPulse 0.9s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
+}
+
+@media (max-width: 768px) {
+  /* Tela inicial / Login Google */
+  .auth-gate {
+    padding: 14px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .auth-gate-card {
+    padding: 20px 16px;
+    margin: auto 0;
+  }
+  .auth-hero-logo {
+    max-width: 230px !important;
+  }
+  .auth-amanda-quote {
+    font-size: 12.5px;
+    padding: 12px;
+  }
+  .btn-google-login {
+    font-size: 12px;
+    padding: 12px 14px;
+  }
+
+  /* Prólogo */
+  .corp-login-panel,
+  .amanda-invasion {
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 16px !important;
+  }
+  .corp-status-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* HUD de Sobrevivência: barrinha fixa no topo */
+  .survival-hud {
+    top: 0;
+    left: 0;
+    right: 0;
+    min-width: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    padding: 6px 12px 5px;
+    z-index: 3500;
+  }
+  .survival-hud-top {
+    margin-bottom: 2px;
+  }
+  .survival-hud-main {
+    margin-bottom: 4px;
+  }
+  .survival-hud-clock {
+    font-size: 16px;
+  }
+  .survival-hud-metric {
+    font-size: 10.5px;
+  }
+
+  /* Grade de ícones do Desktop abaixo do HUD */
+  .desktop-icons {
+    top: 56px !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 104px !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    grid-auto-rows: max-content;
+    gap: 10px !important;
+    width: auto !important;
+    align-content: start;
+    overflow-y: auto;
+  }
+  .desktop-icon {
+    width: 100% !important;
+    padding: 10px 6px !important;
+  }
+  .desktop-watermark {
+    opacity: 0.25;
+  }
+
+  /* Janelas do VanceOS em tela cheia no mobile */
+  .os-window {
+    left: 0 !important;
+    top: 48px !important;
+    width: 100vw !important;
+    height: calc(100dvh - 48px - 50px) !important;
+    max-width: 100vw !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+  .win-titlebar {
+    height: 40px !important;
+    padding: 0 8px 0 12px !important;
+  }
+  .win-ctrl-btn.min,
+  .win-ctrl-btn.max,
+  .win-resize-handle {
+    display: none !important;
+  }
+  .win-ctrl-btn.close {
+    width: 34px !important;
+    height: 30px !important;
+    font-size: 14px !important;
+  }
+
+  /* Barra de tarefas inferior enxuta e tocável */
+  .taskbar {
+    height: 50px !important;
+    padding: 0 6px !important;
+    gap: 4px !important;
+  }
+  .taskbar-left {
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+  }
+  .start-btn {
+    padding: 0 9px !important;
+    height: 34px !important;
+  }
+  .start-btn span:last-child {
+    display: none;
+  }
+  .taskbar-windows {
+    display: none !important;
+  }
+  .taskbar-right {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 4px !important;
+    overflow-x: auto;
+  }
+  .taskbar-amanda-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+  }
+  .taskbar-bug-btn {
+    height: 32px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+  .taskbar-diag-btn {
+    height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 10px !important;
+  }
+  .tray-divider,
+  #tray-o2,
+  #tray-purge,
+  #tray-doors,
+  #tray-theme-btn,
+  #tray-clock {
+    display: none !important;
+  }
+  #tray-net-btn,
+  #tray-audio-btn {
+    display: inline-flex !important;
+    height: 32px !important;
+    font-size: 10px !important;
+    padding: 0 6px !important;
+  }
+
+  /* Menu Iniciar e Diagnóstico F12 em tela cheia no mobile */
+  .start-menu {
+    left: 6px !important;
+    right: 6px !important;
+    width: auto !important;
+    bottom: 54px !important;
+  }
+  .diagnostics-drawer {
+    left: 4px !important;
+    right: 4px !important;
+    bottom: 52px !important;
+    height: 66dvh !important;
+    z-index: 4200 !important;
+  }
+  .diag-header {
+    flex-wrap: wrap;
+    padding: 6px !important;
+  }
+  .diag-pill {
+    display: none;
+  }
+  .diag-split {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr 1fr;
+  }
+  .diag-tree-col {
+    border-right: none !important;
+    border-bottom: 1px solid #1e2938;
+  }
+  .ls-row {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+
+  /* Modais (Loja de Dicas, Reportar Bug, Game Over) */
+  .hint-store-overlay,
+  .survival-gameover-overlay {
+    padding: 10px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .hint-store-card,
+  .gameover-card {
+    padding: 18px 16px;
+    margin: auto 0;
+  }
+  .telemetry-toast {
+    left: 10px;
+    right: 10px;
+    bottom: 56px;
+    font-size: 11px;
+    text-align: center;
+  }
+}
+
+
 
 
 
