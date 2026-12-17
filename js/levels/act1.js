@@ -1179,8 +1179,43 @@ export function registerBaseApps(engine) {
   //    Obito_S07.doc + sys_audit.log, dev_notes.log + Extensões Ato II)
   // --------------------------------------------------------------------------
   wm.registerApp('vdocs', (options = {}) => {
+    const baseDocs = [
+      { id: 'normas-ti', label: 'Normas_TI.pdf', pathName: 'Normas_TI.pdf' },
+      { id: 'memorando-04', label: 'Memorando_04.doc', pathName: 'Memorando_04.doc' },
+      { id: 'ficha-amanda', label: 'Ficha_Amanda.doc', pathName: 'Ficha_Amanda.doc' },
+      { id: 'manual-acustico', label: 'Manual_Acustico.txt', pathName: 'Manual_Acustico.txt' },
+      { id: 'obito-s07', label: 'Obito_S07.doc', pathName: 'Obito_S07.doc' },
+      { id: 'sys-audit-log', label: 'sys_audit.log', pathName: 'sys_audit.log' },
+      { id: 'dev-notes-log', label: 'dev_notes.log', pathName: 'dev_notes.log' },
+    ];
+
+    const getShuffledDocs = () => {
+      const extraDocs = engine.appExtensions?.docItems || [];
+      const allDocs = [
+        ...baseDocs,
+        ...extraDocs.map((d) => ({
+          id: d.id,
+          label: d.label,
+          pathName: d.pathName || d.label,
+        })),
+      ];
+
+      if (!Array.isArray(engine._vdocsOrder) || engine._vdocsOrder.length !== allDocs.length) {
+        const ids = allDocs.map((d) => d.id);
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        engine._vdocsOrder = ids;
+      }
+
+      const byId = new Map(allDocs.map((d) => [d.id, d]));
+      return engine._vdocsOrder.map((id) => byId.get(id)).filter(Boolean);
+    };
+
+    const initialList = getShuffledDocs();
     const state = {
-      docId: options.docId || 'normas-ti',
+      docId: options.docId || initialList[0]?.id || 'normas-ti',
     };
 
     const win = wm.createWindow({
@@ -1195,63 +1230,27 @@ export function registerBaseApps(engine) {
     const renderDocsApp = () => {
       const extraDocs = engine.appExtensions?.docItems || [];
       const activeExtraDoc = extraDocs.find(d => d.id === state.docId);
-
-      const baseDocNames = {
-        'normas-ti': 'Normas_TI.pdf',
-        'memorando-04': 'Memorando_04.doc',
-        'ficha-amanda': 'Ficha_Amanda.doc',
-        'manual-acustico': 'Manual_Acustico.txt',
-        'obito-s07': 'Obito_S07.doc',
-        'sys-audit-log': 'sys_audit.log',
-        'dev-notes-log': 'dev_notes.log',
-      };
+      const shuffledDocs = getShuffledDocs();
+      const activeMeta = shuffledDocs.find((d) => d.id === state.docId);
 
       win.contentEl.innerHTML = `
         <div class="app-split">
           <nav class="app-sidebar">
-            <div class="app-sidebar-title">Documentos S-04</div>
-            <button class="app-nav-item ${state.docId === 'normas-ti' ? 'active' : ''}" data-doc="normas-ti">
-              <span>Normas_TI.pdf</span>
-            </button>
-            <button class="app-nav-item ${state.docId === 'memorando-04' ? 'active' : ''}" data-doc="memorando-04">
-              <span>Memorando_04.doc</span>
-            </button>
-            <button class="app-nav-item ${state.docId === 'ficha-amanda' ? 'active' : ''}" data-doc="ficha-amanda">
-              <span>Ficha_Amanda.doc</span>
-            </button>
-            <button class="app-nav-item ${state.docId === 'manual-acustico' ? 'active' : ''}" data-doc="manual-acustico">
-              <span>Manual_Acustico.txt</span>
-            </button>
-            <button class="app-nav-item ${state.docId === 'obito-s07' ? 'active' : ''}" data-doc="obito-s07">
-              <span>Obito_S07.doc</span>
-            </button>
-
-            <div class="app-sidebar-title">Logs do Sistema</div>
-            <button class="app-nav-item ${state.docId === 'sys-audit-log' ? 'active' : ''}" data-doc="sys-audit-log">
-              <span>sys_audit.log</span>
-            </button>
-            <button class="app-nav-item ${state.docId === 'dev-notes-log' ? 'active' : ''}" data-doc="dev-notes-log">
-              <span>dev_notes.log</span>
-            </button>
-            ${
-              extraDocs.length > 0
-                ? `<div class="app-sidebar-title">Projeto Sinapse</div>` +
-                  extraDocs
-                    .map(
-                      (d) => `
-                  <button class="app-nav-item ${state.docId === d.id ? 'active' : ''}" data-doc="${d.id}">
-                    <span>${d.label}</span>
-                  </button>`
-                    )
-                    .join('')
-                : ''
-            }
+            <div class="app-sidebar-title">Arquivos S-04 (${shuffledDocs.length})</div>
+            ${shuffledDocs
+              .map(
+                (d) => `
+              <button class="app-nav-item ${state.docId === d.id ? 'active' : ''}" data-doc="${d.id}">
+                <span>${d.label}</span>
+              </button>`
+              )
+              .join('')}
           </nav>
 
           <div class="app-main">
             <div class="app-toolbar">
               <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--os-text-muted);">
-                C:\\VANCE_OS\\SETOR_04\\${activeExtraDoc?.pathName || baseDocNames[state.docId] || state.docId}
+                C:\\VANCE_OS\\SETOR_04\\${activeExtraDoc?.pathName || activeMeta?.pathName || state.docId}
               </span>
             </div>
             <div class="vdoc-paper" id="vdoc-paper-pane"></div>
