@@ -29,6 +29,7 @@ import {
   getRemoteHintBalance,
   subscribeHintBalance,
   getOperatorIdToken,
+  syncRemoteSurvivalState,
 } from './firebaseClient.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
@@ -78,6 +79,7 @@ class ProtocoloAmandaEngine {
     // Sistema Duplo de Sobrevivência com Timer Diegético
     this.survival = this._loadSurvivalState();
     this._survivalInterval = null;
+    this._lastCloudSurvivalSyncAt = 0;
     this.isGameOver = false;
 
     // Créditos de dicas (5 grátis por conta + recarga via Asaas)
@@ -178,6 +180,26 @@ class ProtocoloAmandaEngine {
         this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
         this._watchHintBalance();
 
+        // Reconcilia o timer de sobrevivência com o Firestore (prioriza a nuvem contra limpeza de cache/troca de domínio)
+        if (remote.survival && typeof remote.survival.secondsRemaining === 'number') {
+          const remoteSurv = this._normalizeSurvivalObj(remote.survival);
+          const localSurv = this.survival;
+          const sameMode = remoteSurv.timerMode === localSurv.timerMode;
+          if (sameMode && localSurv.totalActiveSeconds > remoteSurv.totalActiveSeconds) {
+            this.survival = {
+              ...remoteSurv,
+              secondsRemaining: Math.min(remoteSurv.secondsRemaining, localSurv.secondsRemaining),
+              totalActiveSeconds: Math.max(remoteSurv.totalActiveSeconds, localSurv.totalActiveSeconds),
+            };
+          } else {
+            this.survival = remoteSurv;
+          }
+          this._persistSurvivalState();
+        } else {
+          // Primeira sessão na nuvem com timer: grava estado inicial no Firestore
+          this._syncSurvivalToCloud(true);
+        }
+
         if (authGate) authGate.classList.add('hidden');
 
         if (this.saveData.prologueDone) {
@@ -273,7 +295,14 @@ class ProtocoloAmandaEngine {
     const targetLevel = Math.max(1, this.saveData.currentLevel || 1);
 
     // Persiste estado de sobrevivência ao fechar a aba (sem descontar tempo offline)
-    window.addEventListener('beforeunload', () => this._persistSurvivalState());
+    window.addEventListener('beforeunload', () => {
+      this._persistSurvivalState();
+      this._syncSurvivalToCloud(true);
+    });
+    window.addEventListener('pagehide', () => {
+      this._persistSurvivalState();
+      this._syncSurvivalToCloud(true);
+    });
     window.addEventListener('vance-trap-triggered', (e) => {
       const reason = e?.detail?.reason || 'Arquivo sabotado pelo Dr. Julian Vance';
       this.triggerVanceTrap(reason);
@@ -462,6 +491,7 @@ class ProtocoloAmandaEngine {
         timerMode: 'purge',
       };
       this._persistSurvivalState();
+      this._syncSurvivalToCloud(true);
       this._startSurvivalTimer();
       this._syncSurvivalEffects();
       audio.playAirLeakAlarm();
@@ -1156,7 +1186,7 @@ class ProtocoloAmandaEngine {
   // SISTEMA DUPLO DE SOBREVIVÊNCIA (OXIGÊNIO / PURGA TÉRMICA / GAME OVER)
   // ==========================================================================
 
-  _loadSurvivalState() {
+  _normalizeSurvivalObj(p) {
     const fallback = {
       v: 2,
       secondsRemaining: OXYGEN_INITIAL_SEC,
@@ -1169,47 +1199,50 @@ class ProtocoloAmandaEngine {
         timerMode: 'oxygen',
       },
     };
+    if (!p || typeof p !== 'object') return fallback;
+    const validMode = ['oxygen', 'purge', 'stabilized', 'completed'].includes(p.timerMode)
+      ? p.timerMode
+      : 'oxygen';
+    let sec =
+      typeof p.secondsRemaining === 'number' && !Number.isNaN(p.secondsRemaining)
+        ? Math.max(0, Math.min(OXYGEN_MAX_POOL_SEC, Math.floor(p.secondsRemaining)))
+        : OXYGEN_INITIAL_SEC;
+
+    if ((Number(p.v) || 1) < 2 && validMode === 'oxygen') {
+      sec = Math.min(OXYGEN_MAX_POOL_SEC, sec + 1800);
+    }
+
+    return {
+      v: 2,
+      secondsRemaining: sec,
+      timerMode: validMode,
+      totalActiveSeconds: Math.max(0, Math.floor(Number(p.totalActiveSeconds) || 0)),
+      actCheckpoint:
+        p.actCheckpoint && typeof p.actCheckpoint.level === 'number'
+          ? {
+              act: Number(p.actCheckpoint.act) || 1,
+              level: Number(p.actCheckpoint.level) || 1,
+              secondsRemaining: Math.max(
+                60,
+                Math.min(
+                  OXYGEN_MAX_POOL_SEC,
+                  Math.floor(Number(p.actCheckpoint.secondsRemaining) || OXYGEN_INITIAL_SEC) +
+                    ((Number(p.v) || 1) < 2 && p.actCheckpoint.timerMode !== 'purge' ? 1800 : 0)
+                )
+              ),
+              timerMode: p.actCheckpoint.timerMode === 'purge' ? 'purge' : 'oxygen',
+            }
+          : fallback.actCheckpoint,
+    };
+  }
+
+  _loadSurvivalState() {
     try {
       const raw = localStorage.getItem(SURVIVAL_SAVE_KEY);
-      if (!raw) return fallback;
-      const p = JSON.parse(raw);
-      const validMode = ['oxygen', 'purge', 'stabilized', 'completed'].includes(p.timerMode)
-        ? p.timerMode
-        : 'oxygen';
-      let sec =
-        typeof p.secondsRemaining === 'number' && !Number.isNaN(p.secondsRemaining)
-          ? Math.max(0, Math.min(OXYGEN_MAX_POOL_SEC, Math.floor(p.secondsRemaining)))
-          : OXYGEN_INITIAL_SEC;
-
-      // Migração v1 (60 min) -> v2 (90 min): soma +30 min para sessões existentes no modo Oxigênio
-      if ((Number(p.v) || 1) < 2 && validMode === 'oxygen') {
-        sec = Math.min(OXYGEN_MAX_POOL_SEC, sec + 1800);
-      }
-
-      return {
-        v: 2,
-        secondsRemaining: sec,
-        timerMode: validMode,
-        totalActiveSeconds: Math.max(0, Math.floor(Number(p.totalActiveSeconds) || 0)),
-        actCheckpoint:
-          p.actCheckpoint && typeof p.actCheckpoint.level === 'number'
-            ? {
-                act: Number(p.actCheckpoint.act) || 1,
-                level: Number(p.actCheckpoint.level) || 1,
-                secondsRemaining: Math.max(
-                  60,
-                  Math.min(
-                    OXYGEN_MAX_POOL_SEC,
-                    Math.floor(Number(p.actCheckpoint.secondsRemaining) || OXYGEN_INITIAL_SEC) +
-                      ((Number(p.v) || 1) < 2 && p.actCheckpoint.timerMode !== 'purge' ? 1800 : 0)
-                  )
-                ),
-                timerMode: p.actCheckpoint.timerMode === 'purge' ? 'purge' : 'oxygen',
-              }
-            : fallback.actCheckpoint,
-      };
+      if (!raw) return this._normalizeSurvivalObj(null);
+      return this._normalizeSurvivalObj(JSON.parse(raw));
     } catch {
-      return fallback;
+      return this._normalizeSurvivalObj(null);
     }
   }
 
@@ -1219,6 +1252,14 @@ class ProtocoloAmandaEngine {
     } catch {
       // ignore quota error
     }
+  }
+
+  _syncSurvivalToCloud(force = false) {
+    if (!this.operatorUser) return;
+    const now = Date.now();
+    if (!force && now - this._lastCloudSurvivalSyncAt < 15000) return;
+    this._lastCloudSurvivalSyncAt = now;
+    syncRemoteSurvivalState(this.survival).catch(() => {});
   }
 
   _startSurvivalTimer() {
@@ -1233,6 +1274,7 @@ class ProtocoloAmandaEngine {
       this.survival.totalActiveSeconds += 1;
       this.survival.secondsRemaining = Math.max(0, this.survival.secondsRemaining - 1);
       this._persistSurvivalState();
+      this._syncSurvivalToCloud(false);
       this._syncSurvivalEffects();
 
       // Alertas sonoros progressivos da Purga Térmica
@@ -1313,6 +1355,7 @@ class ProtocoloAmandaEngine {
         this.survival.secondsRemaining + LEVEL_BONUS_SEC
       );
       this._persistSurvivalState();
+      this._syncSurvivalToCloud(true);
       this._syncSurvivalEffects();
       this.wm.flashTelemetry('bonus', `✓ FASE ${String(levelId).padStart(2, '0')} CONCLUÍDA: +02:00 DE OXIGÊNIO`);
     } else if (this.survival.timerMode === 'purge') {
@@ -1321,6 +1364,7 @@ class ProtocoloAmandaEngine {
         this.survival.secondsRemaining + LEVEL_BONUS_SEC
       );
       this._persistSurvivalState();
+      this._syncSurvivalToCloud(true);
       this._syncSurvivalEffects();
       this.wm.flashTelemetry('bonus', `✓ COMPORTA LIBERADA: +02:00 NA PURGA TÉRMICA`);
     }
@@ -1340,6 +1384,7 @@ class ProtocoloAmandaEngine {
       timerMode: this.survival.timerMode === 'purge' ? 'purge' : 'oxygen',
     };
     this._persistSurvivalState();
+    this._syncSurvivalToCloud(true);
     this._syncSurvivalEffects();
     this.wm.flashTelemetry('bonus', '✓ FILTROS AUXILIARES ATIVADOS: +10:00 DE OXIGÊNIO (CHECKPOINT SALVO)');
     this.terminal.addMessage(
@@ -1354,6 +1399,7 @@ class ProtocoloAmandaEngine {
 
     this.survival.secondsRemaining = Math.max(0, this.survival.secondsRemaining - seconds);
     this._persistSurvivalState();
+    this._syncSurvivalToCloud(true);
     this._syncSurvivalEffects();
 
     audio.playAirLeakAlarm();
@@ -1491,6 +1537,7 @@ class ProtocoloAmandaEngine {
       Math.min(OXYGEN_MAX_POOL_SEC, cp.secondsRemaining || OXYGEN_INITIAL_SEC)
     );
     this._persistSurvivalState();
+    this._syncSurvivalToCloud(true);
 
     // Tenta sincronizar o recuo de fase no Firestore; caso as rules antigas bloqueiem, mantém a fase atual do servidor com o tempo restaurado
     let targetLevel = cp.level;

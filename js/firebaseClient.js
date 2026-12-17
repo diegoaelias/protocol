@@ -317,6 +317,25 @@ export async function validateKeyOnServer(level, rawKey) {
 }
 
 /**
+ * Sincroniza o estado do timer de sobrevivência em `players/{uid}` (metadados).
+ */
+export async function syncRemoteSurvivalState(survival) {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  await updateDoc(ref, {
+    survival: {
+      v: 2,
+      secondsRemaining: Math.max(0, Math.floor(Number(survival.secondsRemaining) || 0)),
+      timerMode: String(survival.timerMode || 'oxygen'),
+      totalActiveSeconds: Math.max(0, Math.floor(Number(survival.totalActiveSeconds) || 0)),
+      actCheckpoint: survival.actCheckpoint || null,
+    },
+    lastVisitAt: Date.now(),
+  });
+  return { ok: true };
+}
+
+/**
  * Restaura o progresso remoto para o início de um Ato (checkpoint de Game Over).
  */
 export async function restoreRemoteActCheckpoint(targetLevel) {
@@ -348,6 +367,7 @@ export async function resetRemoteProgress() {
     lastVisitAt: now,
     completedAt: null,
     lastSubmittedKey: '',
+    survival: null,
   });
   return { ok: true };
 }
