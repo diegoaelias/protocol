@@ -111,6 +111,7 @@ class ProtocoloAmandaEngine {
         }
       },
       onResetGame: () => this.resetProgress(),
+      onReportBug: () => this._openBugReportModal(),
     });
 
     this.diagnostics = new DiagnosticsPanel(this.wm, {
@@ -944,6 +945,129 @@ class ProtocoloAmandaEngine {
           allBtns.forEach((b) => (b.disabled = false));
         }
       });
+    });
+  }
+
+  _openBugReportModal() {
+    const existing = document.getElementById('bug-report-overlay');
+    if (existing) existing.remove();
+
+    const levelNum = Math.min(50, Math.max(1, this.currentLevel || 1));
+    const overlay = document.createElement('div');
+    overlay.id = 'bug-report-overlay';
+    overlay.className = 'hint-store-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="hint-store-card" style="width:min(520px, 100%);">
+        <div class="hint-store-header">
+          <div>
+            <div class="hint-store-eyebrow">VANCE_OS // RELATÓRIO DE ANOMALIA</div>
+            <h2 class="hint-store-title">Reportar Bug</h2>
+          </div>
+          <button id="bug-modal-close" class="hint-store-close" type="button" title="Fechar">✕</button>
+        </div>
+
+        <p class="hint-store-sub" style="margin-bottom:14px;">
+          Encontrou algum erro, trava ou comportamento estranho na <strong>Fase ${String(levelNum).padStart(2, '0')}</strong>? Descreva abaixo para a equipe corrigir rapidamente.
+        </p>
+
+        <form id="bug-report-form" class="bug-report-form">
+          <label class="bug-field-label" for="bug-category">Categoria</label>
+          <select id="bug-category" class="bug-field-input">
+            <option value="Bug na fase">Bug na fase / enigma</option>
+            <option value="Visual / Layout">Visual / Layout / Tela</option>
+            <option value="Áudio">Áudio / Som</option>
+            <option value="Timer / Progresso">Timer / Progresso salvo</option>
+            <option value="Pagamento / Dicas">Pagamento / Dicas</option>
+            <option value="Outro">Outro</option>
+          </select>
+
+          <label class="bug-field-label" for="bug-description">O que aconteceu?</label>
+          <textarea
+            id="bug-description"
+            class="bug-field-input"
+            rows="4"
+            maxlength="2000"
+            placeholder="Conte o que você fez e o que deu errado..."
+            required
+          ></textarea>
+
+          <div id="bug-report-status" class="hint-store-status" style="margin:6px 0 8px;"></div>
+
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button id="bug-cancel-btn" class="hint-pack-btn" type="button" style="width:auto; padding:8px 14px;">Cancelar</button>
+            <button id="bug-submit-btn" class="hint-pack-btn primary" type="submit" style="width:auto; padding:8px 18px;">Enviar Relato</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const closeModal = () => overlay.remove();
+    overlay.querySelector('#bug-modal-close')?.addEventListener('click', closeModal);
+    overlay.querySelector('#bug-cancel-btn')?.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    const form = overlay.querySelector('#bug-report-form');
+    const statusEl = overlay.querySelector('#bug-report-status');
+    const submitBtn = overlay.querySelector('#bug-submit-btn');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const category = overlay.querySelector('#bug-category')?.value || 'Bug na fase';
+      const description = overlay.querySelector('#bug-description')?.value?.trim() || '';
+      if (description.length < 5) {
+        if (statusEl) {
+          statusEl.style.color = '#fbbf24';
+          statusEl.textContent = 'Descreva o problema com pelo menos 5 caracteres.';
+        }
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) {
+        statusEl.style.color = '#38bdf8';
+        statusEl.textContent = 'Enviando relato ao servidor...';
+      }
+
+      try {
+        const idToken = await getOperatorIdToken();
+        const resp = await fetch('/api/report-bug', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            category,
+            description,
+            currentLevel: levelNum,
+            timerMode: this.survival?.timerMode || 'oxygen',
+            url: window.location.href,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'Falha ao enviar relato.');
+        }
+
+        audio.playSuccessChime();
+        if (statusEl) {
+          statusEl.style.color = '#4ade80';
+          statusEl.textContent = '✓ Bug reportado com sucesso! Obrigado por ajudar a melhorar o Vance Protocol.';
+        }
+        setTimeout(closeModal, 1400);
+      } catch (err) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (statusEl) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = `Erro: ${err.message || err}`;
+        }
+      }
     });
   }
 

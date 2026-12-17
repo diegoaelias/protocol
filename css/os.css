@@ -2017,5 +2017,57 @@ body.purge-critical .os-window {
   color: #64748b;
 }
 
+/* Botão e Modal de Reportar Bug */
+.taskbar-bug-btn {
+  height: 30px;
+  padding: 0 9px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.taskbar-bug-btn:hover {
+  background: #f59e0b;
+  color: #050505;
+}
+
+.bug-report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bug-field-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bug-field-input {
+  width: 100%;
+  background: #0d141d;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 5px;
+  padding: 9px 11px;
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+
+.bug-field-input:focus {
+  border-color: #22c55e;
+}
+
+
 
 

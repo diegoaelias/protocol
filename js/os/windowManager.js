@@ -587,6 +587,17 @@ export class WindowManager {
       this.callbacks.onResetGame?.();
     });
 
+    document.getElementById('start-report-bug')?.addEventListener('click', () => {
+      this.closeMenus();
+      this.callbacks.onReportBug?.();
+    });
+
+    document.getElementById('taskbar-bug-btn')?.addEventListener('click', () => {
+      audio.playKeyClick(140);
+      this.closeMenus();
+      this.callbacks.onReportBug?.();
+    });
+
     // System tray buttons
     this.trayNetBtn?.addEventListener('click', () => {
       audio.playKeyClick(-100);
