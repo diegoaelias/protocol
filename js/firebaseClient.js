@@ -19,6 +19,7 @@ import {
   setDoc,
   updateDoc,
   increment,
+  onSnapshot,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebaseConfig.js';
 
@@ -108,6 +109,8 @@ export async function initRemoteSession() {
       solvedLevels: [],
       prologueDone: false,
       act5Completed: false,
+      hintCredits: 5,
+      unlimitedHints: false,
       attempts: 0,
       visits: 1,
       startedAt: now,
@@ -136,11 +139,88 @@ export async function initRemoteSession() {
   return {
     ...data,
     ...profile,
+    hintCredits: typeof data.hintCredits === 'number' ? data.hintCredits : 5,
+    unlimitedHints: Boolean(data.unlimitedHints),
     visits: (data.visits || 0) + 1,
     lastVisitAt: now,
     returning,
     prevVisitTime,
   };
+}
+
+/**
+ * Retorna o ID Token JWT do operador autenticado para chamadas seguras à API Vercel/Asaas.
+ */
+export async function getOperatorIdToken() {
+  const user = requireCurrentUser();
+  return user.getIdToken();
+}
+
+/**
+ * Lê o saldo atual de dicas direto do Firestore.
+ */
+export async function getRemoteHintBalance() {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return { hintCredits: 5, unlimitedHints: false };
+  const data = snap.data();
+  return {
+    hintCredits: typeof data.hintCredits === 'number' ? data.hintCredits : 5,
+    unlimitedHints: Boolean(data.unlimitedHints),
+  };
+}
+
+/**
+ * Escuta atualizações em tempo real do saldo de dicas (ex: Pix confirmado via webhook Asaas).
+ */
+export function subscribeHintBalance(callback) {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      callback({
+        hintCredits: typeof data.hintCredits === 'number' ? data.hintCredits : 5,
+        unlimitedHints: Boolean(data.unlimitedHints),
+      });
+    },
+    () => {}
+  );
+}
+
+/**
+ * Consome 1 crédito de dica diretamente no Firestore (validado pelas Security Rules).
+ * Se o operador possuir Passe Ilimitado, retorna ok sem descontar.
+ */
+export async function consumeHintCreditOnServer() {
+  const user = requireCurrentUser();
+  const ref = doc(db, 'players', user.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    throw new Error('Sessão do operador não encontrada.');
+  }
+  const data = snap.data();
+  const unlimitedHints = Boolean(data.unlimitedHints);
+  const currentCredits = typeof data.hintCredits === 'number' ? data.hintCredits : 5;
+
+  if (unlimitedHints) {
+    return { ok: true, hintCredits: currentCredits, unlimitedHints: true };
+  }
+
+  if (currentCredits <= 0) {
+    return { ok: false, hintCredits: 0, unlimitedHints: false };
+  }
+
+  const nextCredits = currentCredits - 1;
+  await updateDoc(ref, {
+    hintCredits: nextCredits,
+    lastVisitAt: Date.now(),
+  });
+
+  return { ok: true, hintCredits: nextCredits, unlimitedHints: false };
 }
 
 /**

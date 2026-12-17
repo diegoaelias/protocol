@@ -57,21 +57,24 @@ export class AmandaTerminal {
   }
 
   /**
-   * Controla o bloqueio de 3 minutos do botão [PISTA] no modo Hardcore Investigation
+   * Exibe o saldo real de créditos de dicas no botão [PISTA] (sem bloqueio de 3 min)
    */
-  setHintCooldown(remainingSec = 0) {
+  setHintBalance(credits = 5, unlimited = false) {
     if (!this.hintBtn) return;
-    const sec = Math.max(0, Math.ceil(remainingSec));
-    if (sec > 0) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      this.hintBtn.disabled = true;
-      this.hintBtn.textContent = `PISTA ${m}:${s}`;
-      this.hintBtn.title = `Sinal de memória indisponível — aguarde ${m}:${s}`;
+    if (!this.disconnected) this.hintBtn.disabled = false;
+    this.hintBtn.classList.remove('empty', 'unlimited');
+
+    if (unlimited) {
+      this.hintBtn.textContent = 'PISTA (∞)';
+      this.hintBtn.classList.add('unlimited');
+      this.hintBtn.title = 'Passe Operador ativo — dicas ilimitadas nas 50 fases';
+    } else if (credits > 0) {
+      this.hintBtn.textContent = `PISTA (${credits})`;
+      this.hintBtn.title = `Solicitar dica desta fase (${credits} crédito(s) restante(s))`;
     } else {
-      this.hintBtn.disabled = false;
-      this.hintBtn.textContent = 'PISTA';
-      this.hintBtn.title = 'Solicitar um fragmento de memória (vago)';
+      this.hintBtn.textContent = 'PISTA (0) +';
+      this.hintBtn.classList.add('empty');
+      this.hintBtn.title = 'Sem créditos de dica — clique para adquirir mais pacotes';
     }
   }
 

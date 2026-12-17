@@ -25,6 +25,10 @@ import {
   validateKeyOnServer,
   resetRemoteProgress,
   restoreRemoteActCheckpoint,
+  consumeHintCreditOnServer,
+  getRemoteHintBalance,
+  subscribeHintBalance,
+  getOperatorIdToken,
 } from './firebaseClient.js';
 
 const SAVE_KEY = 'protocolo_amanda_save';
@@ -75,6 +79,12 @@ class ProtocoloAmandaEngine {
     this.survival = this._loadSurvivalState();
     this._survivalInterval = null;
     this.isGameOver = false;
+
+    // Créditos de dicas (5 grátis por conta + recarga via Asaas)
+    this.hintCredits = 5;
+    this.unlimitedHints = false;
+    this._unsubHintBalance = null;
+    this._consumingHint = false;
 
     // Instancia módulos do VanceOS
     this.wm = new WindowManager({
@@ -163,6 +173,10 @@ class ProtocoloAmandaEngine {
           attempts: Number(remote.attempts) || 0,
           act5Completed: Boolean(remote.act5Completed),
         };
+        this.hintCredits = typeof remote.hintCredits === 'number' ? remote.hintCredits : 5;
+        this.unlimitedHints = Boolean(remote.unlimitedHints);
+        this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+        this._watchHintBalance();
 
         if (authGate) authGate.classList.add('hidden');
 
@@ -420,15 +434,19 @@ class ProtocoloAmandaEngine {
       level.onEnter(this);
     }
 
-    // Bloqueia o botão [PISTA] pelos primeiros 3 minutos (180s) de cada fase
-    const HINT_LOCK_MS = 180000;
-    this.hintUnlockAt = Date.now() + HINT_LOCK_MS;
-    const syncHintTimer = () => {
-      const remSec = Math.max(0, Math.ceil((this.hintUnlockAt - Date.now()) / 1000));
-      this.terminal.setHintCooldown(remSec);
-    };
-    syncHintTimer();
-    this.addLevelInterval(syncHintTimer, 1000);
+    // Se retornou do checkout Asaas (?pagamento=sucesso), limpa URL e verifica saldo
+    if (window.location.search.includes('pagamento=sucesso')) {
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.hash);
+      } catch {}
+      getRemoteHintBalance()
+        .then(({ hintCredits, unlimitedHints }) => {
+          this.hintCredits = hintCredits;
+          this.unlimitedHints = unlimitedHints;
+          this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+        })
+        .catch(() => {});
+    }
 
     // Atualiza Painel de Status dos 3 Estágios do Vance Protocol + Telemetria
     this._syncProtocolAndTelemetry(levelNum);
@@ -677,28 +695,226 @@ class ProtocoloAmandaEngine {
     }
   }
 
-  giveProgressiveHint() {
-    const remSec = Math.max(0, Math.ceil(((this.hintUnlockAt || 0) - Date.now()) / 1000));
-    if (remSec > 0) {
-      const m = String(Math.floor(remSec / 60)).padStart(2, '0');
-      const s = String(remSec % 60).padStart(2, '0');
+  async giveProgressiveHint() {
+    if (this.isGameOver || this._consumingHint) return;
+
+    const level = this.levels.get(this.currentLevel);
+    if (!level || !level.hints?.length) {
       this.terminal.addMessage(
-        `A interferência ainda está forte demais... aguarde ${m}:${s} antes de tentar recuperar um fragmento de memória.`,
-        'system'
+        'Minha mente está turva... tente cruzar os registros antigos espalhados pelo sistema.',
+        'amanda'
       );
       return;
     }
 
-    const level = this.levels.get(this.currentLevel);
-    if (!level || !level.hints?.length) {
-      this.terminal.addMessage('Minha mente está turva... tente cruzar os registros antigos espalhados pelo sistema.', 'amanda');
+    // Se todas as dicas desta fase já foram reveladas, apenas reexibe a última sem cobrar novo crédito
+    if (this.hintIndex >= level.hints.length) {
+      this.terminal.addMessage(
+        `${level.hints[level.hints.length - 1]} (dica já desbloqueada — sem novo custo)`,
+        'hint'
+      );
       return;
     }
 
-    const idx = Math.min(this.hintIndex, level.hints.length - 1);
-    const hintText = level.hints[idx];
-    this.terminal.addMessage(hintText, 'hint');
-    this.hintIndex = Math.min(this.hintIndex + 1, level.hints.length - 1);
+    // Sem saldo e sem Passe Ilimitado -> abre a loja de pacotes Asaas
+    if (!this.unlimitedHints && this.hintCredits <= 0) {
+      this._openHintStoreModal();
+      return;
+    }
+
+    this._consumingHint = true;
+    try {
+      const res = await consumeHintCreditOnServer();
+      this.hintCredits = res.hintCredits;
+      this.unlimitedHints = res.unlimitedHints;
+      this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+
+      if (!res.ok) {
+        this._openHintStoreModal();
+        return;
+      }
+
+      const hintText = level.hints[this.hintIndex];
+      this.hintIndex += 1;
+      const saldoTxt = this.unlimitedHints
+        ? 'Passe Ilimitado'
+        : `${this.hintCredits} dica(s) restante(s)`;
+      this.terminal.addMessage(hintText, 'hint', `MEMÓRIA // AMANDA (${saldoTxt})`);
+    } catch (err) {
+      audio.playErrorBuzz();
+      this.terminal.addMessage(
+        `Não foi possível validar o crédito de dica no servidor: ${err.message || 'tente novamente.'}`,
+        'error'
+      );
+    } finally {
+      this._consumingHint = false;
+    }
+  }
+
+  _watchHintBalance() {
+    if (this._unsubHintBalance) {
+      try {
+        this._unsubHintBalance();
+      } catch {}
+    }
+    try {
+      this._unsubHintBalance = subscribeHintBalance(({ hintCredits, unlimitedHints }) => {
+        const gainedCredits = hintCredits > this.hintCredits;
+        const gainedUnlimited = unlimitedHints && !this.unlimitedHints;
+
+        this.hintCredits = hintCredits;
+        this.unlimitedHints = unlimitedHints;
+        this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+
+        if (gainedCredits || gainedUnlimited) {
+          audio.playSuccessChime();
+          document.getElementById('hint-store-overlay')?.remove();
+          const msg = gainedUnlimited
+            ? '✓ PASSE ILIMITADO ATIVADO! Dicas ilimitadas liberadas nas 50 fases.'
+            : `✓ RECARGA CONFIRMADA! Saldo atual: ${hintCredits} dicas disponíveis.`;
+          this.wm.flashTelemetry('bonus', msg);
+          this.terminal.addMessage(msg, 'system');
+        }
+      });
+    } catch {}
+  }
+
+  _openHintStoreModal() {
+    const existing = document.getElementById('hint-store-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'hint-store-overlay';
+    overlay.className = 'hint-store-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="hint-store-card">
+        <div class="hint-store-header">
+          <div>
+            <div class="hint-store-eyebrow">VANCE_OS // AMPLIFICADOR DE MEMÓRIA</div>
+            <h2 class="hint-store-title">Créditos de Dicas Esgotados</h2>
+          </div>
+          <button id="hint-store-close" class="hint-store-close" type="button" title="Fechar">✕</button>
+        </div>
+
+        <p class="hint-store-sub">
+          Sua conta inclui <strong>5 dicas gratuitas</strong>. Adquira um pacote via <strong>Pix ou Cartão (Asaas)</strong> para liberar mais pistas imediatamente — seu saldo é salvo na nuvem e não zera se você reiniciar o jogo.
+        </p>
+
+        <div class="hint-pack-grid">
+          <div class="hint-pack-card">
+            <div class="hint-pack-name">Pacote Emergência</div>
+            <div class="hint-pack-qty">+5 Dicas</div>
+            <div class="hint-pack-price">R$ 7,90</div>
+            <div class="hint-pack-desc">Ideal para destravar enigmas pontuais.</div>
+            <button class="hint-pack-btn" data-pack="pack_5" type="button">Comprar +5 Dicas</button>
+          </div>
+
+          <div class="hint-pack-card popular">
+            <span class="hint-pack-badge">MAIS POPULAR</span>
+            <div class="hint-pack-name">Pacote Investigador</div>
+            <div class="hint-pack-qty">+15 Dicas</div>
+            <div class="hint-pack-price">R$ 14,90</div>
+            <div class="hint-pack-desc">Melhor custo-benefício para avançar nos Atos II–V.</div>
+            <button class="hint-pack-btn primary" data-pack="pack_15" type="button">Comprar +15 Dicas</button>
+          </div>
+
+          <div class="hint-pack-card">
+            <div class="hint-pack-name">Passe Operador</div>
+            <div class="hint-pack-qty">∞ Ilimitado</div>
+            <div class="hint-pack-price">R$ 24,90</div>
+            <div class="hint-pack-desc">Dicas ilimitadas para todas as 50 fases, para sempre.</div>
+            <button class="hint-pack-btn" data-pack="unlimited" type="button">Desbloquear Ilimitado</button>
+          </div>
+        </div>
+
+        <div id="hint-store-status" class="hint-store-status"></div>
+
+        <div class="hint-store-footer">
+          <button id="hint-store-refresh" class="hint-refresh-btn" type="button">
+            ↻ Já paguei — Atualizar saldo
+          </button>
+          <span class="hint-store-secure">🔒 Pagamento seguro via Asaas (Pix instantâneo / Cartão)</span>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const statusEl = overlay.querySelector('#hint-store-status');
+    const closeModal = () => overlay.remove();
+
+    overlay.querySelector('#hint-store-close')?.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    overlay.querySelector('#hint-store-refresh')?.addEventListener('click', async () => {
+      if (statusEl) {
+        statusEl.style.color = '#94a3b8';
+        statusEl.textContent = 'Consultando confirmação de pagamento no servidor...';
+      }
+      try {
+        const { hintCredits, unlimitedHints } = await getRemoteHintBalance();
+        this.hintCredits = hintCredits;
+        this.unlimitedHints = unlimitedHints;
+        this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+        if (unlimitedHints || hintCredits > 0) {
+          audio.playSuccessChime();
+          closeModal();
+        } else if (statusEl) {
+          statusEl.style.color = '#fbbf24';
+          statusEl.textContent = 'Pagamento ainda não confirmado. Se acabou de pagar via Pix, aguarde alguns segundos e clique novamente.';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = `Erro ao consultar saldo: ${err.message || err}`;
+        }
+      }
+    });
+
+    overlay.querySelectorAll('[data-pack]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const packId = btn.getAttribute('data-pack');
+        const allBtns = overlay.querySelectorAll('[data-pack]');
+        allBtns.forEach((b) => (b.disabled = true));
+        if (statusEl) {
+          statusEl.style.color = '#38bdf8';
+          statusEl.textContent = 'Gerando checkout seguro no Asaas...';
+        }
+
+        try {
+          const idToken = await getOperatorIdToken();
+          const resp = await fetch('/api/create-checkout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`,
+            },
+            body: JSON.stringify({ packId }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.checkoutUrl) {
+            throw new Error(data.error || 'Falha ao iniciar pagamento no Asaas.');
+          }
+
+          window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer');
+          if (statusEl) {
+            statusEl.style.color = '#4ade80';
+            statusEl.innerHTML = `Checkout aberto em nova aba! Assim que o pagamento for confirmado, seus créditos entram automaticamente. <a href="${data.checkoutUrl}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:underline;">Abrir link novamente</a>`;
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.style.color = '#f87171';
+            statusEl.textContent = `Erro: ${err.message || err}`;
+          }
+        } finally {
+          allBtns.forEach((b) => (b.disabled = false));
+        }
+      });
+    });
   }
 
   _triggerGameFinale() {

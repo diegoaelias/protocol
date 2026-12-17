@@ -8,23 +8,37 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Pedidos de pagamento Asaas — 100% privados ao backend (Vercel Admin SDK)
+    match /asaas_orders/{orderId} {
+      allow read, write: if false;
+    }
+
     // Progresso oficial do operador autenticado via Google
     match /players/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
 
-      // Só pode criar sessão começando obrigatoriamente na Fase 1
+      // Só pode criar sessão começando obrigatoriamente na Fase 1 com 5 dicas grátis
       allow create: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.currentLevel == 1
         && request.resource.data.solvedLevels is list
         && request.resource.data.solvedLevels.size() == 0
-        && request.resource.data.act5Completed == false;
+        && request.resource.data.act5Completed == false
+        && request.resource.data.get('hintCredits', 5) == 5
+        && request.resource.data.get('unlimitedHints', false) == false;
 
-      // Três únicas atualizações permitidas:
-      // 1) Avançar EXATAMENTE +1 fase enviando uma chave que existe em phase_secrets/{currentLevel}
-      // 2) Atualizar metadados (visitas, prólogo, tentativas) SEM alterar currentLevel
-      // 3) Resetar a jornada de volta para a Fase 1
-      allow update: if request.auth != null && request.auth.uid == uid && (
+      // Helper implícito: cliente NUNCA pode aumentar hintCredits nem ativar unlimitedHints
+      // (apenas manter igual ou decrementar em 1 ao consumir uma dica).
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.get('unlimitedHints', false) == resource.data.get('unlimitedHints', false)
+        && (
+          request.resource.data.get('hintCredits', 5) == resource.data.get('hintCredits', 5)
+          || (
+            request.resource.data.get('hintCredits', 5) == resource.data.get('hintCredits', 5) - 1
+            && request.resource.data.get('hintCredits', 5) >= 0
+          )
+        )
+        && (
         (
           request.resource.data.currentLevel == resource.data.currentLevel + 1
           && resource.data.currentLevel >= 1
