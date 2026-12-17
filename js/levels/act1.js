@@ -1521,19 +1521,30 @@ Recomendação: Reproduza o áudio completo no V-Chat e observe a faixa superior
   // 5. EXPLORADOR DE ARQUIVOS (Inclui vance_protocol.sh e todos os logs/docs)
   // --------------------------------------------------------------------------
   wm.registerApp('explorador', () => {
-    const files = [
+    const rawFiles = [
       { name: 'boot_err.log', icon: '🗒', meta: 'Desktop · Log Boot', open: () => wm.launchApp('boot-err-log') },
-      { name: 'vance_protocol.sh', icon: '⚙', meta: 'Script · Resgate', open: () => wm.launchApp('protocolo-script') },
+      { name: 'vance_protocol.sh', icon: '⚙', meta: 'Script · Sistema', open: () => wm.launchApp('protocolo-script') },
       { name: 'Normas_TI.pdf', icon: '📘', meta: 'V-Docs · TI', open: () => wm.launchApp('vdocs', { docId: 'normas-ti', recreate: true }) },
-      { name: 'Memorando_04.doc', icon: '📄', meta: 'V-Docs · Tarjado', open: () => wm.launchApp('vdocs', { docId: 'memorando-04', recreate: true }) },
+      { name: 'Memorando_04.doc', icon: '📄', meta: 'V-Docs · Documento', open: () => wm.launchApp('vdocs', { docId: 'memorando-04', recreate: true }) },
       { name: 'sys_audit.log', icon: '🗒', meta: 'Log · Auditoria', open: () => wm.launchApp('vdocs', { docId: 'sys-audit-log', recreate: true }) },
-      { name: 'Ficha_Amanda.doc', icon: '🪪', meta: 'V-Docs · Crachá', open: () => wm.launchApp('vdocs', { docId: 'ficha-amanda', recreate: true }) },
+      { name: 'Ficha_Amanda.doc', icon: '🪪', meta: 'V-Docs · Cadastro', open: () => wm.launchApp('vdocs', { docId: 'ficha-amanda', recreate: true }) },
       { name: 'Manual_Acustico.txt', icon: '🔊', meta: 'V-Docs · Acústica', open: () => wm.launchApp('vdocs', { docId: 'manual-acustico', recreate: true }) },
-      { name: 'Obito_S07.doc', icon: '🧾', meta: 'V-Docs · S-07', open: () => wm.launchApp('vdocs', { docId: 'obito-s07', recreate: true }) },
+      { name: 'Obito_S07.doc', icon: '🧾', meta: 'V-Docs · Prontuário', open: () => wm.launchApp('vdocs', { docId: 'obito-s07', recreate: true }) },
       { name: 'dev_notes.log', icon: '🗒', meta: 'Log · Dev', open: () => wm.launchApp('vdocs', { docId: 'dev-notes-log', recreate: true }) },
       { name: 'TELEMETRIA_S04.lab', icon: '🧬', meta: 'LabSys · Sensores', open: () => wm.launchApp('labsys') },
       ...(engine.appExtensions?.explorerItems || []),
     ];
+
+    // Embaralhamento estável por sessão para que o Explorador não entregue a ordem das fases
+    if (!Array.isArray(engine._explorerOrder) || engine._explorerOrder.length !== rawFiles.length) {
+      const indices = rawFiles.map((_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      engine._explorerOrder = indices;
+    }
+    const files = engine._explorerOrder.map((idx) => rawFiles[idx]).filter(Boolean);
 
     const win = wm.createWindow({
       id: 'explorador',
