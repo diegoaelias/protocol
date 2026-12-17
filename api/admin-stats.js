@@ -10,6 +10,19 @@ const { getFirebaseAdmin } = require('./_firebaseAdmin');
 
 const ONLINE_WINDOW_MS = 10 * 60 * 1000; // 10 minutos (otimizado sem polling de 15s)
 
+const PROMO_REWARDS = {
+  pack_5: { credits: 5, unlimited: false, label: '+5 Dicas' },
+  pack_15: { credits: 15, unlimited: false, label: '+15 Dicas' },
+  unlimited: { credits: 0, unlimited: true, label: 'Full Acesso (Ilimitado)' },
+};
+
+function normalizePromoCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9\-_]/g, '');
+}
+
 function isAuthorizedAdmin(email) {
   const raw = (process.env.ADMIN_EMAILS || '').trim();
   if (!raw) return false;
@@ -21,8 +34,8 @@ function isAuthorizedAdmin(email) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'GET' && req.method !== 'PATCH') {
-    res.setHeader('Allow', 'GET, PATCH');
+  if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
     return res.status(405).json({ error: 'Método não permitido.' });
   }
 
@@ -43,9 +56,68 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // PATCH: atualizar status de um bug report ('open' | 'resolved')
+    // POST: criar novo código promocional / presente
+    if (req.method === 'POST') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+      const code = normalizePromoCode(body.code);
+      const rewardType = body.rewardType;
+      const reward = PROMO_REWARDS[rewardType];
+      const maxUses = Math.max(1, Math.min(10000, Number(body.maxUses) || 1));
+      const note = String(body.note || '').trim().slice(0, 120);
+
+      if (code.length < 3 || code.length > 32) {
+        return res.status(400).json({ error: 'Código deve ter entre 3 e 32 caracteres (A-Z, 0-9, - ou _).' });
+      }
+      if (!reward) {
+        return res.status(400).json({ error: 'Tipo de recompensa inválido.' });
+      }
+
+      const ref = db.collection('promo_codes').doc(code);
+      const existing = await ref.get();
+      if (existing.exists) {
+        return res.status(409).json({ error: `O código "${code}" já existe.` });
+      }
+
+      const docData = {
+        code,
+        rewardType,
+        rewardLabel: reward.label,
+        credits: reward.credits,
+        unlimited: reward.unlimited,
+        maxUses,
+        usedCount: 0,
+        redeemedBy: [],
+        active: true,
+        note,
+        createdAt: Date.now(),
+        createdBy: email,
+      };
+      await ref.set(docData);
+      return res.status(200).json({ ok: true, promo: docData });
+    }
+
+    // DELETE: excluir código promocional
+    if (req.method === 'DELETE') {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+      const code = normalizePromoCode(body.code);
+      if (!code) return res.status(400).json({ error: 'Código obrigatório.' });
+      await db.collection('promo_codes').doc(code).delete();
+      return res.status(200).json({ ok: true, code });
+    }
+
+    // PATCH: atualizar status de bug report OU ativar/desativar código promocional
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+      if (body.action === 'toggle_promo') {
+        const code = normalizePromoCode(body.code);
+        if (!code) return res.status(400).json({ error: 'Código obrigatório.' });
+        await db.collection('promo_codes').doc(code).update({
+          active: Boolean(body.active),
+          updatedAt: Date.now(),
+        });
+        return res.status(200).json({ ok: true, code, active: Boolean(body.active) });
+      }
+
       const bugId = String(body.bugId || '').trim();
       const status = body.status === 'resolved' ? 'resolved' : 'open';
       if (!bugId) {
@@ -61,10 +133,11 @@ module.exports = async function handler(req, res) {
 
     // GET: coletar métricas em tempo real
     const now = Date.now();
-    const [playersSnap, bugsSnap, ordersSnap] = await Promise.all([
+    const [playersSnap, bugsSnap, ordersSnap, promosSnap] = await Promise.all([
       db.collection('players').get(),
       db.collection('bug_reports').orderBy('createdAt', 'desc').limit(100).get(),
       db.collection('asaas_orders').where('status', '==', 'paid').get(),
+      db.collection('promo_codes').orderBy('createdAt', 'desc').limit(100).get(),
     ]);
 
     const players = [];
@@ -124,6 +197,23 @@ module.exports = async function handler(req, res) {
       totalRevenue += Number(d.value) || 0;
     });
 
+    const promoCodes = [];
+    promosSnap.forEach((doc) => {
+      const d = doc.data();
+      promoCodes.push({
+        code: d.code || doc.id,
+        rewardType: d.rewardType || 'pack_5',
+        rewardLabel: d.rewardLabel || (d.unlimited ? 'Full Acesso (Ilimitado)' : `+${d.credits || 0} Dicas`),
+        credits: Number(d.credits) || 0,
+        unlimited: Boolean(d.unlimited),
+        maxUses: Number(d.maxUses) || 1,
+        usedCount: Number(d.usedCount) || 0,
+        active: d.active !== false,
+        note: d.note || '',
+        createdAt: Number(d.createdAt) || 0,
+      });
+    });
+
     return res.status(200).json({
       ok: true,
       serverTime: now,
@@ -138,6 +228,7 @@ module.exports = async function handler(req, res) {
       },
       players: players.slice(0, 100),
       bugs,
+      promoCodes,
     });
   } catch (err) {
     console.error('[admin-stats] erro:', err);

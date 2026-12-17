@@ -247,6 +247,50 @@
     .badge.open { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
     .badge.resolved { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
     .empty-row { text-align: center; color: var(--muted); padding: 24px; }
+
+    .promo-form {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 0.7fr 1.2fr auto;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 18, 28, 0.65);
+      align-items: end;
+    }
+    @media (max-width: 860px) {
+      .promo-form { grid-template-columns: 1fr; }
+    }
+    .promo-field label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .promo-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .promo-input {
+      width: 100%;
+      background: #070c13;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      outline: none;
+    }
+    .promo-input:focus { border-color: var(--green); }
+    .promo-status {
+      padding: 0 18px 10px;
+      font-size: 12px;
+      min-height: 16px;
+      background: rgba(10, 18, 28, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -304,6 +348,58 @@
         <div class="kpi-label mono">Vendas Asaas</div>
         <div id="kpi-revenue" class="kpi-value mono">R$ 0,00</div>
         <div id="kpi-orders-sub" class="kpi-sub">0 pedidos pagos</div>
+      </div>
+    </section>
+
+    <!-- Códigos Promocionais / Presentes -->
+    <section class="section">
+      <div class="section-head">
+        <h3 class="mono">🎁 Códigos de Presente (+5 / +15 / Full Acesso)</h3>
+        <span class="mono" style="font-size:11px; color:var(--muted);">Cadastre códigos para presentear ou campanhas</span>
+      </div>
+      <form id="promo-create-form" class="promo-form" autocomplete="off">
+        <div class="promo-field">
+          <label for="promo-code-input">Código</label>
+          <div class="promo-input-row">
+            <input id="promo-code-input" class="promo-input" type="text" placeholder="Ex: VANCE-VIP2026" maxlength="32" required />
+            <button id="promo-gen-btn" class="btn small" type="button" title="Gerar código aleatório">🎲</button>
+          </div>
+        </div>
+        <div class="promo-field">
+          <label for="promo-reward-select">Recompensa</label>
+          <select id="promo-reward-select" class="promo-input">
+            <option value="pack_5">+5 Dicas</option>
+            <option value="pack_15">+15 Dicas</option>
+            <option value="unlimited">Full Acesso (Dicas Ilimitadas)</option>
+          </select>
+        </div>
+        <div class="promo-field">
+          <label for="promo-maxuses-input">Usos Máx.</label>
+          <input id="promo-maxuses-input" class="promo-input" type="number" min="1" max="10000" value="1" required />
+        </div>
+        <div class="promo-field">
+          <label for="promo-note-input">Nota (opcional)</label>
+          <input id="promo-note-input" class="promo-input" type="text" placeholder="Ex: Presente João" maxlength="120" />
+        </div>
+        <button id="promo-create-btn" class="btn primary" type="submit">+ Criar Código</button>
+      </form>
+      <div id="promo-form-status" class="promo-status mono"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Recompensa</th>
+              <th>Usos</th>
+              <th>Status</th>
+              <th>Nota</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="promos-tbody">
+            <tr><td colspan="6" class="empty-row">Carregando...</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

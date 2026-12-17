@@ -117,6 +117,7 @@ class ProtocoloAmandaEngine {
       onReportBug: () => this._openBugReportModal(),
       onOpenRanking: () => this._openRankingModal(),
       onEditNickname: () => this._promptNicknameModal({ required: false }),
+      onOpenHintStore: () => this._openHintStoreModal(),
     });
 
     this.diagnostics = new DiagnosticsPanel(this.wm, {
@@ -881,6 +882,23 @@ class ProtocoloAmandaEngine {
           </div>
         </div>
 
+        <div class="hint-redeem-box">
+          <div class="hint-redeem-label">🎁 TEM UM CÓDIGO DE PRESENTE?</div>
+          <form id="hint-redeem-form" class="hint-redeem-row" autocomplete="off">
+            <input
+              id="hint-redeem-input"
+              class="bug-field-input"
+              type="text"
+              maxlength="32"
+              placeholder="Digite o código (ex: VANCE-VIP2026)"
+              style="text-transform:uppercase; font-family:var(--font-mono);"
+            />
+            <button id="hint-redeem-btn" class="hint-pack-btn primary" type="submit" style="width:auto; padding:9px 16px; white-space:nowrap;">
+              Resgatar
+            </button>
+          </form>
+        </div>
+
         <div id="hint-store-status" class="hint-store-status"></div>
 
         <div class="hint-store-footer">
@@ -900,6 +918,59 @@ class ProtocoloAmandaEngine {
     overlay.querySelector('#hint-store-close')?.addEventListener('click', closeModal);
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeModal();
+    });
+
+    // Resgate de Código Promocional / Presente (+5, +15 ou Full Acesso)
+    const redeemForm = overlay.querySelector('#hint-redeem-form');
+    const redeemInput = overlay.querySelector('#hint-redeem-input');
+    const redeemBtn = overlay.querySelector('#hint-redeem-btn');
+    redeemForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = (redeemInput?.value || '').trim().toUpperCase();
+      if (code.length < 3) {
+        if (statusEl) {
+          statusEl.style.color = '#fbbf24';
+          statusEl.textContent = 'Digite um código válido para resgatar.';
+        }
+        return;
+      }
+      if (redeemBtn) redeemBtn.disabled = true;
+      if (statusEl) {
+        statusEl.style.color = '#38bdf8';
+        statusEl.textContent = 'Validando código de presente...';
+      }
+      try {
+        const idToken = await getOperatorIdToken();
+        const resp = await fetch('/api/redeem-code', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({ code }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'Código inválido.');
+        }
+
+        const bal = await getRemoteHintBalance();
+        this.hintCredits = bal.hintCredits;
+        this.unlimitedHints = bal.unlimitedHints;
+        this.terminal.setHintBalance(this.hintCredits, this.unlimitedHints);
+        audio.playSuccessChime();
+        const msg = `🎁 CÓDIGO "${data.code}" RESGATADO: ${data.rewardLabel}!`;
+        this.wm.flashTelemetry('bonus', msg);
+        this.terminal.addMessage(msg, 'system');
+        closeModal();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = err.message || 'Não foi possível resgatar o código.';
+        }
+      } finally {
+        if (redeemBtn) redeemBtn.disabled = false;
+      }
     });
 
     overlay.querySelector('#hint-store-refresh')?.addEventListener('click', async () => {

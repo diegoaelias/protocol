@@ -19,6 +19,15 @@ const logoutBtn = document.getElementById('admin-logout-btn');
 
 const bugsTbody = document.getElementById('bugs-tbody');
 const playersTbody = document.getElementById('players-tbody');
+const promosTbody = document.getElementById('promos-tbody');
+const promoForm = document.getElementById('promo-create-form');
+const promoCodeInput = document.getElementById('promo-code-input');
+const promoRewardSelect = document.getElementById('promo-reward-select');
+const promoMaxUsesInput = document.getElementById('promo-maxuses-input');
+const promoNoteInput = document.getElementById('promo-note-input');
+const promoStatusEl = document.getElementById('promo-form-status');
+const promoGenBtn = document.getElementById('promo-gen-btn');
+const promoCreateBtn = document.getElementById('promo-create-btn');
 const filterOpenBtn = document.getElementById('filter-bugs-open');
 const filterAllBtn = document.getElementById('filter-bugs-all');
 
@@ -51,7 +60,7 @@ function formatBRL(val) {
 
 function renderDashboard(data) {
   latestData = data;
-  const { summary, players, bugs, serverTime } = data;
+  const { summary, players, bugs, promoCodes = [], serverTime } = data;
 
   document.getElementById('kpi-online').textContent = summary.onlinePlayers;
   document.getElementById('kpi-total').textContent = summary.totalPlayers;
@@ -63,6 +72,85 @@ function renderDashboard(data) {
 
   if (syncPill) {
     syncPill.textContent = `Atualizado ${new Date(serverTime).toLocaleTimeString('pt-BR')}`;
+  }
+
+  // Render Códigos Promocionais
+  if (promosTbody) {
+    if (!promoCodes.length) {
+      promosTbody.innerHTML = '<tr><td colspan="6" class="empty-row">Nenhum código cadastrado ainda. Crie acima para presentear jogadores!</td></tr>';
+    } else {
+      promosTbody.innerHTML = promoCodes
+        .map((p) => {
+          const exhausted = p.usedCount >= p.maxUses;
+          const badgeCls = !p.active ? 'off' : exhausted ? 'resolved' : 'on';
+          const badgeTxt = !p.active ? 'INATIVO' : exhausted ? 'ESGOTADO' : 'ATIVO';
+          return `
+            <tr>
+              <td class="mono" style="font-weight:700; color:#4ade80;">${esc(p.code)}</td>
+              <td class="mono">${esc(p.rewardLabel)}</td>
+              <td class="mono">${p.usedCount} / ${p.maxUses}</td>
+              <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+              <td style="color:var(--muted); font-size:12px;">${esc(p.note || '—')}</td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn small" data-copy-promo="${esc(p.code)}" type="button">📋 Copiar</button>
+                <button class="btn small" data-toggle-promo="${esc(p.code)}" data-next-active="${p.active ? '0' : '1'}" type="button">
+                  ${p.active ? 'Pausar' : 'Ativar'}
+                </button>
+                <button class="btn small" data-del-promo="${esc(p.code)}" type="button" style="color:#f87171;">Excluir</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      promosTbody.querySelectorAll('[data-copy-promo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-copy-promo');
+          navigator.clipboard?.writeText(code).catch(() => {});
+          const prev = btn.textContent;
+          btn.textContent = '✓ Copiado';
+          setTimeout(() => (btn.textContent = prev), 1400);
+        });
+      });
+
+      promosTbody.querySelectorAll('[data-toggle-promo]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-toggle-promo');
+          const active = btn.getAttribute('data-next-active') === '1';
+          btn.disabled = true;
+          try {
+            const token = await getOperatorIdToken();
+            await fetch('/api/admin-stats', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ action: 'toggle_promo', code, active }),
+            });
+            await fetchStats();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      promosTbody.querySelectorAll('[data-del-promo]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-del-promo');
+          if (!confirm(`Excluir permanentemente o código "${code}"?`)) return;
+          btn.disabled = true;
+          try {
+            const token = await getOperatorIdToken();
+            await fetch('/api/admin-stats', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ code }),
+            });
+            await fetchStats();
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
   }
 
   // Render Bugs
@@ -192,6 +280,54 @@ filterAllBtn?.addEventListener('click', () => {
 });
 
 refreshBtn?.addEventListener('click', () => fetchStats());
+
+promoGenBtn?.addEventListener('click', () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for (let i = 0; i < 6; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+  if (promoCodeInput) promoCodeInput.value = `VANCE-${suffix}`;
+});
+
+promoForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = (promoCodeInput?.value || '').trim().toUpperCase();
+  const rewardType = promoRewardSelect?.value || 'pack_5';
+  const maxUses = Math.max(1, Number(promoMaxUsesInput?.value) || 1);
+  const note = (promoNoteInput?.value || '').trim();
+
+  if (promoCreateBtn) promoCreateBtn.disabled = true;
+  if (promoStatusEl) {
+    promoStatusEl.style.color = '#38bdf8';
+    promoStatusEl.textContent = 'Criando código...';
+  }
+
+  try {
+    const token = await getOperatorIdToken();
+    const resp = await fetch('/api/admin-stats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ code, rewardType, maxUses, note }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.ok) throw new Error(data.error || 'Falha ao criar código.');
+
+    if (promoCodeInput) promoCodeInput.value = '';
+    if (promoNoteInput) promoNoteInput.value = '';
+    if (promoMaxUsesInput) promoMaxUsesInput.value = '1';
+    if (promoStatusEl) {
+      promoStatusEl.style.color = '#4ade80';
+      promoStatusEl.textContent = `✓ Código "${data.promo.code}" (${data.promo.rewardLabel}) criado com sucesso!`;
+    }
+    await fetchStats();
+  } catch (err) {
+    if (promoStatusEl) {
+      promoStatusEl.style.color = '#f87171';
+      promoStatusEl.textContent = `Erro: ${err.message || err}`;
+    }
+  } finally {
+    if (promoCreateBtn) promoCreateBtn.disabled = false;
+  }
+});
 
 logoutBtn?.addEventListener('click', async () => {
   if (pollTimer) clearInterval(pollTimer);

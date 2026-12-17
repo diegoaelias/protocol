@@ -605,6 +605,11 @@ export class WindowManager {
       this.callbacks.onEditNickname?.();
     });
 
+    document.getElementById('start-redeem-code')?.addEventListener('click', () => {
+      this.closeMenus();
+      this.callbacks.onOpenHintStore?.();
+    });
+
     document.getElementById('taskbar-ranking-btn')?.addEventListener('click', () => {
       audio.playKeyClick(160);
       this.closeMenus();
