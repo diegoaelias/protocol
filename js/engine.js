@@ -295,14 +295,17 @@ class ProtocoloAmandaEngine {
     this.saveData.attempts = this.saveData.attempts || 0;
     const targetLevel = Math.max(1, this.saveData.currentLevel || 1);
 
-    // Persiste estado de sobrevivência ao fechar a aba (sem descontar tempo offline)
-    window.addEventListener('beforeunload', () => {
+    // Persiste estado de sobrevivência na nuvem apenas ao sair/ocultar a aba (economiza writes do Firestore)
+    const flushExitSync = () => {
       this._persistSurvivalState();
       this._syncSurvivalToCloud(true);
-    });
-    window.addEventListener('pagehide', () => {
-      this._persistSurvivalState();
-      this._syncSurvivalToCloud(true);
+    };
+    window.addEventListener('beforeunload', flushExitSync);
+    window.addEventListener('pagehide', flushExitSync);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushExitSync();
+      }
     });
     window.addEventListener('vance-trap-triggered', (e) => {
       const reason = e?.detail?.reason || 'Arquivo sabotado pelo Dr. Julian Vance';
@@ -1398,7 +1401,6 @@ class ProtocoloAmandaEngine {
       this.survival.totalActiveSeconds += 1;
       this.survival.secondsRemaining = Math.max(0, this.survival.secondsRemaining - 1);
       this._persistSurvivalState();
-      this._syncSurvivalToCloud(false);
       this._syncSurvivalEffects();
 
       // Alertas sonoros progressivos da Purga Térmica

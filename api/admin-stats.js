@@ -8,7 +8,7 @@
  */
 const { getFirebaseAdmin } = require('./_firebaseAdmin');
 
-const ONLINE_WINDOW_MS = 2 * 60 * 1000; // 2 minutos
+const ONLINE_WINDOW_MS = 10 * 60 * 1000; // 10 minutos (otimizado sem polling de 15s)
 
 function isAuthorizedAdmin(email) {
   const raw = (process.env.ADMIN_EMAILS || '').trim();
